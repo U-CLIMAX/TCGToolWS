@@ -522,7 +522,10 @@
           <v-card-title class="text-success pl-2"> 分享成功 </v-card-title>
         </template>
         <v-card-text class="text-body-2 text-medium-emphasis">
-          卡组已成功分享！是否现在前往卡组广场查看？
+          <p>卡组已成功分享！是否现在前往卡组广场查看？</p>
+          <p class="mt-2 text-caption text-warning">
+            提示：由于卡组广场列表存在短暂缓存，新分享的卡组可能需要约 1 分钟才会显示。
+          </p>
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
