@@ -3,6 +3,7 @@ import { ref, computed, nextTick, shallowRef } from 'vue'
 import { useCardFiltering } from '@/composables/useCardFiltering.js'
 import { openDB, saveData, loadData } from '@/utils/db.js'
 import { decompressBrotliTextInWorker } from '@/utils/brotliClient.js'
+import { buildProductOptions } from '@/maps/product-category-map.js'
 
 const dbName = 'CardDataDB'
 const storeName = 'cardStore'
@@ -73,7 +74,8 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
    * @param {Object} indexFiles - Map of pre-built index file paths
    */
   const setCardData = async (data, source, version, indexFiles) => {
-    productNames.value = data.filterOptions.productNames
+    const cards = data.cards || []
+    productNames.value = buildProductOptions(cards)
     traits.value = data.filterOptions.traits
     rarities.value = data.filterOptions.rarities
     souls.value = data.filterOptions.souls
@@ -81,8 +83,7 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
     costs.value = data.filterOptions.costs
     powers.value = data.filterOptions.powers
 
-    const cards = data.cards
-    const cardCount = cards?.length || 0
+    const cardCount = cards.length
     data.cards = null
     resetFilters()
     await initializeWorker(cards, {

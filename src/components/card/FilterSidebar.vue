@@ -322,6 +322,8 @@
           <v-select
             label="产品"
             :items="filterStore.productNames"
+            item-title="title"
+            item-value="value"
             hide-details
             clearable
             v-model="filterStore.selectedProductName"
@@ -332,9 +334,17 @@
           >
             <template v-slot:item="{ props, item }">
               <v-list-item v-bind="props" :title="null">
-                <v-list-item-title style="white-space: normal">
-                  {{ item.title }}
-                </v-list-item-title>
+                <div class="d-flex align-center justify-space-between ga-2">
+                  <v-list-item-title style="white-space: normal">
+                    {{ item.raw.title }}
+                  </v-list-item-title>
+                  <span
+                    v-if="item.raw.category && PRODUCT_CATEGORIES[item.raw.category]"
+                    class="product-category-badge flex-shrink-0"
+                  >
+                    {{ PRODUCT_CATEGORIES[item.raw.category] }}
+                  </span>
+                </div>
               </v-list-item>
             </template>
           </v-select>
@@ -409,6 +419,7 @@ import { useTheme } from 'vuetify'
 import { useUIStore } from '@/stores/ui'
 import { useFilterStore } from '@/stores/filter'
 import { useGlobalSearchStore } from '@/stores/globalSearch'
+import { PRODUCT_CATEGORIES } from '@/maps/product-category-map.js'
 import WsIcon from '@/assets/ui/ws-icon.svg?url'
 
 import preciseIcon from '@/assets/ui/precise.svg'
@@ -697,5 +708,18 @@ const toggleSearchMode = () => {
 .native-switch__label {
   color: rgba(var(--v-theme-on-surface), 0.87);
   line-height: 1;
+}
+
+.product-category-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  background-color: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
 }
 </style>

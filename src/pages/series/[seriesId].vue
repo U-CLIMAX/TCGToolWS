@@ -360,10 +360,10 @@ watch(
     // 從 URL 恢復產品篩選狀態 (透過雜湊值比對)
     if (props.initialProductName) {
       const found = filterStore.productNames.find(
-        (name) => getShortHash(name) === props.initialProductName
+        (item) => getShortHash(item.value) === props.initialProductName
       )
       if (found) {
-        filterStore.selectedProductName = found
+        filterStore.selectedProductName = found.value
       }
     }
   },
@@ -378,9 +378,9 @@ watch(
       filterStore.selectedProductName = null
       return
     }
-    const found = filterStore.productNames.find((name) => getShortHash(name) === newVal)
-    if (found && found !== filterStore.selectedProductName) {
-      filterStore.selectedProductName = found
+    const found = filterStore.productNames.find((item) => getShortHash(item.value) === newVal)
+    if (found && found.value !== filterStore.selectedProductName) {
+      filterStore.selectedProductName = found.value
     }
   }
 )

@@ -250,7 +250,7 @@ export const useFilterStore = defineStore('filter', () => {
       const result = await fetchAndProcessCards(prefixes)
 
       allCards.value = result.allCards
-      productNames.value = result.productNames.sort()
+      productNames.value = result.productNames
       traits.value = result.traits
       rarities.value = result.rarities
       souls.value = result.souls

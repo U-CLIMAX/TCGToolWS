@@ -1,6 +1,13 @@
 import { Document } from 'flexsearch'
 import { expose } from 'comlink'
 import { normalizeSearchText } from '@/utils/searchNormalize.js'
+import {
+  compareProductOptions,
+  getProductCategory,
+  getProductMeta,
+  makeProductOptionValue,
+  parseProductOptionValue,
+} from '@/maps/product-category-map.js'
 
 const toZero = (val) => (val === '-' ? 0 : +val)
 
@@ -61,7 +68,7 @@ const CardFilterService = {
   processRawData: async (rawFiles) => {
     const fetchedCards = []
     idToCardMap.clear()
-    const productNamesSet = new Set()
+    const productOptionsMap = new Map()
     const traitsSet = new Set()
     const raritiesSet = new Set()
     const soulsSet = new Set()
@@ -156,7 +163,18 @@ const CardFilterService = {
     // 3. 展開卡片版本並直接注入 link 與 parallelCards
     for (let b = 0; b < baseCards.length; b++) {
       const { baseId, cardData, cardIdPrefix } = baseCards[b]
-      if (cardData.product_name) productNamesSet.add(cardData.product_name)
+      if (cardData.product_name) {
+        const [category, releaseDate] = getProductMeta(cardData.product_name, cardIdPrefix)
+        const value = makeProductOptionValue(cardData.product_name, category)
+        if (!productOptionsMap.has(value)) {
+          productOptionsMap.set(value, {
+            value,
+            title: cardData.product_name,
+            category,
+            releaseDate,
+          })
+        }
+      }
       if (cardData.trait && Array.isArray(cardData.trait)) {
         for (let i = 0; i < cardData.trait.length; i++) {
           traitsSet.add(cardData.trait[i])
@@ -255,7 +273,7 @@ const CardFilterService = {
 
     return {
       allCards: fetchedCards,
-      productNames: [...productNamesSet],
+      productNames: [...productOptionsMap.values()].sort(compareProductOptions),
       traits: [...traitsSet],
       rarities: [...raritiesSet].sort(),
       souls: [...soulsSet].sort((a, b) => a - b),
@@ -488,6 +506,9 @@ const CardFilterService = {
     const minPowerVal = pMin ?? -Infinity
     const maxPowerVal = pMax ?? Infinity
 
+    const { productName: targetProductName, category: targetProductCategory } =
+      parseProductOptionValue(selectedProductName)
+
     const mappedSoul = selectedSoul.length > 0 ? new Set(selectedSoul.map(toZero)) : null
 
     const matchesCard = (card) => {
@@ -501,8 +522,14 @@ const CardFilterService = {
       if (hasColors && !colorsSet.has(card.color)) {
         return false
       }
-      if (selectedProductName && card.product_name !== selectedProductName) {
-        return false
+      if (targetProductName) {
+        if (card.product_name !== targetProductName) return false
+        if (
+          targetProductCategory !== null &&
+          getProductCategory(card.product_name, card.cardIdPrefix) !== targetProductCategory
+        ) {
+          return false
+        }
       }
       if (
         hasTraits &&
