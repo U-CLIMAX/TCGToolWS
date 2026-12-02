@@ -464,7 +464,7 @@ const DEFAULT_KEYWORDS = Object.freeze([
   '再演',
   '集中',
   '加速',
-  '助太刀',
+  '反击',
   '应援',
   'LINK',
   'replay',
