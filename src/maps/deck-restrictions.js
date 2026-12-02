@@ -1,4 +1,4 @@
-export const deckRestrictionsLastUpdated = '2026/7/11'
+export const deckRestrictionsLastUpdated = '2026/12/2'
 
 export const wsDeckRestrictions = {
   'dc': {
@@ -569,6 +569,27 @@ export const wscDeckRestrictions = {
           cardName: '黄昏Swag 八宫巡',
           cardId: ['ISC/SZ07-005', 'ISC/SZ07-005OFR', 'ISC/SZ07-005SSP'],
           prefix: '[cn]isc-sz07',
+        },
+      ],
+    ],
+  },
+  '[cn]p5x': {
+    choice: [
+      [
+        {
+          cardName: '素羽＆阿尔维达/CLOSER',
+          cardId: ['P5X/SZ10-053', 'P5X/SZ10-053S', 'P5X/SZ10-053SSP'],
+          prefix: '[cn]p5x-sz10',
+        },
+        {
+          cardName: '「活泼热情」的运动少女！CLOSER',
+          cardId: ['P5X/SZ10-055', 'P5X/SZ10-055S'],
+          prefix: '[cn]p5x-sz10',
+        },
+        {
+          cardName: '统统创飞',
+          cardId: ['P5X/SZ10-024', 'P5X/SZ10-024S'],
+          prefix: '[cn]p5x-sz10',
         },
       ],
     ],
