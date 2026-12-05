@@ -45,11 +45,20 @@ export const createRateLimiter = ({ limiter, keyExtractor }) => {
 // --- Key Extractors ---
 
 /**
- * Extracts the IP address from request headers.
+ * Extracts the client IP address from request headers.
+ * Trusts `ali-real-client-ip` from Aliyun ESA origin requests when `ORIGIN_SECRET`
+ * is either unset or matches the `x-origin-secret` header; otherwise falls back to `cf-connecting-ip`.
  * @param {AppContext} c
  * @returns {string}
  */
 export const ipKeyExtractor = (c) => {
+  const originSecret = c.env.ORIGIN_SECRET
+  const aliRealIp = c.req.header('ali-real-client-ip')?.trim()
+  const isTrustedOrigin = !originSecret || c.req.header('x-origin-secret') === originSecret
+
+  if (aliRealIp && isTrustedOrigin) {
+    return aliRealIp
+  }
   return c.req.header('cf-connecting-ip') || 'unknown-ip'
 }
 
