@@ -1,4 +1,9 @@
 const wsSeriesMap = {
+  'mjs': {
+    name: '魔法少女的魔女审判',
+    prefixes: ['MJS'],
+    latestReleaseDate: '2026-12-11',
+  },
   'gup': { name: '少女与战车', prefixes: ['GUP'], latestReleaseDate: '2026-10-30' },
   'sts': {
     name: '星塔旅人',

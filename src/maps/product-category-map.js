@@ -10,6 +10,7 @@ export const PRODUCT_CATEGORIES = Object.freeze({
 // Default mapping: product_name -> [categoryId | null, releaseDate ("YYYY-MM-DD" | "")]
 export const PRODUCT_CATEGORY_MAP = Object.freeze({
   // --- WS ---
+  '[TD]魔法少女ノ魔女裁判': [3, '2026-12-11'],
   'Persona 30th Anniversary': [1, '2026-11-27'],
   '[TD]ガールズ＆パンツァー 大洗女子学園': [3, '2026-10-30'],
   '[TD]ガールズ＆パンツァー 無限軌道杯': [3, '2026-10-30'],

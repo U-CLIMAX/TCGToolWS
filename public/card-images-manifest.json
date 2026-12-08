@@ -1,9 +1,9 @@
 {
-  "version": "2026.11.24",
-  "generated_at": 1795512347,
-  "total_packages": 1518,
-  "total_images": 154746,
-  "total_size": 4562008614,
+  "version": "2026.12.08",
+  "generated_at": 1796747742,
+  "total_packages": 1520,
+  "total_images": 154838,
+  "total_size": 4564347564,
   "packages": {
     "[cn]bd-wz01": {
       "share_id": "1191fc00c2d1f3a7",
@@ -1655,11 +1655,11 @@
     },
     "bd-we49-pr": {
       "share_id": "1191d724a7c930e9",
-      "size": 2718693,
-      "sha256": "a79f7eb5e7d94dee352bd10774eb6a3f32940df8be0f5c588ffb795a15692fd1",
-      "source_hash": "73eecc0165382d81c3f706878b2b5890ea48bdffa04d59960804a56947b2f151",
-      "card_count": 43,
-      "updated_at": 1788859553
+      "size": 2769733,
+      "sha256": "9d63dd2dcd88705aefeb870d07b5a562bf88ba619edba96fe447e6e1e486fd97",
+      "source_hash": "a9b2e178d53bf966df48eca412f0e860d217a3ec1b7408f7ac7c38a338b65a8e",
+      "card_count": 44,
+      "updated_at": 1796747737
     },
     "bdy-w135-pr": {
       "share_id": "1191b0d810dcb669",
@@ -9143,11 +9143,11 @@
     },
     "pjs-s91-pr": {
       "share_id": "1191314ed1a433c1",
-      "size": 5900611,
-      "sha256": "286d217a1f33247480f7711f4c2af28b4109503273651a43a87a627d2d8f9243",
-      "source_hash": "af6ac7153ad7928c28d297eff91279eb1935cfab265a9bf8a288118c52b188a9",
-      "card_count": 79,
-      "updated_at": 1794312570
+      "size": 6103037,
+      "sha256": "79026340c19a71c1c39e0e4e4daf8cefb12d4ee8c9c2ce34c7fdd90aa60e3c73",
+      "source_hash": "5f02a186548e81662553ad4baab009ae91fd34bf62fd4b37fd7d012da5c994d8",
+      "card_count": 83,
+      "updated_at": 1796747742
     },
     "pjs-s91-td": {
       "share_id": "119137d2c72e9141",
@@ -12148,6 +12148,22 @@
       "source_hash": "2731cfa071f4c4677e7b2745c011142c579743d435aab590ba39864a76f17b5f",
       "card_count": 36,
       "updated_at": 1795512347
+    },
+    "mjs-s137-pr": {
+      "share_id": "1191ca62fb44f785",
+      "size": 50978,
+      "sha256": "674f8bf2defdbd0644d47bf5231121a532e7edbbe4985c5462b77eae2b1bfeed",
+      "source_hash": "b30a5d628761b8cd10f26037a0ad156b67d659a2a9ff895505dd1dce2d74f341",
+      "card_count": 1,
+      "updated_at": 1796747739
+    },
+    "mjs-s137-td": {
+      "share_id": "11918562449513b5",
+      "size": 2034506,
+      "sha256": "944ad0aeef1677e428b5b1be66b3fec75d0e96380fa12940122e63f01939ac83",
+      "source_hash": "e6d15d8496b23ce342cda0e08e1b79960c06c39921decc68c9d26939a4c31998",
+      "card_count": 40,
+      "updated_at": 1796747740
     }
   }
 }
