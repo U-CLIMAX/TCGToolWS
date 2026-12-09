@@ -2,8 +2,8 @@
   <v-container fluid class="community-view h-100 pa-0 d-flex flex-column">
     <v-infinite-scroll
       ref="infiniteScrollRef"
-      class="themed-scrollbar py-4"
-      :style="scrollStyle"
+      class="h-100 themed-scrollbar py-4"
+      :style="{ '--sb-margin-top': '27px' }"
       :onLoad="loadMore"
       :empty-text="''"
     >
@@ -139,7 +139,7 @@
       </v-container>
 
       <!-- Content Area -->
-      <v-container class="pt-4 px-3" :class="{ 'mb-12': !smAndUp }">
+      <v-container class="pt-4 px-3">
         <v-row class="position-relative">
           <!-- ===== 问卷调查卡片 (始终在最前，不参与任何过滤与过渡动画，避免高度跳动) ===== -->
           <v-col
@@ -395,15 +395,6 @@ const filteredAllItems = computed(() => {
     }
     return true
   })
-})
-
-const scrollStyle = computed(() => {
-  const marginTop = smAndUp.value ? '50px' : '0'
-  return {
-    '--sb-margin-top': '27px',
-    'marginTop': marginTop,
-    'height': `calc(100% - ${marginTop})`,
-  }
 })
 
 const isFiltering = ref(false)

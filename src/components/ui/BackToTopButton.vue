@@ -7,7 +7,6 @@
       icon
       :size="!smAndUp ? 'small' : 'large'"
       class="ma-4 back-to-top-btn"
-      :class="{ 'mb-19': !smAndUp }"
       @click="scrollToTop"
     >
       <img
@@ -55,7 +54,8 @@ const scrollToTop = () => {
 
 const setupScrollListener = (container) => {
   if (container) {
-    container.addEventListener('scroll', onScroll)
+    container.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
   }
 }
 
@@ -63,6 +63,7 @@ const cleanupScrollListener = (container) => {
   if (container) {
     container.removeEventListener('scroll', onScroll)
   }
+  isFabVisible.value = false
 }
 
 onMounted(() => {
@@ -90,5 +91,7 @@ watch(
 .back-to-top-btn {
   opacity: 0.8;
   z-index: 1000;
+  transform: translateY(calc(-1 * var(--bottom-nav-offset, 0px)));
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 </style>

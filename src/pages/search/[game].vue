@@ -176,7 +176,6 @@
             size="default"
             color="primary"
             class="opacity-90"
-            :class="{ 'mb-15': smAndDown }"
             @click="sheetContent = 'filter'"
             :disabled="globalSearchStore.isLoading"
           ></v-btn>
@@ -185,7 +184,6 @@
             size="default"
             color="primary"
             class="opacity-90"
-            :class="{ 'mb-15': smAndDown }"
             @click="isScannerOpen = true"
             :disabled="globalSearchStore.isLoading"
           ></v-btn>
@@ -279,7 +277,7 @@ const rawHeaderHeight = ref(0)
 
 const sheetContent = ref(null)
 const isScannerOpen = ref(false)
-const { smAndUp, smAndDown } = useDisplay()
+const { smAndUp } = useDisplay()
 
 const handleScanSelect = ({ cardId }) => {
   globalSearchStore.searchMode = 'precise'
@@ -394,5 +392,7 @@ onUnmounted(() => {
   bottom: 16px;
   left: 16px;
   z-index: 10;
+  transform: translateY(calc(-1 * var(--bottom-nav-offset, 0px)));
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 </style>

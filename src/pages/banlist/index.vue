@@ -1,6 +1,10 @@
 <template>
   <v-container fluid class="banlist-view pa-0 h-100 d-flex flex-column">
-    <div class="overflow-y-auto themed-scrollbar" :style="scrollStyle" ref="scrollContainerRef">
+    <div
+      class="h-100 overflow-y-auto themed-scrollbar"
+      :style="{ '--sb-margin-top': '27px' }"
+      ref="scrollContainerRef"
+    >
       <v-container
         class="h-100 pa-0 flex-grow-0"
         :class="{ 'mt-8': smAndUp, 'pa-4 pb-0': !smAndUp }"
@@ -195,15 +199,6 @@ useHead({
 const { smAndUp } = useDisplay()
 const theme = useTheme()
 const uiStore = useUIStore()
-
-const scrollStyle = computed(() => {
-  const marginTop = smAndUp.value ? '50px' : '0'
-  return {
-    '--sb-margin-top': '27px',
-    'marginTop': marginTop,
-    'height': `calc(100% - ${marginTop})`,
-  }
-})
 
 const scrollContainerRef = ref(null)
 const scrollContainer = ref(null)

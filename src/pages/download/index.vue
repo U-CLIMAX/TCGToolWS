@@ -1,12 +1,12 @@
 <template>
   <v-container fluid class="download-view pa-0 h-100 d-flex flex-column">
-    <div class="overflow-y-auto themed-scrollbar" :style="scrollStyle">
+    <div class="h-100 overflow-y-auto themed-scrollbar" :style="{ '--sb-margin-top': '27px' }">
       <v-container
         class="h-100 pa-0 flex-grow-0"
         :class="{ 'mt-8': smAndUp, 'pa-4 pb-0': !smAndUp }"
       >
         <div class="d-flex justify-center px-3">
-          <v-row class="w-100" :class="{ 'mb-10': !smAndUp }">
+          <v-row class="w-100">
             <v-col cols="12">
               <!-- Header Section (Identical size, color and spacing as BanList) -->
               <div class="d-flex align-center mb-8" :class="smAndUp ? 'ga-4' : 'ga-3 mb-4'">
@@ -247,15 +247,6 @@ const { smAndUp } = useDisplay()
 const uiStore = useUIStore()
 
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
-
-const scrollStyle = computed(() => {
-  const marginTop = smAndUp.value ? '50px' : '0'
-  return {
-    '--sb-margin-top': '27px',
-    'marginTop': marginTop,
-    'height': `calc(100% - ${marginTop})`,
-  }
-})
 
 const platforms = [
   {

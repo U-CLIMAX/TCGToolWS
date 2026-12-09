@@ -2,8 +2,8 @@
   <v-container fluid class="h-100 pa-0 d-flex flex-column">
     <v-infinite-scroll
       ref="infiniteScrollRef"
-      class="themed-scrollbar py-4"
-      :style="scrollStyle"
+      class="h-100 themed-scrollbar py-4"
+      :style="{ '--sb-margin-top': '27px' }"
       :onLoad="loadMore"
       :empty-text="''"
     >
@@ -197,7 +197,7 @@
       </v-dialog>
 
       <!-- Decks Grid List Area -->
-      <v-container class="pa-0" :class="{ 'mb-12': !smAndUp }">
+      <v-container class="pa-0">
         <div v-if="initialLoadingComplete || isLocalMode">
           <div class="group-header">
             <div class="d-flex align-center ga-4 flex-wrap">
@@ -310,15 +310,6 @@ const { isTouch } = useDevice()
 
 const infiniteScrollRef = ref(null)
 const scrollContainer = ref(null)
-
-const scrollStyle = computed(() => {
-  const marginTop = smAndUp.value ? '50px' : '0'
-  return {
-    '--sb-margin-top': '27px',
-    'marginTop': marginTop,
-    'height': `calc(100% - ${marginTop})`,
-  }
-})
 
 const localBatchLimit = ref(24)
 const deckSourceMode = ref(authStore.isAuthenticated && authStore.isOnline ? 'cloud' : 'local')
@@ -804,7 +795,7 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  padding: 4px 8px 24px;
+  padding: 4px 8px 4px;
 }
 
 .deck-cards-grid > * {
@@ -815,7 +806,7 @@ onMounted(async () => {
   .deck-cards-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
-    padding: 6px 10px 24px;
+    padding: 6px 10px 6px;
   }
 }
 
@@ -823,7 +814,7 @@ onMounted(async () => {
   .deck-cards-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
-    padding: 8px 12px 24px;
+    padding: 8px 12px 12px;
   }
 }
 

@@ -70,7 +70,7 @@
         </v-sheet>
       </v-container>
 
-      <v-container class="pt-0" :class="{ 'px-10 mb-12': !smAndUp }">
+      <v-container class="pt-0" :class="{ 'px-10': !smAndUp }">
         <div class="d-flex flex-column flex-sm-row align-center mt-4 mb-4">
           <InsetTabs
             v-model="selectedGameType"

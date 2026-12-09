@@ -29,9 +29,9 @@
 
     <v-infinite-scroll
       ref="infiniteScrollRef"
-      class="themed-scrollbar py-4"
+      class="h-100 themed-scrollbar py-4"
       :class="{ 'gallery-content--hidden': isTauri && !smAndUp && drawer }"
-      :style="scrollStyle"
+      :style="{ '--sb-margin-top': '27px' }"
       :onLoad="loadMore"
       :empty-text="''"
     >
@@ -236,7 +236,7 @@
         </div>
       </v-container>
 
-      <v-container class="pt-4 px-3" :class="{ 'mb-10': !smAndUp }">
+      <v-container class="pt-4 px-3">
         <div v-if="galleryStore.filters.source === 'mine'">
           <div class="group-header">
             <div class="d-flex align-center ga-2">
@@ -362,15 +362,6 @@ const isCardDetailOpen = ref(false)
 const drawerWidth = computed(() => {
   if (!smAndUp.value) return width.value
   return Math.min(Math.max(width.value * 0.35, 500), 620)
-})
-
-const scrollStyle = computed(() => {
-  const marginTop = smAndUp.value ? '50px' : '0'
-  return {
-    '--sb-margin-top': '27px',
-    'marginTop': marginTop,
-    'height': `calc(100% - ${marginTop})`,
-  }
 })
 
 const maxDecks = computed(() => (authStore.userRole === 0 ? 20 : Infinity))

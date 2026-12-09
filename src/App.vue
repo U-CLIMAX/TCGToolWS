@@ -1,5 +1,9 @@
 <template>
-  <v-app id="app" class="app-background" :style="appStyle">
+  <v-app
+    id="app"
+    class="app-background"
+    :style="[appStyle, { '--bottom-nav-offset': !smAndUp && !isBottomNavHidden ? '60px' : '0px' }]"
+  >
     <HomeBackground v-if="isHomeRoute" />
     <div v-if="showDefaultBg" class="app-vfx-background app-vfx-light" aria-hidden="true" />
     <div v-if="showDefaultBg" class="app-vfx-background app-vfx-dark" aria-hidden="true" />
@@ -171,21 +175,13 @@
         v-if="!isHomeRoute"
         class="header-progressive-blur"
         :style="{
-          '--header-height': smAndUp ? 'calc(var(--v-layout-top) + 40px)' : '0',
+          '--header-height': smAndUp ? 'calc(var(--v-layout-top) + 40px)' : '0px',
         }"
       ></div>
       <div v-else-if="smAndUp" class="home-header-progressive-blur"></div>
     </v-fade-transition>
 
-    <v-main
-      :scrollable="true"
-      :class="{ 'pa-0': !smAndUp || noPaddingsRoute }"
-      :style="
-        smAndUp
-          ? 'padding-top: calc(var(--v-layout-top) / 2);'
-          : 'padding-bottom: calc(var(--v-layout-bottom) / 2);'
-      "
-    >
+    <v-main ref="mainRef" :scrollable="true" :style="mainStyle">
       <router-view v-slot="{ Component }">
         <transition :name="transitionName" mode="out-in">
           <component :is="Component" />
@@ -196,7 +192,10 @@
     <v-bottom-navigation
       v-if="!smAndUp"
       class="floating-bottom-bar main-bottom-bar rounded-pill pa-2"
-      :class="{ 'glass-header': !isHomeRoute && hasBackgroundImage }"
+      :class="{
+        'glass-header': !isHomeRoute && hasBackgroundImage,
+        'floating-bottom-bar--hidden': isBottomNavHidden,
+      }"
       :height="50"
       app
       mandatory
@@ -223,7 +222,10 @@
     <v-bottom-navigation
       v-if="!smAndUp"
       class="floating-bottom-bar sub-bottom-bar rounded-circle"
-      :class="{ 'glass-header': !isHomeRoute && hasBackgroundImage }"
+      :class="{
+        'glass-header': !isHomeRoute && hasBackgroundImage,
+        'floating-bottom-bar--hidden': isBottomNavHidden,
+      }"
       :height="50"
       app
       :elevation="isHomeRoute ? 0 : 3"
@@ -232,6 +234,7 @@
     >
       <!-- Toolbox Menu Activator instead of Profile btn -->
       <v-menu
+        v-model="isMobileToolboxOpen"
         :close-on-content-click="false"
         location="top right"
         offset="10"
@@ -422,7 +425,15 @@
 </template>
 
 <script setup>
-import { ref, watch, computed, onMounted, onBeforeMount, defineAsyncComponent } from 'vue'
+import {
+  ref,
+  watch,
+  computed,
+  onMounted,
+  onUnmounted,
+  onBeforeMount,
+  defineAsyncComponent,
+} from 'vue'
 import { isTauri } from '@/utils/isTauri'
 import { useTheme, useDisplay } from 'vuetify'
 import { useRoute, useRouter } from 'vue-router'
@@ -498,6 +509,9 @@ onBeforeMount(async () => {
   await runIPGeolocation()
 })
 onMounted(async () => {
+  const mainEl = mainRef.value?.$el
+  mainEl?.addEventListener('scroll', handleMainScroll, { capture: true, passive: true })
+  mainEl?.addEventListener('click', handleMainClick, { capture: true, passive: true })
   if (authStore.isAuthenticated) {
     try {
       await authStore.refreshSession()
@@ -520,6 +534,14 @@ onMounted(async () => {
       console.warn('Tauri startup update check error:', err)
     }
   }
+})
+
+onUnmounted(() => {
+  const mainEl = mainRef.value?.$el
+  mainEl?.removeEventListener('scroll', handleMainScroll, { capture: true })
+  mainEl?.removeEventListener('click', handleMainClick, { capture: true })
+  scrollResizeObserver.disconnect()
+  removeAfterEach()
 })
 
 const titleImgStyle = computed(() => {
@@ -564,14 +586,87 @@ const route = useRoute()
 const isSettingsModalOpen = ref(false)
 const isUserProfileModalOpen = ref(false)
 const isHomeRoute = computed(() => route.name === 'Home')
-const noPaddingsRoute = computed(
-  () =>
-    route.name === 'DecksGallery' ||
-    route.name === 'Community' ||
-    route.name === 'BanList' ||
-    route.name === 'Decks' ||
-    route.name === 'Download'
-)
+const mainRef = ref(null)
+const isBottomNavHidden = ref(false)
+const isMobileToolboxOpen = ref(false)
+let lastScrollTarget = null
+let lastScrollTop = 0
+
+const mainStyle = computed(() => ({
+  paddingTop: smAndUp.value ? '50px' : '0px',
+  paddingBottom: '0px',
+}))
+
+const OVERLAY_SELECTOR = '.bottom-sheet-overlay, .v-navigation-drawer, .v-overlay, [role="dialog"]'
+const INTERACTIVE_SELECTOR =
+  'button, a, input, textarea, select, label, [role="button"], [role="tab"], [contenteditable="true"], .v-btn, .v-field, .v-chip, .v-list-item, .v-card--link, .cursor-pointer'
+
+const setBottomNavHidden = (hidden, watchOverflow = false) => {
+  if (isBottomNavHidden.value === hidden) return
+  isBottomNavHidden.value = hidden
+  scrollResizeObserver.disconnect()
+  if (hidden && watchOverflow && lastScrollTarget?.isConnected) {
+    scrollResizeObserver.observe(lastScrollTarget)
+    for (const child of lastScrollTarget.children) {
+      scrollResizeObserver.observe(child)
+    }
+  }
+}
+
+const scrollResizeObserver = new ResizeObserver(() => {
+  if (!isBottomNavHidden.value) return
+  if (
+    !lastScrollTarget?.isConnected ||
+    lastScrollTarget.scrollHeight - lastScrollTarget.clientHeight <= 60
+  ) {
+    setBottomNavHidden(false)
+  }
+})
+
+const handleMainScroll = (e) => {
+  if (smAndUp.value || isMobileToolboxOpen.value) return
+  const target = e.target
+  if (!(target instanceof HTMLElement)) return
+  // Ignore scroll events from overlays, bottom sheets, drawers, or dialogs inside v-main
+  if (target.closest(OVERLAY_SELECTOR)) return
+
+  const maxScroll = target.scrollHeight - target.clientHeight
+  // Ignore horizontal-only scroll containers
+  if (maxScroll <= 0 && target.scrollWidth > target.clientWidth) return
+
+  // Ensure bottom nav stays visible when there is no meaningful vertical overflow
+  if (maxScroll <= 60) {
+    setBottomNavHidden(false)
+    return
+  }
+
+  const top = target.scrollTop
+  if (target !== lastScrollTarget) {
+    lastScrollTarget = target
+    lastScrollTop = 0
+  }
+
+  if (top <= 40) {
+    setBottomNavHidden(false)
+    lastScrollTop = Math.max(0, top)
+    return
+  }
+  if (top >= maxScroll - 2) return
+
+  const delta = top - lastScrollTop
+  if (Math.abs(delta) > 12) {
+    setBottomNavHidden(delta > 0, delta > 0)
+    lastScrollTop = top
+  }
+}
+
+const handleMainClick = (e) => {
+  if (smAndUp.value || isMobileToolboxOpen.value) return
+  const target = e.target
+  if (!(target instanceof HTMLElement)) return
+  if (target.closest(OVERLAY_SELECTOR) || target.closest(INTERACTIVE_SELECTOR)) return
+  setBottomNavHidden(!isBottomNavHidden.value)
+}
 
 const routeGameColor = computed(() => {
   const game = route.params.game
@@ -677,6 +772,12 @@ const appStyle = computed(() => {
 })
 
 const router = useRouter()
+const removeAfterEach = router.afterEach(() => {
+  setBottomNavHidden(false)
+  isMobileToolboxOpen.value = false
+  lastScrollTarget = null
+  lastScrollTop = 0
+})
 const goToHome = () => {
   router.push({ name: 'Home' })
 }
@@ -887,6 +988,12 @@ watch(
   bottom: 0 !important;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.floating-bottom-bar--hidden {
+  transform: translateY(calc(100% + 28px)) !important;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .home-route-btn .v-btn__overlay {

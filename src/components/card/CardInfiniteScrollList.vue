@@ -31,7 +31,6 @@
         :class="{
           'freeze-layout': isLayoutFrozen,
           'table-mode-grid': isTableMode,
-          'mb-15': !smAndUp,
         }"
         :style="{
           paddingTop: `${headerOffsetHeight + 1}px`,
@@ -103,7 +102,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { ref, computed, onUnmounted, nextTick, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { getCardSeriesId } from '@/utils/card'
 import { useCardNavigation } from '@/composables/useCardNavigation.js'
@@ -349,7 +348,7 @@ defineExpose({
   reset,
 })
 
-const scrollContainer = ref(null)
+const scrollContainer = computed(() => infiniteScrollRef.value?.$el || null)
 
 // Layout freeze logic for smooth sidebar transitions
 const isLayoutFrozen = ref(false)
@@ -387,16 +386,6 @@ const freezeLayout = () => {
 // Watch sidebar states from UI store
 watch([() => uiStore.isFilterOpen, () => uiStore.isCardDeckOpen], () => {
   if (!isPerformanceMode.value.sideBarAnimSimp) freezeLayout()
-})
-
-onMounted(() => {
-  // Use the v-infinite-scroll element as the scroll container
-  scrollContainer.value = infiniteScrollRef.value?.$el
-
-  if (!scrollContainer.value) {
-    // Fallback if the ref isn't available for some reason
-    scrollContainer.value = document.documentElement
-  }
 })
 
 watch(isListVisible, (isVisible) => {

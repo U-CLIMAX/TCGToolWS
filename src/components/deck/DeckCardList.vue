@@ -3,7 +3,6 @@
     <div
       class="px-4 pb-4 w-100 h-100 centered-content"
       :class="{
-        'mb-15': !smAndUp && !embed,
         'gallery-content--hidden': isTauri && !smAndUp && isModalVisible,
       }"
     >

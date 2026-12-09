@@ -177,7 +177,6 @@
             size="default"
             color="primary"
             class="opacity-90"
-            :class="{ 'mb-15': smAndDown }"
             @click="sheetContent = 'filter'"
           ></v-btn>
 
@@ -265,7 +264,7 @@ const props = defineProps({
 
 const route = useRoute()
 const router = useRouter()
-const { smAndUp, smAndDown, lgAndUp } = useDisplay()
+const { smAndUp, lgAndUp } = useDisplay()
 
 const deckStore = useDeckStore()
 const filterStore = useFilterStore()
@@ -525,5 +524,7 @@ onUnmounted(() => {
   bottom: 16px;
   left: 16px;
   z-index: 10;
+  transform: translateY(calc(-1 * var(--bottom-nav-offset, 0px)));
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 </style>
