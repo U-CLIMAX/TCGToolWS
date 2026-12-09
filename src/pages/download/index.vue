@@ -153,8 +153,7 @@
 
                       <div class="text-h6 font-weight-bold mb-1">GitCode Releases</div>
                       <p class="text-body-2 text-medium-emphasis mb-4 flex-grow-1">
-                        国内代码托管平台发布页，下载速度快且稳定，包含 Windows、Android 与 Linux
-                        (amd64) 各平台最新安装包。
+                        国内代码托管平台发布页，下载速度快且稳定，包含 Windows、Android 最新安装包。
                       </p>
 
                       <v-btn

@@ -211,6 +211,7 @@
                 prepend-icon="i-mdi:heart"
                 class="mb-4"
                 min-width="160"
+                rounded="pill"
               >
                 立即充电
               </v-btn>
