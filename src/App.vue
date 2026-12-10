@@ -597,7 +597,8 @@ const mainStyle = computed(() => ({
   paddingBottom: '0px',
 }))
 
-const OVERLAY_SELECTOR = '.bottom-sheet-overlay, .v-navigation-drawer, .v-overlay, [role="dialog"]'
+const OVERLAY_SELECTOR =
+  '.bottom-sheet-overlay, .v-navigation-drawer, .v-overlay, .splash-overlay, [role="dialog"]'
 const INTERACTIVE_SELECTOR =
   'button, a, input, textarea, select, label, [role="button"], [role="tab"], [contenteditable="true"], .v-btn, .v-field, .v-chip, .v-list-item, .v-card--link, .cursor-pointer'
 
