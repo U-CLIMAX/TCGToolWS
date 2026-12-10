@@ -51,7 +51,7 @@ const WSR_DATE_FIELD_RE = /class="info-Text[^"]*"[^>]*>([\s\S]*?)<\/div>/i
  * @param {number} [nowMs=Date.now()]
  * @returns {string}
  */
-export const getJstDateString = (nowMs = Date.now()) => {
+const getJstDateString = (nowMs = Date.now()) => {
   return new Date(nowMs + JST_OFFSET_MS).toISOString().slice(0, 10)
 }
 
@@ -423,7 +423,7 @@ const syncImagesToKv = async (wsItems, wsrItems, staleKeys, env, ctx = null) => 
  * @param {Env} env
  * @param {ExecutionContext | null} [ctx=null]
  * @param {{ updatedAt?: number, jstDate?: string, ws?: Array<object>, wsr?: Array<object> } | null} [prefetchedPrevious]
- * @returns {Promise<{ updatedAt: number, jstDate: string, ws: Array<object>, wsr: Array<object> }>}
+ * @returns {Promise<string>} Serialized JSON payload stored in KV.
  */
 export const syncReleaseSchedule = async (env, ctx = null, prefetchedPrevious = undefined) => {
   const kv = env.RELEASE_SCHEDULE_KV
@@ -475,20 +475,20 @@ export const syncReleaseSchedule = async (env, ctx = null, prefetchedPrevious = 
 
   const imageStats = await syncImagesToKv(wsItems, wsrItems, staleKeys, env, ctx)
 
-  const payload = {
+  const serialized = JSON.stringify({
     updatedAt: Date.now(),
     jstDate: todayJst,
     ws: wsItems,
     wsr: wsrItems,
-  }
+  })
 
-  await kv.put(SCHEDULE_KV_KEY, JSON.stringify(payload))
+  await kv.put(SCHEDULE_KV_KEY, serialized)
 
   console.log(
     `[ReleaseScraper] Synced (${todayJst}): WS=${wsItems.length}, WSR=${wsrItems.length}, images(new=${imageStats.syncedCount}, reused=${imageStats.reusedCount}, deleted=${imageStats.deletedCount})`
   )
 
-  return payload
+  return serialized
 }
 
 /**

@@ -2,33 +2,23 @@ import { createErrorResponse } from './utils.js'
 import {
   SCHEDULE_KV_KEY,
   RELEASE_IMAGE_KEY_REGEX,
-  getJstDateString,
   syncReleaseSchedule,
 } from '../services/release-scraper.js'
 
 /**
- * Returns upcoming WS & WSR release schedules filtered by current Japan Standard Time date.
- * Automatically seeds KV once if empty; O(1) pass-through when cached jstDate matches today.
+ * Returns cached WS & WSR release schedules directly from KV without re-parsing JSON.
+ * Automatically seeds KV once if empty (e.g. fresh local dev or first boot).
  * @param {AppContext} c - Hono context object.
  * @returns {Promise<Response>}
  */
 export const handleGetReleases = async (c) => {
   try {
-    const todayJst = getJstDateString()
-    /** @type {{ updatedAt?: number, jstDate?: string, ws?: Array<object>, wsr?: Array<object> } | null} */
-    const data =
-      (await c.env.RELEASE_SCHEDULE_KV.get(SCHEDULE_KV_KEY, 'json')) ||
+    const payload =
+      (await c.env.RELEASE_SCHEDULE_KV.get(SCHEDULE_KV_KEY)) ||
       (await syncReleaseSchedule(c.env, c.executionCtx, null))
 
-    const isSameDay = data.jstDate === todayJst
-    const ws = isSameDay ? data.ws : data.ws.filter((item) => item.date >= todayJst)
-    const wsr = isSameDay ? data.wsr : data.wsr.filter((item) => item.date >= todayJst)
-
-    return c.json({
-      updatedAt: data.updatedAt,
-      jstDate: todayJst,
-      ws,
-      wsr,
+    return c.body(payload, 200, {
+      'Content-Type': 'application/json; charset=utf-8',
     })
   } catch (err) {
     console.error('[Releases] Failed to load release schedule:', err)
