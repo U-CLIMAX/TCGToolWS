@@ -30,6 +30,10 @@
       "binding": "DAILY_SERIES_PRICE_KV",
       "id": "5e530c71611b4393a478b31cb27b6ca3",
     },
+    {
+      "binding": "RELEASE_SCHEDULE_KV",
+      "id": "022090905e734966be077ac0ac8d9155",
+    },
   ],
   "durable_objects": {
     "bindings": [
@@ -46,7 +50,7 @@
     },
   ],
   "triggers": {
-    "crons": ["0 0 * * 7", "*/10 * * * *"],
+    "crons": ["0 0 * * 7", "*/10 * * * *", "5 3,15 * * *"],
   },
   "ratelimits": [
     {

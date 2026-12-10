@@ -456,6 +456,7 @@ import toolboxIcon from '@/assets/ui/toolbox.svg'
 import deckGalleryIcon from '@/assets/ui/deck-gallery.svg'
 import communityIcon from '@/assets/ui/community.svg'
 import banListIcon from '@/assets/ui/banlist.svg'
+import calendarIcon from '@/assets/ui/calendar.svg'
 const HomeBackground = defineAsyncComponent(() => import('@/components/app/HomeBackground.vue'))
 const ClientUpdateDialog = defineAsyncComponent(
   () => import('@/components/app/ClientUpdateDialog.vue')
@@ -728,6 +729,13 @@ const navItems = [
 ]
 
 const toolboxItems = [
+  {
+    text: '发售时间',
+    name: 'Releases',
+    icon: calendarIcon,
+    requiresAuth: false,
+    group: 'toolbox',
+  },
   {
     text: '限制卡表',
     name: 'BanList',

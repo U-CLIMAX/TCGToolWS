@@ -7,9 +7,9 @@
     slider-transition="shift"
     inset
     :inset-radius="100"
-    :grow="smAndDown"
+    :grow="shouldGrow"
     class="v-tabs-inset-custom h-auto text-medium-emphasis"
-    :class="[themeClass, { 'w-100': smAndDown }]"
+    :class="[themeClass, { 'w-100': shouldGrow }]"
     :density="density"
     @update:model-value="$emit('update:modelValue', $event)"
   >
@@ -28,7 +28,7 @@ import { useDisplay } from 'vuetify'
 
 const { smAndDown } = useDisplay()
 
-defineProps({
+const props = defineProps({
   modelValue: {
     type: [String, Number],
     required: true,
@@ -45,11 +45,17 @@ defineProps({
     type: String,
     default: 'compact',
   },
+  grow: {
+    type: Boolean,
+    default: undefined,
+  },
 })
 
 defineEmits(['update:modelValue'])
 
 const uiStore = useUIStore()
+
+const shouldGrow = computed(() => props.grow ?? smAndDown.value)
 
 const sliderColor = computed(() => {
   return uiStore.theme === 'dark' ? 'grey-darken-4' : 'grey-lighten-4'
@@ -76,10 +82,7 @@ const themeClass = computed(() => {
   filter: drop-shadow(0px 0px 2px rgba(255, 255, 255, 0.2));
 }
 
-/* 僅在手機端 (小於 960px，對應 Vuetify smAndDown) 佔滿寬度 */
-@media (max-width: 959px) {
-  .v-tabs-inset-custom.v-tabs--inset {
-    max-width: none !important;
-  }
+.v-tabs-inset-custom.w-100.v-tabs--inset {
+  max-width: none !important;
 }
 </style>

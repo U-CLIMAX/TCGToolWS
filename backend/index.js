@@ -40,9 +40,11 @@ import {
 import { handleInitiatePayment } from './lib/payments.js'
 import { handleGetSeriesPrices, handleGetSeriesHashes } from './lib/prices.js'
 import { handleCreateTranslationReport } from './lib/reports.js'
+import { handleGetReleases, handleGetReleaseImage } from './lib/releases.js'
 import { cleanupDatabase } from './services/db-cleanup.js'
 import { ScraperPool, getScraperPool } from './services/scraper-pool.js'
 import { parseTokens } from './services/scraper.js'
+import { syncReleaseSchedule, syncReleaseScheduleIfStale } from './services/release-scraper.js'
 import { publicCache } from './lib/utils.js'
 
 /** @type {AppInstance} */
@@ -218,6 +220,17 @@ paymentRoutes.post('/initiate', handleInitiatePayment)
 const reportRoutes = new Hono()
 reportRoutes.post('/translation', publicReadLimiter, handleCreateTranslationReport)
 
+// === Releases 路由 ===
+/** @type {AppInstance} */
+const releaseRoutes = new Hono()
+releaseRoutes.get(
+  '/',
+  publicReadLimiter,
+  publicCache({ maxAge: 300, sMaxAge: 1800, staleWhileRevalidate: 3600 }),
+  handleGetReleases
+)
+releaseRoutes.get('/image/:key', publicReadLimiter, handleGetReleaseImage)
+
 // === Webhook 路由 (公開, 但受簽名保護) ===
 /** @type {AppInstance} */
 const webhookRoutes = new Hono()
@@ -234,6 +247,7 @@ app.route('/prices', priceRoutes)
 app.route('/webhooks', webhookRoutes)
 app.route('/payments', paymentRoutes)
 app.route('/reports', reportRoutes)
+app.route('/releases', releaseRoutes)
 
 // === 系統預熱路由 ===
 app.get('/warmup', publicReadLimiter, async (c) => {
@@ -242,7 +256,12 @@ app.get('/warmup', publicReadLimiter, async (c) => {
   if (pool && keys.length > 0) {
     await pool.sync(keys)
   }
-  return c.json({ success: true, message: 'ScraperPool warmed up' })
+  const releasesSynced = await syncReleaseScheduleIfStale(c.env, c.executionCtx)
+  return c.json({
+    success: true,
+    message: 'ScraperPool warmed up',
+    releasesSynced,
+  })
 })
 
 export { ScraperPool }
@@ -261,6 +280,8 @@ export default {
   scheduled: async (event, env, ctx) => {
     if (event.cron === '0 0 * * 7') {
       ctx.waitUntil(cleanupDatabase(env))
+    } else if (event.cron === '5 3,15 * * *') {
+      ctx.waitUntil(syncReleaseSchedule(env, ctx))
     } else {
       const pool = getScraperPool(env)
       const keys = parseTokens(env.SCRAPER_API_KEY)

@@ -94,6 +94,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    'Releases': RouteRecordInfo<
+      'Releases',
+      '/releases',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     'ResetPassword': RouteRecordInfo<
       'ResetPassword',
       '/reset-password',
@@ -209,6 +216,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/gallery/index.vue': {
       routes:
         | 'DecksGallery'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/releases/index.vue': {
+      routes:
+        | 'Releases'
       views:
         | never
       pathParamNames:

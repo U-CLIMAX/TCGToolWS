@@ -59,6 +59,7 @@ const staticRoutes = [
   { path: '/series' },
   { path: '/gallery' },
   { path: '/banlist' },
+  { path: '/releases' },
   { path: '/download' },
   { path: '/community' },
 ]
