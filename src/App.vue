@@ -412,14 +412,46 @@
     <CardImageUpdatePromptModal v-if="isTauri" />
     <NoticeDialog ref="NoticeDialogRef" />
 
-    <!-- Global Loading Overlay -->
-    <v-overlay v-model="uiStore.isLoading" class="d-flex align-center justify-center" persistent>
-      <half-circle-spinner
-        v-if="uiStore.isLoading"
-        :animation-duration="1000"
-        :size="64"
-        :color="spinnerColor"
-      />
+    <!-- Global Page Loading Overlay (stays inside v-app below floating navbars so users can switch routes) -->
+    <v-overlay
+      :model-value="isPageLoading"
+      :attach="true"
+      class="d-flex align-center justify-center"
+      :z-index="900"
+      scroll-strategy="none"
+      :close-on-back="false"
+      persistent
+      no-click-animation
+    >
+      <div
+        class="d-flex flex-column align-center justify-center px-4"
+        style="max-width: min(400px, 85vw)"
+      >
+        <DualULoader
+          variant="trace"
+          :size="120"
+          :finishing="uiStore.isLoadingFinishing"
+          @finish-complete="uiStore.completeLoadingFinish"
+        />
+        <div
+          v-if="uiStore.loadingMessage"
+          class="text-subtitle-1 text-sm-h6 text-white text-center mt-4 global-loading-message"
+        >
+          {{ uiStore.loadingMessage }}
+        </div>
+      </div>
+    </v-overlay>
+
+    <!-- Global Blocking Action Loading Overlay (covers entire viewport including navbars & dialogs) -->
+    <v-overlay
+      :model-value="isActionLoading"
+      class="d-flex align-center justify-center"
+      :z-index="2500"
+      :close-on-back="false"
+      persistent
+      no-click-animation
+    >
+      <DualULoader variant="swap" :size="88" />
     </v-overlay>
   </v-app>
 </template>
@@ -443,7 +475,6 @@ import { useAuthStore } from '@/stores/auth'
 import { useNoticeStore } from '@/stores/notice'
 import { useSnackbar } from '@/composables/useSnackbar'
 import { usePerformanceManager } from '@/composables/usePerformanceManager'
-import { HalfCircleSpinner } from 'epic-spinners'
 import { GAME_TYPE_OPTIONS } from '@/maps/series-map'
 import { runIPGeolocation } from '@/utils/ipGeolocation'
 import titleDefaultImg from '@/assets/ui/title-default.webp'
@@ -681,9 +712,8 @@ const titleImg = computed(() => {
 })
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
 const showDefaultBg = computed(() => !isHomeRoute.value && !hasBackgroundImage.value)
-const spinnerColor = computed(() => {
-  return vuetifyTheme.current.value.colors.primary
-})
+const isPageLoading = computed(() => uiStore.isLoading && uiStore.loadingMode === 'page')
+const isActionLoading = computed(() => uiStore.isLoading && uiStore.loadingMode === 'action')
 
 const isSponsorNoticeOpen = ref(false)
 const desktopOpenedGroups = ref([])
@@ -881,6 +911,10 @@ watch(
 .inline-icon {
   height: 1rem;
   vertical-align: -0.15rem;
+}
+
+.global-loading-message {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
 }
 </style>
 

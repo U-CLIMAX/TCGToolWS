@@ -260,6 +260,9 @@
           </div>
         </div>
       </v-container>
+      <template #loading>
+        <v-progress-circular v-if="displayedDecks.length > 0" indeterminate color="primary" />
+      </template>
     </v-infinite-scroll>
 
     <BackToTopButton :scroll-container="scrollContainer" />
@@ -267,7 +270,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, watch, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useRouter } from 'vue-router'
 import { useSeoMeta, useHead } from '@unhead/vue'
@@ -387,7 +390,7 @@ const handleSaveTags = async (key, tags) => {
 }
 
 if (deckStore.shouldResetView) {
-  uiStore.setLoading(true)
+  uiStore.setLoading(true, { mode: 'page' })
   deckStore.decks = []
 }
 
@@ -652,14 +655,14 @@ watch(deckSourceMode, async (newMode) => {
   localBatchLimit.value = 24
   if (newMode === 'cloud' && authStore.isAuthenticated && authStore.isOnline) {
     if (deckStore.decks.length === 0) {
-      uiStore.setLoading(true)
+      uiStore.setLoading(true, { mode: 'page' })
       try {
         await deckStore.fetchDecksMeta()
         await deckStore.fetchDecks()
       } catch (err) {
         triggerSnackbar(err.message || '加载云端卡组失败', 'error')
       } finally {
-        uiStore.setLoading(false)
+        uiStore.setLoading(false, { mode: 'page' })
         initialLoadingComplete.value = true
       }
     }
@@ -688,7 +691,7 @@ const resetViewAndFetch = async () => {
   deckStore.filters.series = null
   deckStore.filters.tags = []
 
-  uiStore.setLoading(true)
+  uiStore.setLoading(true, { mode: 'page' })
   try {
     await deckStore.fetchDecksMeta()
     await deckStore.fetchDecks()
@@ -703,7 +706,7 @@ const resetViewAndFetch = async () => {
     triggerSnackbar(error.message || '加载卡组失败', 'error')
     isResetting = false
   } finally {
-    uiStore.setLoading(false)
+    uiStore.setLoading(false, { mode: 'page' })
     initialLoadingComplete.value = true
   }
 }
@@ -727,7 +730,7 @@ onMounted(async () => {
     } else {
       const hasExistingDecks = deckStore.decks.length > 0
       if (!hasExistingDecks) {
-        uiStore.setLoading(true)
+        uiStore.setLoading(true, { mode: 'page' })
       }
 
       try {
@@ -739,7 +742,7 @@ onMounted(async () => {
         triggerSnackbar(error.message, 'error')
       } finally {
         if (!hasExistingDecks) {
-          uiStore.setLoading(false)
+          uiStore.setLoading(false, { mode: 'page' })
           initialLoadingComplete.value = true
         }
       }
@@ -752,6 +755,10 @@ onMounted(async () => {
   nextTick(() => {
     scrollContainer.value = infiniteScrollRef.value?.$el
   })
+})
+
+onUnmounted(() => {
+  uiStore.setLoading(false, { mode: 'page' })
 })
 </script>
 

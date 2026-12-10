@@ -32,6 +32,7 @@ declare module 'vue' {
     DeckStatsDashboard: typeof import('./../components/deck/DeckStatsDashboard.vue')['default']
     DownloadTextDialog: typeof import('./../components/card/DownloadTextDialog.vue')['default']
     DraggableBottomSheet: typeof import('./../components/ui/DraggableBottomSheet.vue')['default']
+    DualULoader: typeof import('./../components/ui/DualULoader.vue')['default']
     FilterSidebar: typeof import('./../components/card/FilterSidebar.vue')['default']
     FloatingCardClickModeToggle: typeof import('./../components/card/FloatingCardClickModeToggle.vue')['default']
     FloatingSearchBar: typeof import('./../components/card/FloatingSearchBar.vue')['default']

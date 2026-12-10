@@ -282,6 +282,9 @@
           />
         </div>
       </v-container>
+      <template #loading>
+        <v-progress-circular v-if="galleryStore.decks.length > 0" indeterminate color="primary" />
+      </template>
     </v-infinite-scroll>
 
     <v-dialog v-model="isDeleteDialogOpen" max-width="320">
@@ -493,34 +496,35 @@ const toggleHasArticle = () => {
   handleSearch()
 }
 
-const handleSearch = async () => {
-  Object.assign(galleryStore.filters, localFilters.value)
-
+const fetchGalleryDecks = async ({ errorText = '搜索失败', resetScroll = true } = {}) => {
+  uiStore.setLoading(true, { mode: 'page' })
   try {
     await galleryStore.fetchDecks()
-    nextTick(() => {
-      infiniteScrollRef.value?.reset()
-      infiniteScrollRef.value?.$el.scrollTo({ top: 0, behavior: 'instant' })
-    })
+    if (resetScroll) {
+      nextTick(() => {
+        infiniteScrollRef.value?.reset()
+        infiniteScrollRef.value?.$el.scrollTo({ top: 0, behavior: 'instant' })
+      })
+    }
   } catch (error) {
-    triggerSnackbar(error.message || '搜索失败', 'error')
+    triggerSnackbar(error.message || errorText, 'error')
+  } finally {
+    if (!galleryStore.isLoading) {
+      uiStore.setLoading(false, { mode: 'page' })
+    }
   }
 }
 
-const resetFilters = async () => {
+const handleSearch = () => {
+  Object.assign(galleryStore.filters, localFilters.value)
+  return fetchGalleryDecks()
+}
+
+const resetFilters = () => {
   isAdvancedFilterOpen.value = false
   Object.assign(localFilters.value, DEFAULT_FILTERS)
   Object.assign(galleryStore.filters, localFilters.value)
-
-  try {
-    await galleryStore.fetchDecks()
-    nextTick(() => {
-      infiniteScrollRef.value?.reset()
-      infiniteScrollRef.value?.$el.scrollTo({ top: 0, behavior: 'instant' })
-    })
-  } catch (error) {
-    triggerSnackbar(error.message || '搜索失败', 'error')
-  }
+  return fetchGalleryDecks()
 }
 
 const handleSelectDeck = (key) => {
@@ -611,11 +615,7 @@ onMounted(async () => {
     isAdvancedFilterOpen.value = true
   }
 
-  try {
-    await galleryStore.fetchDecks()
-  } catch (error) {
-    triggerSnackbar(error.message || '加载失败', 'error')
-  }
+  await fetchGalleryDecks({ errorText: '加载失败', resetScroll: false })
 
   nextTick(() => {
     scrollContainer.value = infiniteScrollRef.value?.$el
@@ -625,6 +625,7 @@ onMounted(async () => {
 onUnmounted(() => {
   selectedDeckKey.value = null
   drawer.value = false
+  uiStore.setLoading(false, { mode: 'page' })
 })
 </script>
 

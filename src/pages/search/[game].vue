@@ -97,56 +97,8 @@
           </div>
         </template>
 
-        <div
-          v-if="globalSearchStore.isLoading"
-          class="d-flex flex-column justify-center align-center h-100 w-100"
-        >
-          <half-circle-spinner
-            :color="spinnerColor"
-            :size="64"
-            :animation-duration="1000"
-            class="mb-4"
-          />
-          <div
-            v-if="globalSearchStore.isInitialSetup"
-            class="text-subtitle-1 text-sm-h6 text-blue-accent-1 text-center text-no-wrap"
-            style="overflow: hidden; text-overflow: ellipsis"
-          >
-            初始化中，这可能会需要一点时间...
-          </div>
-          <div
-            v-if="globalSearchStore.isInitialSetup && globalSearchStore.downloadProgress.total > 0"
-            class="w-50 mt-4 px-4"
-            style="max-width: 400px"
-          >
-            <v-progress-linear
-              :model-value="
-                (globalSearchStore.downloadProgress.current /
-                  globalSearchStore.downloadProgress.total) *
-                100
-              "
-              color="blue-accent-1"
-              height="20"
-              rounded
-              striped
-            >
-              <template v-slot:default>
-                <span class="text-caption text-white font-weight-bold">
-                  {{
-                    Math.round(
-                      (globalSearchStore.downloadProgress.current /
-                        globalSearchStore.downloadProgress.total) *
-                        100
-                    )
-                  }}%
-                </span>
-              </template>
-            </v-progress-linear>
-          </div>
-        </div>
-
         <v-container
-          v-else-if="displayEmptySearchMessage"
+          v-if="displayEmptySearchMessage"
           class="d-flex align-center justify-center text-grey h-100 w-100"
         >
           <div class="rwd-text-wapper" :class="{ glass_wapper: hasBackgroundImage }">
@@ -155,7 +107,7 @@
         </v-container>
 
         <CardInfiniteScrollList
-          v-else
+          v-else-if="!globalSearchStore.isLoading"
           ref="cardListRef"
           :cards="globalSearchStore.searchResults"
           :header-offset-height="headerOffsetHeight"
@@ -215,14 +167,13 @@
 <script setup>
 import { onMounted, ref, watch, computed, watchEffect, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { useDisplay, useTheme } from 'vuetify'
+import { useDisplay } from 'vuetify'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
 import { storeToRefs } from 'pinia'
 import { useGlobalSearchStore } from '@/stores/globalSearch'
 import { useUIStore } from '@/stores/ui'
 import { useDevice } from '@/composables/useDevice'
-import { HalfCircleSpinner } from 'epic-spinners'
 import { GAME_TYPE_OPTIONS } from '@/maps/series-map'
 
 definePage({
@@ -232,7 +183,6 @@ definePage({
 })
 
 const route = useRoute()
-const theme = useTheme()
 const { isTouch } = useDevice()
 const game = computed(() => route.params.game || 'ws')
 const gameUpper = computed(() => (game.value || 'ws').toUpperCase())
@@ -257,10 +207,6 @@ useHead({
     },
   ],
 })
-const spinnerColor = computed(() => {
-  return globalSearchStore.isInitialSetup ? '#82B1FF' : theme.global.current.value.colors.primary
-})
-
 const gameColorClass = computed(() => {
   const color = GAME_TYPE_OPTIONS.find((opt) => opt.value === game.value)?.color
   return color ? `text-${color}` : ''
@@ -322,6 +268,20 @@ const chipContent = computed(() => {
   return hasActiveFilters.value ? globalSearchStore.searchResults.length : 0
 })
 
+// 同步全局搜索初始化狀態至全域頁面載入遮罩
+watch(
+  [() => globalSearchStore.isLoading, () => globalSearchStore.isInitialSetup],
+  ([loading, isInitialSetup]) => {
+    if (loading) {
+      const message = isInitialSetup ? '初始化中，这可能会需要一点时间...' : ''
+      uiStore.setLoading(true, { mode: 'page', message })
+    } else {
+      uiStore.setLoading(false, { mode: 'page' })
+    }
+  },
+  { immediate: true }
+)
+
 onMounted(async () => {
   uiStore.cardClickMode = 'none'
   await globalSearchStore.initialize(game.value)
@@ -340,6 +300,7 @@ watch(searchResults, () => {
 onUnmounted(() => {
   observer.disconnect()
   globalSearchStore.terminate()
+  uiStore.setLoading(false, { mode: 'page' })
 })
 </script>
 

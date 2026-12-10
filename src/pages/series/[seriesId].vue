@@ -2,36 +2,7 @@
   <v-container fluid class="h-100 pa-0" style="position: relative">
     <FloatingCardClickModeToggle v-if="!smAndUp" />
 
-    <div v-if="filterStore.isLoading" class="d-flex flex-column justify-center align-center h-100">
-      <v-progress-circular
-        indeterminate
-        color="primary"
-        size="64"
-        width="7"
-        class="mb-4"
-      ></v-progress-circular>
-      <div v-if="filterStore.fetchProgress.total > 0" class="w-50 px-4" style="max-width: 400px">
-        <v-progress-linear
-          :model-value="(filterStore.fetchProgress.current / filterStore.fetchProgress.total) * 100"
-          color="primary"
-          height="20"
-          rounded
-          striped
-        >
-          <template v-slot:default>
-            <span class="text-caption text-white font-weight-bold">
-              {{
-                Math.round(
-                  (filterStore.fetchProgress.current / filterStore.fetchProgress.total) * 100
-                )
-              }}%
-            </span>
-          </template>
-        </v-progress-linear>
-      </div>
-    </div>
-
-    <div v-else class="d-flex flex-column h-100">
+    <div v-if="!filterStore.isLoading" class="d-flex flex-column h-100">
       <div ref="headerRef" class="overlay-header px-4 pa-1" :class="smAndUp ? 'mt-4' : 'mt-0'">
         <div class="overlay-header-content">
           <div
@@ -350,6 +321,15 @@ const getShortHash = (str) => {
   return (h >>> 0).toString(36)
 }
 
+// 同步系列卡表載入狀態至全域頁面載入遮罩
+watch(
+  () => filterStore.isLoading,
+  (loading) => {
+    uiStore.setLoading(loading, { mode: 'page' })
+  },
+  { immediate: true }
+)
+
 // 监听系列前缀变化，初始化该系列的卡片与筛选数据
 watch(
   prefixes,
@@ -455,6 +435,7 @@ onUnmounted(() => {
   observer.disconnect()
   filterStore.reset()
   uiStore.cardClickMode = 'none'
+  uiStore.setLoading(false, { mode: 'page' })
 })
 </script>
 

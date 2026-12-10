@@ -56,6 +56,7 @@ useHead({
 
 onUnmounted(() => {
   filterStore.reset()
+  uiStore.setLoading(false, { mode: 'page' })
 })
 
 const handleSaveDeck = async ({ name, coverCardId, closeDialog, tags, saveTarget }) => {
@@ -114,7 +115,7 @@ const handleSaveDeck = async ({ name, coverCardId, closeDialog, tags, saveTarget
 }
 
 onMounted(async () => {
-  uiStore.setLoading(true)
+  uiStore.setLoading(true, { mode: 'page' })
 
   try {
     let initialCards = {}
@@ -141,7 +142,7 @@ onMounted(async () => {
   } catch (error) {
     triggerSnackbar(error.message, 'error')
   } finally {
-    uiStore.setLoading(false)
+    uiStore.setLoading(false, { mode: 'page' })
   }
 })
 </script>

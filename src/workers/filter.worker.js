@@ -1,7 +1,9 @@
 import { Document } from 'flexsearch'
 import { expose } from 'comlink'
 import { normalizeSearchText } from '@/utils/searchNormalize.js'
+import { openDB, saveData, loadData } from '@/utils/db.js'
 import {
+  buildProductOptions,
   compareProductOptions,
   getProductCategory,
   getProductMeta,
@@ -58,6 +60,80 @@ const importPrebuiltBuffers = (buffers) => {
 }
 
 const NON_LOWEST_RARITIES = new Set(['AGR'])
+
+/**
+ * Hydrates cards from columnar format back to object format inside the worker
+ * @param {Object} cols
+ * @param {Object} valueMaps
+ * @param {Object} filterOptions
+ * @returns {Array<Object>}
+ */
+const hydrateCards = (cols, valueMaps, filterOptions) => {
+  if (!cols || !cols.id) return []
+  const totalCards = cols.id.length
+  console.log(`Hydrating ${totalCards} cards in worker using columnar format...`)
+
+  const { productNames = [], traits = [], rarities = [] } = filterOptions || {}
+  const { colorMap = [], typeMap = [], prefixes = [], effects = [] } = valueMaps || {}
+
+  const hydrated = new Array(totalCards)
+
+  for (let i = 0; i < totalCards; i++) {
+    const cardId = cols.id[i]
+    const pIdx = cols.prefix[i]
+    const prodIdx = cols.prod[i]
+    const rIdx = cols.rarity[i]
+    const effIdx = cols.effect[i]
+    const colorIdx = cols.color[i]
+    const typeIdx = cols.type[i]
+    const customBaseId = cols.baseId[i]
+    const traitIndices = cols.trait[i]
+    let resolvedTraits = '-'
+    if (Array.isArray(traitIndices)) {
+      resolvedTraits = []
+      for (let t = 0; t < traitIndices.length; t++) {
+        const val = traits[traitIndices[t]]
+        if (val) resolvedTraits.push(val)
+      }
+    }
+
+    hydrated[i] = {
+      id: cardId,
+      name: cols.name[i] || '',
+      product_name: prodIdx >= 0 ? productNames[prodIdx] || '' : '',
+      type: typeIdx >= 0 ? typeMap[typeIdx] || '' : '',
+      level: cols.level[i] !== null ? cols.level[i] : '-',
+      power: cols.power[i] !== null ? Math.round(cols.power[i] * 500) : '-',
+      cost: cols.cost[i] !== null ? cols.cost[i] : '-',
+      trait: resolvedTraits,
+      color: colorIdx >= 0 ? colorMap[colorIdx] || '' : '',
+      soul: cols.soul[i] !== null ? cols.soul[i] : '-',
+      effect: effIdx >= 0 ? effects[effIdx] || '' : '',
+      trigger_soul_count: cols.tsc[i] || 0,
+      rarity: rIdx >= 0 ? rarities[rIdx] || '' : '',
+      baseId: customBaseId || cardId,
+      cardIdPrefix: pIdx >= 0 ? prefixes[pIdx] || '' : '',
+      isLowestRarity: cols.isLowest[i] === 1,
+      link: cols.link[i] || [],
+      parallelCards: cols.parallel[i] || [],
+    }
+  }
+  return hydrated
+}
+
+const finalizeGlobalInit = async (
+  cards,
+  filterOptions,
+  { version, game, prebuiltIndexBuffers }
+) => {
+  const productNames = buildProductOptions(cards)
+  const usedPrebuilt = await CardFilterService.init(cards, {
+    version,
+    game,
+    prebuiltIndexBuffers,
+  })
+  return { cardCount: cards.length, productNames, filterOptions, usedPrebuilt }
+}
 
 const CardFilterService = {
   /**
@@ -328,6 +404,55 @@ const CardFilterService = {
     console.timeEnd('Client-side Index Creation')
     console.log(`FlexSearch is ready for ${allCards.length} cards (Client-side built).`)
     return false
+  },
+
+  /**
+   * Loads cached global card data directly from IndexedDB inside the worker,
+   * avoiding main-thread deserialization and 60k+ object structured cloning.
+   */
+  initFromIndexedDB: async (options = {}) => {
+    const { dbName, storeName, cacheKey } = options
+    let db
+    try {
+      db = await openDB(dbName, storeName, 'key')
+      const cachedData = (await loadData(db, storeName, cacheKey))?.data
+      if (!cachedData || !Array.isArray(cachedData.cards)) {
+        throw new Error('Local cache is empty.')
+      }
+      return await finalizeGlobalInit(cachedData.cards, cachedData.filterOptions, options)
+    } finally {
+      if (db) db.close()
+    }
+  },
+
+  /**
+   * Decodes transferred Brotli-decompressed UTF-8 JSON bytes inside the worker,
+   * hydrates cards, caches to IndexedDB, and initializes FlexSearch off the main thread.
+   */
+  initFromRawBytes: async (rawBytes, options = {}) => {
+    const { dbName, storeName, cacheKey } = options
+    let filterOptions
+    let hydratedCards
+    {
+      const rawPayload = JSON.parse(new TextDecoder().decode(rawBytes))
+      rawBytes = null
+      filterOptions = rawPayload.filterOptions
+      hydratedCards = hydrateCards(rawPayload.cols, rawPayload.valueMaps, filterOptions)
+    }
+
+    let db
+    try {
+      db = await openDB(dbName, storeName, 'key')
+      await saveData(db, storeName, {
+        key: cacheKey,
+        data: { filterOptions, cards: hydratedCards },
+      })
+      console.log('💾 Card data has been stored in the local database (IndexedDB)')
+    } finally {
+      if (db) db.close()
+    }
+
+    return await finalizeGlobalInit(hydratedCards, filterOptions, options)
   },
 
   /**

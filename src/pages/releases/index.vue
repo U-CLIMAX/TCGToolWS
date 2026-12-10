@@ -38,11 +38,10 @@
             />
           </div>
 
-          <div v-if="isLoading" class="d-flex justify-center align-center py-16">
-            <v-progress-circular indeterminate color="light-blue-accent-3" size="36" width="3" />
-          </div>
-
-          <div v-else-if="errorMessage" class="text-center text-medium-emphasis py-16 px-4">
+          <div
+            v-if="!isLoading && errorMessage"
+            class="text-center text-medium-emphasis py-16 px-4"
+          >
             <div class="text-body-1 mb-3">{{ errorMessage }}</div>
             <v-btn
               variant="tonal"
@@ -56,7 +55,7 @@
           </div>
 
           <!-- Desktop: Two stacked draggable horizontal timelines (Row 1 WS, Row 2 WSR) -->
-          <template v-else-if="smAndUp">
+          <template v-else-if="!isLoading && smAndUp">
             <section
               v-for="section in DESKTOP_SECTIONS"
               :key="section.game"
@@ -132,7 +131,7 @@
           </template>
 
           <!-- Mobile: Single vertical timeline switched by InsetTabs (grouped by date) -->
-          <template v-else>
+          <template v-else-if="!isLoading">
             <div
               v-if="groupsByGame[activeMobileGame].length === 0"
               class="text-center text-medium-emphasis py-12"
@@ -196,6 +195,7 @@
 import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { useDisplay } from 'vuetify'
+import { useUIStore } from '@/stores/ui'
 import calendarIcon from '@/assets/ui/calendar.svg'
 import { apiFetch, getApiBaseUrl, getWebsiteUrl } from '@/utils/api'
 import { GAME_TYPE_OPTIONS } from '@/maps/series-map'
@@ -224,6 +224,7 @@ const DESKTOP_SECTIONS = [
 ]
 
 const { smAndUp } = useDisplay()
+const uiStore = useUIStore()
 
 const scrollContainerRef = ref(null)
 const isLoading = ref(true)
@@ -270,6 +271,7 @@ const fetchReleases = async () => {
   const controller = new AbortController()
   fetchController = controller
   isLoading.value = true
+  uiStore.setLoading(true, { mode: 'page' })
   errorMessage.value = ''
 
   try {
@@ -289,6 +291,7 @@ const fetchReleases = async () => {
   } finally {
     if (!controller.signal.aborted) {
       isLoading.value = false
+      uiStore.setLoading(false, { mode: 'page' })
     }
   }
 }
@@ -353,6 +356,7 @@ onUnmounted(() => {
   fetchController = null
   dragEl = null
   dragPointerId = null
+  uiStore.setLoading(false, { mode: 'page' })
 })
 </script>
 

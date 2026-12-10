@@ -127,10 +127,30 @@ export const useCardFiltering = ({ requireActiveFilter = false, maxResults = Inf
     }
   }
 
+  const buildWorkerPayload = async (options) => {
+    const rawOptions = toRaw(options) || {}
+    const { eagerIndexFiles, effectIndexFiles } = splitIndexFiles(toRaw(rawOptions.indexFiles))
+    const prebuiltIndexBuffers = await preloadIndexBuffers(eagerIndexFiles)
+    const transferables = prebuiltIndexBuffers
+      ? [...new Set(Object.values(prebuiltIndexBuffers).map((bytes) => bytes.buffer))]
+      : []
+    return {
+      workerOptions: {
+        game: rawOptions.game,
+        version: rawOptions.version,
+        prebuiltIndexBuffers,
+      },
+      transferables,
+      effectIndexFiles,
+    }
+  }
+
   /**
-   * Initializes the worker with card data and options
+   * Shared worker initialization lifecycle (cancellation guard, index transfer, post-init query).
+   * @param {object} options
+   * @param {(api: any, workerOptions: object, transferables: ArrayBuffer[]) => Promise<{ usedPrebuilt: boolean, value?: any }>} invoke
    */
-  const initializeWorker = async (cards, options) => {
+  const runWorkerInit = async (options, invoke) => {
     const api = ensureWorker()
     finishWorkerReady()
     deferredEffectIndexFiles = null
@@ -142,49 +162,84 @@ export const useCardFiltering = ({ requireActiveFilter = false, maxResults = Inf
     const isCurrentInit = () => workerApiInstance === api && workerReadyPromise === readyPromise
 
     try {
-      if (cards && cards.length > 0) {
-        const rawOptions = toRaw(options) || {}
-        const { eagerIndexFiles, effectIndexFiles } = splitIndexFiles(toRaw(rawOptions.indexFiles))
-        const prebuiltIndexBuffers = await preloadIndexBuffers(eagerIndexFiles)
-        // Abort stale init if terminateWorker() or another init ran while decompressing
-        if (!isCurrentInit()) return
+      const { workerOptions, transferables, effectIndexFiles } = await buildWorkerPayload(options)
+      if (!isCurrentInit()) return null
 
-        const transferables = prebuiltIndexBuffers
-          ? [...new Set(Object.values(prebuiltIndexBuffers).map((bytes) => bytes.buffer))]
-          : []
-        const workerOptions = {
-          game: rawOptions.game,
-          version: rawOptions.version,
-          prebuiltIndexBuffers,
-        }
-        const payload =
-          transferables.length > 0 ? transfer(workerOptions, transferables) : workerOptions
+      const { usedPrebuilt, value } = await invoke(api, workerOptions, transferables)
+      if (!isCurrentInit()) return null
 
-        const usedPrebuilt = await api.init(toRaw(cards), payload)
-        cards = null
-        if (!isCurrentInit()) return
+      deferredEffectIndexFiles = usedPrebuilt ? effectIndexFiles : null
+      syncedKeywordKey = ''
+      finishWorkerReady()
 
-        deferredEffectIndexFiles = usedPrebuilt ? effectIndexFiles : null
-        syncedKeywordKey = ''
-        finishWorkerReady()
-        // Trigger initial filtering after worker is ready (skip if active filter is required)
-        if (!requireActiveFilter || hasActiveFilters.value) {
-          await runFilterQuery()
-        } else {
-          lastRequestId++
-          clearResults()
-        }
+      if (!requireActiveFilter || hasActiveFilters.value) {
+        await runFilterQuery()
       } else {
-        finishWorkerReady()
         lastRequestId++
         clearResults()
       }
+
+      return value
     } finally {
       if (workerReadyPromise === readyPromise) {
         finishWorkerReady()
       }
     }
   }
+
+  /**
+   * Initializes the worker with card data and options
+   */
+  const initializeWorker = async (cards, options) => {
+    if (!cards || cards.length === 0) {
+      ensureWorker()
+      finishWorkerReady()
+      deferredEffectIndexFiles = null
+      effectIndexLoadPromise = null
+      lastRequestId++
+      clearResults()
+      return
+    }
+
+    await runWorkerInit(options, async (api, workerOptions, transferables) => {
+      const payload =
+        transferables.length > 0 ? transfer(workerOptions, transferables) : workerOptions
+      const usedPrebuilt = await api.init(toRaw(cards), payload)
+      cards = null
+      return { usedPrebuilt }
+    })
+  }
+
+  /**
+   * Initializes the worker directly from IndexedDB cache or raw decompressed bytes,
+   * keeping all heavy card deserialization & hydration off the main thread.
+   * @param {{ type: 'indexeddb' | 'rawBytes', dbName: string, storeName: string, cacheKey: string, bytes?: Uint8Array }} source
+   * @param {object} options
+   * @returns {Promise<{ cardCount: number, productNames: Array, filterOptions: Object } | null>}
+   */
+  const initializeWorkerFromGlobalSource = (source, options) =>
+    runWorkerInit(options, async (api, workerOptions, transferables) => {
+      const initOptions = {
+        ...workerOptions,
+        dbName: source.dbName,
+        storeName: source.storeName,
+        cacheKey: source.cacheKey,
+      }
+      const optionsPayload =
+        transferables.length > 0 ? transfer(initOptions, transferables) : initOptions
+
+      const result =
+        source.type === 'indexeddb'
+          ? await api.initFromIndexedDB(optionsPayload)
+          : await api.initFromRawBytes(
+              source.bytes?.buffer instanceof ArrayBuffer
+                ? transfer(source.bytes, [source.bytes.buffer])
+                : source.bytes,
+              optionsPayload
+            )
+
+      return { usedPrebuilt: result.usedPrebuilt, value: result }
+    })
 
   const getAttributeFiltersPayload = () => ({
     selectedCardTypes: toRaw(selectedCardTypes.value),
@@ -398,6 +453,7 @@ export const useCardFiltering = ({ requireActiveFilter = false, maxResults = Inf
     resetFilters,
     terminateWorker,
     initializeWorker,
+    initializeWorkerFromGlobalSource,
     processRawDataInWorker,
     getCardById,
   }

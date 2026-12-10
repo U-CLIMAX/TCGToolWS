@@ -776,7 +776,7 @@ const updateEditedCards = async () => {
 }
 
 onMounted(async () => {
-  uiStore.setLoading(true)
+  uiStore.setLoading(true, { mode: 'page' })
   isDataReady.value = false
 
   try {
@@ -866,12 +866,13 @@ onMounted(async () => {
   } catch (error) {
     triggerSnackbar(error.message, 'error')
   } finally {
-    uiStore.setLoading(false)
+    uiStore.setLoading(false, { mode: 'page' })
   }
 })
 
 onUnmounted(() => {
   filterStore.reset()
+  uiStore.setLoading(false, { mode: 'page' })
 })
 
 const groupBy = ref('level')

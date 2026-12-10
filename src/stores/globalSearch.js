@@ -1,9 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, nextTick, shallowRef } from 'vue'
 import { useCardFiltering } from '@/composables/useCardFiltering.js'
-import { openDB, saveData, loadData } from '@/utils/db.js'
-import { decompressBrotliTextInWorker } from '@/utils/brotliClient.js'
-import { buildProductOptions } from '@/maps/product-category-map.js'
+import { decompressBrotliBytesInWorker } from '@/utils/brotliClient.js'
 
 const dbName = 'CardDataDB'
 const storeName = 'cardStore'
@@ -16,12 +14,7 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
   const isLoading = ref(false)
   const error = ref(null)
   const currentGame = ref('ws')
-
-  // --- Progress ---
-  const downloadProgress = ref({
-    current: 0,
-    total: 0,
-  })
+  let currentInitToken = 0
 
   // --- Filter Options ---
   const productNames = shallowRef([])
@@ -53,7 +46,7 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
     filteredCards,
     totalMatchedCount,
     hasActiveFilters,
-    initializeWorker,
+    initializeWorkerFromGlobalSource,
     terminateWorker,
     getCardById,
   } = useCardFiltering({ requireActiveFilter: true, maxResults: MAX_DISPLAY_RESULTS })
@@ -67,94 +60,32 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
   // --- Data Loading Logic ---
 
   /**
-   * Sets card data and initializes the worker
-   * @param {Object} data - Card data object
-   * @param {String} source - Data source (for logging)
-   * @param {String} version - Version number
-   * @param {Object} indexFiles - Map of pre-built index file paths
+   * Applies worker-returned filter metadata to store state
+   * @param {{ cardCount: number, productNames: Array, filterOptions: Object }} meta
+   * @param {string} source
    */
-  const setCardData = async (data, source, version, indexFiles) => {
-    const cards = data.cards || []
-    productNames.value = buildProductOptions(cards)
-    traits.value = data.filterOptions.traits
-    rarities.value = data.filterOptions.rarities
-    souls.value = data.filterOptions.souls
-    levels.value = data.filterOptions.levels
-    costs.value = data.filterOptions.costs
-    powers.value = data.filterOptions.powers
-
-    const cardCount = cards.length
-    data.cards = null
+  const applyLoadedMetadata = (meta, source) => {
+    if (!meta) return
+    productNames.value = meta.productNames || []
+    traits.value = meta.filterOptions?.traits || []
+    rarities.value = meta.filterOptions?.rarities || []
+    souls.value = meta.filterOptions?.souls || []
+    levels.value = meta.filterOptions?.levels || []
+    costs.value = meta.filterOptions?.costs || []
+    powers.value = meta.filterOptions?.powers || []
     resetFilters()
-    await initializeWorker(cards, {
-      game: currentGame.value,
-      version,
-      indexFiles,
-    })
-    console.log(`✅ Successfully loaded ${cardCount} cards from ${source}`)
+    console.log(`✅ Successfully loaded ${meta.cardCount} cards from ${source}`)
   }
 
   /**
-   * Helper: Hydrates cards from columnar format back to object format
-   * @param {Object} cols - Column arrays
-   * @param {Object} valueMaps - Maps for decoding values (colors, types, prefixes, effects)
-   * @param {Object} filterOptions - Filter options containing productNames, traits, rarities
-   * @returns {Array<Object>}
-   */
-  const hydrateCards = (cols, valueMaps, filterOptions) => {
-    if (!cols || !cols.id) return []
-    const totalCards = cols.id.length
-    console.log(`💧 Hydrating ${totalCards} cards using columnar format & string pools...`)
-
-    const { productNames = [], traits = [], rarities = [] } = filterOptions || {}
-    const { colorMap = [], typeMap = [], prefixes = [], effects = [] } = valueMaps || {}
-
-    const hydrated = new Array(totalCards)
-
-    for (let i = 0; i < totalCards; i++) {
-      const cardId = cols.id[i]
-      const pIdx = cols.prefix[i]
-      const prodIdx = cols.prod[i]
-      const rIdx = cols.rarity[i]
-      const effIdx = cols.effect[i]
-      const colorIdx = cols.color[i]
-      const typeIdx = cols.type[i]
-      const customBaseId = cols.baseId[i]
-      const traitIndices = cols.trait[i]
-
-      hydrated[i] = {
-        id: cardId,
-        name: cols.name[i] || '',
-        product_name: prodIdx >= 0 ? productNames[prodIdx] || '' : '',
-        type: typeIdx >= 0 ? typeMap[typeIdx] || '' : '',
-        level: cols.level[i] !== null ? cols.level[i] : '-',
-        power: cols.power[i] !== null ? Math.round(cols.power[i] * 500) : '-',
-        cost: cols.cost[i] !== null ? cols.cost[i] : '-',
-        trait: Array.isArray(traitIndices)
-          ? traitIndices.map((t) => traits[t]).filter(Boolean)
-          : '-',
-        color: colorIdx >= 0 ? colorMap[colorIdx] || '' : '',
-        soul: cols.soul[i] !== null ? cols.soul[i] : '-',
-        effect: effIdx >= 0 ? effects[effIdx] || '' : '',
-        trigger_soul_count: cols.tsc[i] || 0,
-        rarity: rIdx >= 0 ? rarities[rIdx] || '' : '',
-        baseId: customBaseId || cardId,
-        cardIdPrefix: pIdx >= 0 ? prefixes[pIdx] || '' : '',
-        isLowestRarity: cols.isLowest[i] === 1,
-        link: cols.link[i] || [],
-        parallelCards: cols.parallel[i] || [],
-      }
-    }
-    return hydrated
-  }
-
-  /**
-   * Fetches card data from remote server and stores it in local database
+   * Fetches card data from remote server and initializes + caches it inside the worker
    * @param {Object} manifest
+   * @param {string} targetGame
+   * @param {number} initToken
+   * @returns {Promise<boolean>}
    */
-  const fetchAndStoreData = async (manifest) => {
+  const fetchAndStoreData = async (manifest, targetGame, initToken) => {
     error.value = null
-    let db
     try {
       const { version, chunked, chunks, fileName, indexFiles } = manifest
       const targetFiles = chunked ? chunks : [fileName]
@@ -162,63 +93,68 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
         console.log(`📥 Streaming ${chunks.length} chunks...`)
       }
 
-      const jsonString = await decompressBrotliTextInWorker(targetFiles, {
-        onProgress: (current, total) => {
-          downloadProgress.value.total = total
-          downloadProgress.value.current = current
+      const rawBytes = await decompressBrotliBytesInWorker(targetFiles)
+      if (initToken !== currentInitToken) return false
+
+      const meta = await initializeWorkerFromGlobalSource(
+        {
+          type: 'rawBytes',
+          bytes: rawBytes,
+          dbName,
+          storeName,
+          cacheKey: `card-data-${targetGame}`,
         },
-      })
-
-      console.log('Hz Decoding complete, parsing JSON...')
-      const rawPayload = JSON.parse(jsonString)
-      const hydratedCards = hydrateCards(
-        rawPayload.cols,
-        rawPayload.valueMaps,
-        rawPayload.filterOptions
+        {
+          game: targetGame,
+          version,
+          indexFiles,
+        }
       )
-      const data = {
-        filterOptions: rawPayload.filterOptions,
-        cards: hydratedCards,
-      }
+      if (!meta || initToken !== currentInitToken) return false
 
-      db = await openDB(dbName, storeName, 'key')
-      await saveData(db, storeName, { key: `card-data-${currentGame.value}`, data })
-      console.log('💾 Card data has been stored in the local database (IndexedDB)')
+      applyLoadedMetadata(meta, 'remote server')
 
-      await setCardData(data, 'remote server', version, indexFiles)
-
-      localStorage.setItem(`global_search_index_version_${currentGame.value}`, version)
+      localStorage.setItem(`global_search_index_version_${targetGame}`, version)
       console.log(`📌 Version updated: ${version}`)
+      return true
     } catch (e) {
+      if (initToken !== currentInitToken) return false
       console.error('❌ Error loading or saving card data:', e)
       error.value = e
       throw e
-    } finally {
-      if (db) db.close()
     }
   }
 
   /**
-   * Loads card data from local database
+   * Loads cached card data directly inside the worker from IndexedDB
    * @param {String} version
    * @param {Object} indexFiles
+   * @param {string} targetGame
+   * @param {number} initToken
+   * @returns {Promise<boolean>}
    */
-  const loadDataFromLocal = async (version, indexFiles) => {
-    let db
+  const loadDataFromLocal = async (version, indexFiles, targetGame, initToken) => {
     try {
-      db = await openDB(dbName, storeName, 'key')
-      const result = await loadData(db, storeName, `card-data-${currentGame.value}`)
-      const cachedData = result?.data
-      if (!cachedData) {
-        console.warn('⚠️ Local cache is empty or invalid.')
-        throw new Error('Local cache is empty.')
-      }
-      await setCardData(cachedData, 'local database (IndexedDB)', version, indexFiles)
+      const meta = await initializeWorkerFromGlobalSource(
+        {
+          type: 'indexeddb',
+          dbName,
+          storeName,
+          cacheKey: `card-data-${targetGame}`,
+        },
+        {
+          game: targetGame,
+          version,
+          indexFiles,
+        }
+      )
+      if (!meta || initToken !== currentInitToken) return false
+      applyLoadedMetadata(meta, 'local database (IndexedDB)')
+      return true
     } catch (e) {
+      if (initToken !== currentInitToken) return false
       console.warn('ℹ️ Local data hydration skipped:', e.message)
       throw e
-    } finally {
-      if (db) db.close()
     }
   }
 
@@ -229,61 +165,69 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
    * @param {String} game
    */
   const initialize = async (game = 'ws') => {
-    if (game !== currentGame.value) {
-      currentGame.value = game
+    const initToken = ++currentInitToken
+    const targetGame = game
+    if (targetGame !== currentGame.value) {
+      currentGame.value = targetGame
       isReady.value = false
     }
-    console.log(`🔍 Checking card database version for ${currentGame.value}...`)
+    console.log(`🔍 Checking card database version for ${targetGame}...`)
     isLoading.value = true
     error.value = null
-    downloadProgress.value = { current: 0, total: 0 }
 
     try {
-      const manifestResponse = await fetch(`/card-db-manifest-${currentGame.value}.json`)
+      const manifestResponse = await fetch(`/card-db-manifest-${targetGame}.json`)
       if (!manifestResponse.ok) throw new Error('Failed to load manifest file')
 
       const manifest = await manifestResponse.json()
+      if (initToken !== currentInitToken) return
+
       const currentVersion = manifest.version
       const indexFiles = manifest.indexFiles || null
-
-      const storedVersion = localStorage.getItem(`global_search_index_version_${currentGame.value}`)
+      const storedVersion = localStorage.getItem(`global_search_index_version_${targetGame}`)
 
       let loadedFromLocal = false
       if (storedVersion && storedVersion === currentVersion) {
         console.log('✅ Versions match, trying to load from local database...')
         try {
-          await loadDataFromLocal(currentVersion, indexFiles)
-          loadedFromLocal = true
+          const ok = await loadDataFromLocal(currentVersion, indexFiles, targetGame, initToken)
+          if (initToken !== currentInitToken) return
+          loadedFromLocal = ok
           // oxlint-disable-next-line no-unused-vars
         } catch (e) {
+          if (initToken !== currentInitToken) return
           console.log('↪️ Local load failed, will fetch from remote as a fallback.')
-          // Clear invalid version to prevent repeated failed local load attempts
-          localStorage.removeItem(`global_search_index_version_${currentGame.value}`)
+          localStorage.removeItem(`global_search_index_version_${targetGame}`)
         }
       }
 
       if (!loadedFromLocal) {
         isInitialSetup.value = true
         await nextTick()
+        if (initToken !== currentInitToken) return
 
         if (storedVersion !== currentVersion) {
           console.log(
             `🔄 Version mismatch (Local: ${storedVersion || 'None'}, Remote: ${currentVersion}), fetching new data...`
           )
         }
-        await fetchAndStoreData(manifest)
+        const ok = await fetchAndStoreData(manifest, targetGame, initToken)
+        if (!ok || initToken !== currentInitToken) return
       }
 
       isReady.value = true
       console.log('✨ Data is ready!')
     } catch (e) {
+      if (initToken !== currentInitToken) return
       console.error('❌ Initialization failed:', e)
       error.value = e
       isInitialSetup.value = false
       isReady.value = false
     } finally {
-      isInitialSetup.value = false
-      isLoading.value = false
+      if (initToken === currentInitToken) {
+        isInitialSetup.value = false
+        isLoading.value = false
+      }
     }
   }
 
@@ -291,7 +235,10 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
    * Terminates the search and resets state
    */
   const terminate = () => {
+    currentInitToken++
     terminateWorker()
+    isInitialSetup.value = false
+    isLoading.value = false
     isReady.value = false
     resetFilters()
   }
@@ -302,7 +249,6 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
     isReady,
     isInitialSetup,
     isLoading,
-    downloadProgress,
     error,
     // Filter Options
     productNames,

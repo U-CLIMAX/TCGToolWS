@@ -3,10 +3,10 @@
     <!-- 数据加载中，展示居中加载指示器遮罩 -->
     <v-fade-transition>
       <div
-        v-if="embedded && isLoading"
+        v-if="embedded && showEmbeddedLoader"
         class="d-flex align-center justify-center position-absolute fill-height w-100"
       >
-        <v-progress-circular indeterminate color="primary" size="56" />
+        <DualULoader variant="swap" :size="88" />
       </div>
     </v-fade-transition>
 
@@ -40,6 +40,7 @@ import { useSnackbar } from '@/composables/useSnackbar'
 import { useDeckStore } from '@/stores/deck'
 import { generateDeckKey } from '@/utils/nanoid'
 import { seriesMap } from '@/maps/series-map'
+import DualULoader from '@/components/ui/DualULoader.vue'
 
 const props = defineProps({
   deckKey: {
@@ -66,6 +67,24 @@ const { triggerSnackbar } = useSnackbar()
 const deck = ref(null)
 const cards = shallowRef({})
 const isLoading = ref(false)
+const showEmbeddedLoader = ref(false)
+let embeddedLoaderTimer = null
+
+const setEmbeddedLoading = (val) => {
+  isLoading.value = val
+  if (embeddedLoaderTimer) {
+    clearTimeout(embeddedLoaderTimer)
+    embeddedLoaderTimer = null
+  }
+  if (val) {
+    embeddedLoaderTimer = setTimeout(() => {
+      embeddedLoaderTimer = null
+      showEmbeddedLoader.value = true
+    }, 150)
+  } else {
+    showEmbeddedLoader.value = false
+  }
+}
 
 /**
  * 保存或另存卡组至用户个人库。
@@ -77,7 +96,7 @@ const isLoading = ref(false)
  * @param {string} [param0.saveTarget] 保存目标 ('cloud' | 'local')
  */
 const handleSaveDeck = async ({ name, coverCardId, closeDialog, tags, saveTarget }) => {
-  const setLoading = (val) => (props.embedded ? (isLoading.value = val) : uiStore.setLoading(val))
+  const setLoading = (val) => (props.embedded ? setEmbeddedLoading(val) : uiStore.setLoading(val))
   setLoading(true)
 
   try {
@@ -145,7 +164,8 @@ const loadDeckData = async () => {
   }
 
   const requestId = ++currentLoadRequestId
-  const setLoading = (val) => (props.embedded ? (isLoading.value = val) : uiStore.setLoading(val))
+  const setLoading = (val) =>
+    props.embedded ? setEmbeddedLoading(val) : uiStore.setLoading(val, { mode: 'page' })
   setLoading(true)
   deck.value = null
   cards.value = {}
@@ -195,7 +215,14 @@ onMounted(() => {
 
 onUnmounted(() => {
   currentLoadRequestId++
+  if (embeddedLoaderTimer) {
+    clearTimeout(embeddedLoaderTimer)
+    embeddedLoaderTimer = null
+  }
   deck.value = null
   cards.value = {}
+  if (!props.embedded) {
+    uiStore.setLoading(false, { mode: 'page' })
+  }
 })
 </script>

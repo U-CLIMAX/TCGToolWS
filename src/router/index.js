@@ -20,6 +20,11 @@ if (import.meta.hot) {
 router.beforeEach(async (to, from) => {
   NProgress.start()
 
+  if (to.path !== from.path) {
+    const uiStore = useUIStore()
+    uiStore.clearPageLoading()
+  }
+
   const authStore = useAuthStore()
 
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth)

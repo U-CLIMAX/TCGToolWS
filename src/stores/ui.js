@@ -21,6 +21,17 @@ export const useUIStore = defineStore(
     const isCardDeckOpen = ref(false)
     const cardClickMode = ref('none')
     const isLoading = ref(false)
+    const isLoadingFinishing = ref(false)
+    const loadingMode = ref('action') // 'page' | 'action'
+    const loadingMessage = ref('')
+
+    const SHOW_DELAY_MS = { page: 180, action: 120 }
+    const ACTION_MIN_DURATION_MS = 400
+    const FINISH_FALLBACK_MS = 1200
+    let showTimer = null
+    let hideTimer = null
+    let visibleSince = 0
+    let pendingMode = null
     const isTableModeActive = ref(false)
     const performanceThreshold = ref(600)
     const isPerformanceMode = shallowRef({
@@ -66,12 +77,116 @@ export const useUIStore = defineStore(
       }
     }
 
+    const clearLoadingTimers = () => {
+      clearTimeout(showTimer)
+      clearTimeout(hideTimer)
+      showTimer = null
+      hideTimer = null
+    }
+
+    const activateLoading = (mode) => {
+      showTimer = null
+      loadingMode.value = mode
+      isLoading.value = true
+      visibleSince = Date.now()
+      pendingMode = null
+    }
+
+    const scheduleHide = (delay) => {
+      clearTimeout(hideTimer)
+      hideTimer = setTimeout(resetLoadingState, delay)
+    }
+
+    const resetLoadingState = () => {
+      clearLoadingTimers()
+      isLoading.value = false
+      isLoadingFinishing.value = false
+      loadingMode.value = 'action'
+      loadingMessage.value = ''
+      visibleSince = 0
+      pendingMode = null
+    }
+
     /**
-     * Sets the global loading state
+     * Sets the global loading state with anti-flash show delay & minimum visible duration
      * @param {boolean} status
+     * @param {object} [options]
+     * @param {'page' | 'action'} [options.mode='action']
+     * @param {string} [options.message='']
+     * @param {boolean} [options.immediate=false]
      */
-    const setLoading = (status) => {
-      isLoading.value = status
+    const setLoading = (status, options = {}) => {
+      if (status) {
+        const mode = options.mode ?? 'action'
+        const message = options.message ?? ''
+
+        clearTimeout(hideTimer)
+        hideTimer = null
+
+        if (isLoading.value) {
+          isLoadingFinishing.value = false
+          loadingMode.value = mode
+          loadingMessage.value = message
+          pendingMode = null
+          return
+        }
+
+        if (showTimer) {
+          if (mode === 'action' || pendingMode === mode) {
+            pendingMode = mode
+            loadingMessage.value = message
+          }
+          return
+        }
+
+        pendingMode = mode
+        loadingMessage.value = message
+        const delay = options.immediate ? 0 : SHOW_DELAY_MS[mode]
+        if (delay <= 0) {
+          activateLoading(mode)
+        } else {
+          showTimer = setTimeout(() => activateLoading(pendingMode ?? mode), delay)
+        }
+        return
+      }
+
+      const targetMode = options.mode
+      if (showTimer) {
+        if (!targetMode || pendingMode === targetMode) resetLoadingState()
+        return
+      }
+      if (!isLoading.value || (targetMode && loadingMode.value !== targetMode)) return
+      if (options.immediate) {
+        resetLoadingState()
+        return
+      }
+
+      // Page mode (04 trace): accelerate the current animation cycle to completion before fading out
+      if (loadingMode.value === 'page') {
+        if (isLoadingFinishing.value) return
+        isLoadingFinishing.value = true
+        scheduleHide(FINISH_FALLBACK_MS)
+        return
+      }
+
+      const remaining = ACTION_MIN_DURATION_MS - (Date.now() - visibleSince)
+      if (remaining <= 0) resetLoadingState()
+      else scheduleHide(remaining)
+    }
+
+    /**
+     * Completes a pending page-loading finish once the Dual-U trace cycle reaches 100%
+     */
+    const completeLoadingFinish = () => {
+      if (!isLoadingFinishing.value) return
+      resetLoadingState()
+    }
+
+    /**
+     * Clears global loading immediately if currently in page-loading mode (used on route navigation)
+     */
+    const clearPageLoading = () => {
+      setLoading(false, { mode: 'page', immediate: true })
     }
 
     /**
@@ -171,7 +286,12 @@ export const useUIStore = defineStore(
       isCardDeckOpen,
       cardClickMode,
       isLoading,
+      isLoadingFinishing,
+      loadingMode,
+      loadingMessage,
       setLoading,
+      completeLoadingFinish,
+      clearPageLoading,
       isTableModeActive,
       performanceThreshold,
       isPerformanceMode,
@@ -200,7 +320,14 @@ export const useUIStore = defineStore(
   {
     persist: {
       storage: localStorage,
-      omit: ['seriesSearchTerm', 'backgroundImage'],
+      omit: [
+        'seriesSearchTerm',
+        'backgroundImage',
+        'isLoading',
+        'isLoadingFinishing',
+        'loadingMode',
+        'loadingMessage',
+      ],
     },
   }
 )
