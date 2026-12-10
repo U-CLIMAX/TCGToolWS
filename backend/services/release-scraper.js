@@ -371,11 +371,29 @@ const syncImagesToKv = async (wsItems, wsrItems, staleKeys, env, ctx = null) => 
         )
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
-        const contentType = (res.headers.get('content-type') || '').split(';')[0].trim()
+        let contentType = (res.headers.get('content-type') || '').split(';')[0].trim()
         if (!contentType.startsWith('image/')) throw new Error(`Unexpected type: ${contentType}`)
 
-        const buffer = await res.arrayBuffer()
+        let buffer = await res.arrayBuffer()
         if (buffer.byteLength === 0) throw new Error('Empty image body')
+
+        if (env.IMAGES) {
+          try {
+            const transformed = await env.IMAGES.input(new Response(buffer).body)
+              .transform({ width: task.game === 'wsr' ? 640 : 400, fit: 'scale-down' })
+              .output({ format: 'image/webp', quality: 82 })
+            const webpBuffer = await transformed.response().arrayBuffer()
+            if (webpBuffer.byteLength > 0) {
+              buffer = webpBuffer
+              contentType = transformed.contentType()
+            }
+          } catch (transformErr) {
+            console.warn(
+              `[ReleaseScraper] WebP transform failed for ${task.sourceUrl}, using original:`,
+              transformErr
+            )
+          }
+        }
 
         await kv.put(key, buffer, { metadata: { contentType } })
         syncedCount++

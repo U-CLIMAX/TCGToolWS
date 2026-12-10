@@ -43,6 +43,9 @@
       },
     ],
   },
+  "images": {
+    "binding": "IMAGES",
+  },
   "migrations": [
     {
       "tag": "v1",
