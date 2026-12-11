@@ -5,8 +5,12 @@
     :style="[
       appStyle,
       {
+        '--safe-top': isTauri ? '0px' : 'env(safe-area-inset-top, 0px)',
+        '--safe-bottom': isTauri ? '0px' : 'env(safe-area-inset-bottom, 0px)',
+        '--safe-left': isTauri ? '0px' : 'env(safe-area-inset-left, 0px)',
+        '--safe-right': isTauri ? '0px' : 'env(safe-area-inset-right, 0px)',
         '--bottom-nav-offset':
-          !smAndUp && !isBottomNavHidden ? 'calc(68px + env(safe-area-inset-bottom, 0px))' : '0px',
+          !smAndUp && !isBottomNavHidden ? 'calc(40px + max(20px, var(--safe-bottom)))' : '0px',
       },
     ]"
   >
@@ -181,8 +185,8 @@
         class="header-progressive-blur"
         :style="{
           '--header-height': smAndUp
-            ? 'calc(var(--v-layout-top) + 40px + env(safe-area-inset-top, 0px))'
-            : 'env(safe-area-inset-top, 0px)',
+            ? 'calc(var(--v-layout-top) + 40px + var(--safe-top))'
+            : 'var(--safe-top)',
         }"
       ></div>
       <div v-else-if="smAndUp" class="home-header-progressive-blur"></div>
@@ -206,11 +210,12 @@
       aria-label="底部导航"
     >
       <v-sheet
-        class="floating-bottom-pill rounded-pill px-2 py-1 d-flex align-center"
+        class="floating-bottom-pill rounded-pill d-flex align-center"
         :class="{ 'glass-header': !isHomeRoute && hasBackgroundImage }"
-        :height="56"
+        :height="50"
         :elevation="isHomeRoute ? 0 : 3"
         :color="isHomeRoute ? 'rgb(33, 33, 33)' : undefined"
+        border
       >
         <v-btn
           v-for="item in navItems"
@@ -233,10 +238,11 @@
       <v-sheet
         class="floating-bottom-action rounded-circle d-flex align-center justify-center flex-shrink-0"
         :class="{ 'glass-header': !isHomeRoute && hasBackgroundImage }"
-        :width="56"
-        :height="56"
+        :width="50"
+        :height="50"
         :elevation="isHomeRoute ? 0 : 3"
         :color="isHomeRoute ? 'rgb(33, 33, 33)' : undefined"
+        border
       >
         <!-- Toolbox Menu Activator instead of Profile btn -->
         <v-menu
@@ -251,8 +257,8 @@
               v-bind="props"
               variant="text"
               icon
-              width="56"
-              height="56"
+              width="50"
+              height="50"
               :active="$route.meta.group === 'toolbox'"
               :active-color="isHomeRoute ? 'cyan-accent-2' : undefined"
               :color="isHomeRoute ? 'white' : undefined"
@@ -391,9 +397,7 @@
       eager
       :close-on-content-click="true"
       :style="
-        smAndUp
-          ? 'padding-top: calc(var(--v-layout-top) / 2);'
-          : 'padding-top: env(safe-area-inset-top, 0px);'
+        smAndUp ? 'padding-top: calc(var(--v-layout-top) / 2);' : 'padding-top: var(--safe-top);'
       "
     >
       <div class="d-flex align-center">
@@ -680,10 +684,10 @@ let lastScrollTop = 0
 
 const mainStyle = computed(() => ({
   paddingTop: smAndUp.value
-    ? 'calc(50px + env(safe-area-inset-top, 0px))'
+    ? 'calc(50px + var(--safe-top))'
     : isHomeRoute.value
       ? '0px'
-      : 'env(safe-area-inset-top, 0px)',
+      : 'var(--safe-top)',
   paddingBottom: '0px',
 }))
 
@@ -1073,14 +1077,13 @@ watch(
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  bottom: max(20px, var(--safe-bottom));
   z-index: 1004;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 0 calc(16px + env(safe-area-inset-right, 0px)) 0
-    calc(16px + env(safe-area-inset-left, 0px));
+  padding: 0 calc(16px + var(--safe-right)) 0 calc(16px + var(--safe-left));
   pointer-events: none;
   transition:
     transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -1088,7 +1091,7 @@ watch(
 }
 
 .floating-bottom-dock--hidden {
-  transform: translateY(calc(100% + 28px + env(safe-area-inset-bottom, 0px)));
+  transform: translateY(calc(100% + max(20px, var(--safe-bottom)) + 8px));
   opacity: 0;
 }
 
@@ -1096,7 +1099,6 @@ watch(
 .floating-bottom-action {
   pointer-events: auto;
   overflow: hidden;
-  border: 1px solid rgba(var(--v-border-color), 0.12);
 }
 
 .floating-bottom-dock--home .floating-bottom-pill,
@@ -1110,6 +1112,7 @@ watch(
 }
 
 .floating-bottom-pill {
+  padding: 2px 6px;
   gap: 4px;
   min-width: 0;
 }
