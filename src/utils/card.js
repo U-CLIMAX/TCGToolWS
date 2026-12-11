@@ -2,23 +2,36 @@ import { useFilterStore } from '@/stores/filter.js'
 import { useGlobalSearchStore } from '@/stores/globalSearch.js'
 import { seriesMap } from '@/maps/series-map.js'
 
-const findAllPrefixesByCardPrefix = (prefix) => {
-  const keyPart = prefix.split('-')[0].toLowerCase()
-  const allPrefixes = new Set()
+// Precomputed O(1) prefix lookup tables derived once from seriesMap
+const prefixToSeriesIds = new Map()
+const prefixToAllPrefixes = new Map()
 
-  for (const series in seriesMap) {
-    const found = seriesMap[series].prefixes.find((p) => p.toLowerCase() === keyPart)
-    if (found) {
-      seriesMap[series].prefixes.forEach((p) => allPrefixes.add(p))
+for (const series of Object.values(seriesMap)) {
+  const prefixes = series.prefixes
+  if (!prefixes) continue
+  const idEntry = { id: series.id }
+  for (let i = 0; i < prefixes.length; i++) {
+    const key = prefixes[i].toLowerCase()
+    let idList = prefixToSeriesIds.get(key)
+    if (!idList) prefixToSeriesIds.set(key, (idList = []))
+    idList.push(idEntry)
+
+    let prefixSet = prefixToAllPrefixes.get(key)
+    if (!prefixSet) prefixToAllPrefixes.set(key, (prefixSet = new Set()))
+    for (let j = 0; j < prefixes.length; j++) {
+      prefixSet.add(prefixes[j])
     }
   }
-
-  return allPrefixes.size > 0 ? Array.from(allPrefixes) : [prefix]
 }
 
 const MAX_CARD_CACHE = 300
 const cardCache = new Map()
-const seriesIdCache = new Map()
+
+const findAllPrefixesByCardPrefix = (prefix) => {
+  const keyPart = prefix.split('-')[0].toLowerCase()
+  const matched = prefixToAllPrefixes.get(keyPart)
+  return matched ? Array.from(matched) : [prefix]
+}
 
 export const fetchCardByIdAndPrefix = (id, prefix) => {
   const cacheKey = `${prefix}-${id}`
@@ -37,24 +50,19 @@ export const fetchCardByIdAndPrefix = (id, prefix) => {
       const globalSearchStore = useGlobalSearchStore()
       if (globalSearchStore.isReady) {
         const card = await globalSearchStore.getCardById(id)
-        if (card) {
-          return card
-        }
+        if (card) return card
       }
 
       // 2. 检查 filterStore 内存中当前是否已有该卡
       const filterStore = useFilterStore()
-      if (filterStore.allCards && filterStore.allCards.length > 0) {
+      if (filterStore.allCards.length > 0) {
         const found = filterStore.allCards.find((c) => c.id === id)
-        if (found) {
-          return found
-        }
+        if (found) return found
       }
 
-      // 3. 其他頁面或未命中：按需調用 filterStore 下載系列 JSON
+      // 3. 其他頁面或未命中：按需調用 filterStore 下載對應 prefix 聚合資料
       const seriesPrefixes = findAllPrefixesByCardPrefix(prefix)
       const { allCards } = await filterStore.fetchAndProcessCards(seriesPrefixes)
-
       const matchedCard = allCards.find((c) => c.id === id)
 
       if (!matchedCard) {
@@ -75,18 +83,6 @@ export const fetchCardByIdAndPrefix = (id, prefix) => {
 }
 
 export const getCardSeriesId = (id) => {
-  const prefix = id.split('-')[0]
-
-  if (seriesIdCache.has(prefix)) {
-    return seriesIdCache.get(prefix)
-  }
-
-  const matchingSeries = Object.values(seriesMap).filter(
-    (s) => s.prefixes && s.prefixes.some((p) => p.toUpperCase() === prefix.toUpperCase())
-  )
-
-  const result = matchingSeries.map((s) => ({ id: s.id }))
-  seriesIdCache.set(prefix, result)
-
-  return result
+  const key = id.split('-')[0].toLowerCase()
+  return prefixToSeriesIds.get(key) || []
 }

@@ -61,6 +61,8 @@ public/wsc_index*.bin
 public/card-db-manifest-ws.json
 public/card-db-manifest-wsr.json
 public/card-db-manifest-wsc.json
+public/card-data/
+public/card-data-manifest.json
 public/sitemap.xml
 public/robots.txt
 docs/superpowers/

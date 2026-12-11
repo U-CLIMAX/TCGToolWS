@@ -1,68 +1,56 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
-import { findSeriesDataFileName } from '@/maps/series-card-map.js'
-import { getAssetsFile } from '@/utils/getAssetsFile.js'
 import { useCardFiltering } from '@/composables/useCardFiltering.js'
 
+const EMPTY_RESULT = Object.freeze({
+  allCards: [],
+  productNames: [],
+  traits: [],
+  rarities: [],
+  souls: [],
+  levels: [],
+  costs: [],
+  powers: [],
+})
+
+const MAX_FETCH_CONCURRENCY = 6
+
+let manifestCache = null
+let manifestPromise = null
+
 /**
- * Dynamic calculation of optimal concurrency for fetching card data JSON assets.
- * Adapts based on Network Information API, CPU logical cores, and device memory.
- * @returns {number}
+ * Fetches and caches the prefix -> hashed bundle filename manifest once.
+ * @returns {Promise<Record<string, string>>}
  */
-export const getOptimalFetchConcurrency = () => {
-  if (typeof navigator === 'undefined') return 8
-
-  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection
-  if (connection) {
-    if (
-      connection.saveData ||
-      connection.effectiveType === 'slow-2g' ||
-      connection.effectiveType === '2g'
-    ) {
-      return 3
-    }
-    if (connection.effectiveType === '3g') {
-      return 6
-    }
+const loadCardDataManifest = () => {
+  if (manifestCache) return Promise.resolve(manifestCache)
+  if (!manifestPromise) {
+    manifestPromise = fetch('/card-data-manifest.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to fetch card-data manifest (${res.status})`)
+        return res.json()
+      })
+      .then((data) => {
+        manifestCache = data
+        return data
+      })
+      .catch((err) => {
+        manifestPromise = null
+        throw err
+      })
   }
-
-  const cores =
-    typeof navigator.hardwareConcurrency === 'number' ? navigator.hardwareConcurrency : 4
-  const memory =
-    typeof navigator.deviceMemory === 'number' ? navigator.deviceMemory : cores >= 8 ? 8 : 4
-
-  if (cores <= 4 || memory <= 2) {
-    return 6
-  }
-  if (cores >= 8 && memory >= 8) {
-    return 16
-  }
-  return 10
+  return manifestPromise
 }
 
 export const useFilterStore = defineStore('filter', () => {
-  // --- State ---
-
-  // Cache for series data to prevent re-fetching (path -> { content, cardIdPrefix })
-  const seriesDataCache = shallowRef({})
-
-  // Queue system for fetching files
-  const fetchQueue = []
+  // O(1) cache: lowercased prefix -> Array<{ cardIdPrefix, content }>
+  const prefixDataCache = new Map()
   const activeFetchPromises = new Map()
-  let activeWorkers = 0
 
-  // Raw data from API
-  const allCards = shallowRef([]) // Optimized: shallowRef for large dataset
+  const allCards = shallowRef([])
   const isLoading = ref(false)
   const error = ref(null)
 
-  // --- Progress ---
-  const fetchProgress = ref({
-    current: 0,
-    total: 0,
-  })
-
-  // Filter options derived from raw data
   const productNames = shallowRef([])
   const traits = shallowRef([])
   const rarities = shallowRef([])
@@ -71,7 +59,6 @@ export const useFilterStore = defineStore('filter', () => {
   const costs = shallowRef([])
   const powers = shallowRef([])
 
-  // Use the composable for filtering logic
   const {
     keyword,
     searchMode,
@@ -95,147 +82,90 @@ export const useFilterStore = defineStore('filter', () => {
     processRawDataInWorker,
   } = useCardFiltering()
 
-  // --- Actions ---
+  const fetchPrefixBundle = (prefix, fileName) => {
+    const cached = prefixDataCache.get(prefix)
+    if (cached) return Promise.resolve(cached)
 
-  /**
-   * Continuously pumps the fetch queue with dynamic concurrency.
-   * Spawns worker tasks up to optimal concurrency and automatically refills slots.
-   */
-  const pumpFetchQueue = () => {
-    const maxConcurrency = getOptimalFetchConcurrency()
-    while (activeWorkers < maxConcurrency && fetchQueue.length > 0) {
-      const path = fetchQueue.shift()
-      if (!path) break
+    const inFlight = activeFetchPromises.get(prefix)
+    if (inFlight) return inFlight
 
-      activeWorkers++
+    const promise = fetch(`/card-data/${fileName}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`Failed to fetch /card-data/${fileName}`)
+        return res.json()
+      })
+      .then((entries) => {
+        prefixDataCache.set(prefix, entries)
+        return entries
+      })
+      .catch((err) => {
+        console.warn(`Error loading card data for prefix ${prefix}:`, err)
+        return null
+      })
+      .finally(() => {
+        activeFetchPromises.delete(prefix)
+      })
 
-      ;(async () => {
-        const deferred = activeFetchPromises.get(path)
-        try {
-          if (seriesDataCache.value[path]) {
-            if (deferred) deferred.resolve(seriesDataCache.value[path])
-            return
-          }
-
-          const url = await getAssetsFile(path)
-          const response = await fetch(url)
-          if (!response.ok) throw new Error(`Failed to fetch ${path}`)
-
-          const content = await response.json()
-          const result = {
-            content,
-            cardIdPrefix: path.split('/').pop().replace('.json', ''),
-          }
-
-          // In-place mutation to eliminate O(N^2) shallow copies and race condition key drops
-          seriesDataCache.value[path] = result
-          fetchProgress.value.current++
-          if (deferred) deferred.resolve(result)
-        } catch (err) {
-          console.warn(`Error loading ${path}:`, err)
-          if (deferred) deferred.resolve(null)
-        } finally {
-          activeFetchPromises.delete(path)
-          activeWorkers--
-          pumpFetchQueue()
-        }
-      })()
-    }
+    activeFetchPromises.set(prefix, promise)
+    return promise
   }
 
   /**
-   * Processes the fetch queue with sliding window dynamic concurrency
-   */
-  const processFetchQueue = () => {
-    pumpFetchQueue()
-  }
-
-  /**
-   * Fetches and processes card data for given prefixes
+   * Fetches and processes card data for given prefixes with deduplication and bounded concurrency.
    * @param {string[]} prefixes
    * @returns {Promise<Object>}
    */
   const fetchAndProcessCards = async (prefixes) => {
-    if (!prefixes || prefixes.length === 0) {
-      return {
-        allCards: [],
-        productNames: [],
-        traits: [],
-        rarities: [],
-        souls: [],
-        levels: [],
-        costs: [],
-        powers: [],
-      }
-    }
+    if (!prefixes || prefixes.length === 0) return EMPTY_RESULT
 
     error.value = null
 
     try {
-      const dataFilePaths = findSeriesDataFileName(prefixes)
-      fetchProgress.value.total = dataFilePaths.length
-      fetchProgress.value.current = dataFilePaths.filter(
-        (path) => seriesDataCache.value[path]
-      ).length
+      const manifest = await loadCardDataManifest()
 
-      const newPathsToFetch = dataFilePaths.filter(
-        (path) => !seriesDataCache.value[path] && !activeFetchPromises.has(path)
+      const targets = []
+      const seen = new Set()
+      for (let i = 0; i < prefixes.length; i++) {
+        const key = prefixes[i].toLowerCase()
+        if (seen.has(key)) continue
+        seen.add(key)
+        const fileName = manifest[key]
+        if (fileName) targets.push([key, fileName])
+      }
+
+      if (targets.length === 0) return EMPTY_RESULT
+
+      const results = new Array(targets.length)
+      let cursor = 0
+      const workerCount = Math.min(MAX_FETCH_CONCURRENCY, targets.length)
+
+      await Promise.all(
+        Array.from({ length: workerCount }, async () => {
+          while (cursor < targets.length) {
+            const idx = cursor++
+            const [key, fileName] = targets[idx]
+            results[idx] = await fetchPrefixBundle(key, fileName)
+          }
+        })
       )
 
-      if (newPathsToFetch.length > 0) {
-        newPathsToFetch.forEach((path) => {
-          let resolve, reject
-          const promise = new Promise((res, rej) => {
-            resolve = res
-            reject = rej
-          })
-
-          activeFetchPromises.set(path, { resolve, reject, promise })
-          fetchQueue.push(path)
-        })
-
-        pumpFetchQueue()
-      }
-
-      const fetchTasks = dataFilePaths.map((path) => {
-        if (seriesDataCache.value[path]) {
-          return Promise.resolve(seriesDataCache.value[path])
-        }
-        if (activeFetchPromises.has(path)) {
-          return activeFetchPromises.get(path).promise
-        }
-        return Promise.resolve(null)
-      })
-
-      const allFileContents = (await Promise.all(fetchTasks)).filter((item) => item !== null)
-
-      if (allFileContents.length === 0) {
-        return {
-          allCards: [],
-          productNames: [],
-          traits: [],
-          rarities: [],
-          souls: [],
-          levels: [],
-          costs: [],
-          powers: [],
+      const allFileContents = []
+      for (let i = 0; i < results.length; i++) {
+        const entries = results[i]
+        if (entries) {
+          for (let j = 0; j < entries.length; j++) {
+            allFileContents.push(entries[j])
+          }
         }
       }
+
+      if (allFileContents.length === 0) return EMPTY_RESULT
 
       return await processRawDataInWorker(allFileContents)
     } catch (e) {
       console.error('Failed to load series cards in filter store:', e)
       error.value = e
-      return {
-        allCards: [],
-        productNames: [],
-        traits: [],
-        rarities: [],
-        souls: [],
-        levels: [],
-        costs: [],
-        powers: [],
-      }
+      return EMPTY_RESULT
     }
   }
 
@@ -281,16 +211,13 @@ export const useFilterStore = defineStore('filter', () => {
     levels.value = []
     costs.value = []
     powers.value = []
-    fetchProgress.value = { current: 0, total: 0 }
     error.value = null
     resetFilters()
   }
 
   return {
-    // State
     allCards,
     isLoading,
-    fetchProgress,
     error,
     productNames,
     traits,
@@ -314,12 +241,9 @@ export const useFilterStore = defineStore('filter', () => {
     powerRange,
     showTriggerSoul,
     selectedSoul,
-    // Computed
     filteredCards,
-    // Actions
     initialize,
     fetchAndProcessCards,
-    processFetchQueue,
     resetFilters,
     reset,
   }

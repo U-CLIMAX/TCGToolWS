@@ -12,6 +12,8 @@ const __dirname = path.dirname(__filename)
 
 const CARD_DATA_DIR = path.join(__dirname, '../src/assets/card-data')
 const OUTPUT_DIR = path.join(__dirname, '../public')
+const PREFIX_DATA_DIR = path.join(OUTPUT_DIR, 'card-data')
+const PREFIX_MANIFEST_FILE = path.join(OUTPUT_DIR, 'card-data-manifest.json')
 
 // 腳本邏輯版本
 const BUILD_LOGIC_VERSION = 'v8'
@@ -127,6 +129,7 @@ const rawFilesByGame = {
   wsr: [],
   wsc: [],
 }
+const rawFilesByPrefix = new Map()
 
 for (const filename of files) {
   const filePath = path.join(CARD_DATA_DIR, filename)
@@ -139,7 +142,66 @@ for (const filename of files) {
     rawFilesByGame[game] = []
   }
 
-  rawFilesByGame[game].push({ content, cardIdPrefix, prefix })
+  const entry = { content, cardIdPrefix, prefix }
+  rawFilesByGame[game].push(entry)
+
+  let prefixList = rawFilesByPrefix.get(prefix)
+  if (!prefixList) rawFilesByPrefix.set(prefix, (prefixList = []))
+  prefixList.push({ cardIdPrefix, content })
+}
+
+/**
+ * 將原始卡片資料依 prefix 合併為精簡 JSON 並輸出至 public/card-data/，取代 Vite glob 的大量小 chunk
+ */
+const buildPrefixDataBundles = () => {
+  fs.mkdirSync(PREFIX_DATA_DIR, { recursive: true })
+
+  let prevManifest = {}
+  try {
+    prevManifest = JSON.parse(fs.readFileSync(PREFIX_MANIFEST_FILE, 'utf-8'))
+  } catch {
+    // 首次建立或 manifest 遺失時重新產生
+  }
+
+  const nextManifest = {}
+  const activeFiles = new Set()
+  let writtenCount = 0
+
+  for (const [prefix, entries] of rawFilesByPrefix) {
+    entries.sort((a, b) => a.cardIdPrefix.localeCompare(b.cardIdPrefix))
+    const jsonStr = JSON.stringify(entries)
+    const hash = crypto.createHash('sha256').update(jsonStr).digest('hex').slice(0, 8)
+    const safePrefix = prefix.replace(/^\[cn\]/, 'cn_').replace(/[^a-z0-9_-]/gi, '_')
+    const fileName = `${safePrefix}.${hash}.json`
+    const filePath = path.join(PREFIX_DATA_DIR, fileName)
+
+    nextManifest[prefix] = fileName
+    activeFiles.add(fileName)
+
+    if (prevManifest[prefix] !== fileName || !fs.existsSync(filePath)) {
+      fs.writeFileSync(filePath, jsonStr)
+      writtenCount++
+    }
+  }
+
+  let deletedCount = 0
+  for (const existing of fs.readdirSync(PREFIX_DATA_DIR)) {
+    if (!activeFiles.has(existing)) {
+      fs.unlinkSync(path.join(PREFIX_DATA_DIR, existing))
+      deletedCount++
+    }
+  }
+
+  const nextManifestJson = JSON.stringify(nextManifest)
+  const prevManifestJson = JSON.stringify(prevManifest)
+  if (writtenCount > 0 || deletedCount > 0 || nextManifestJson !== prevManifestJson) {
+    fs.writeFileSync(PREFIX_MANIFEST_FILE, nextManifestJson)
+    console.log(
+      `📦 Prefix bundles synced: ${activeFiles.size} prefixes (${writtenCount} updated, ${deletedCount} cleaned).`
+    )
+  } else {
+    console.log(`⏭️ Prefix bundles unchanged (${activeFiles.size} prefixes), skip...`)
+  }
 }
 
 /**
@@ -483,6 +545,7 @@ const processGameData = async (game, rawFiles) => {
 }
 
 ;(async () => {
+  buildPrefixDataBundles()
   await processGameData('ws', rawFilesByGame.ws)
   await processGameData('wsr', rawFilesByGame.wsr)
   await processGameData('wsc', rawFilesByGame.wsc)
