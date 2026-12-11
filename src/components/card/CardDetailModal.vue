@@ -395,6 +395,7 @@ import { formatEffectToHtml } from '@/utils/cardEffectFormatter'
 import { fetchCardByIdAndPrefix, getCardSeriesId } from '@/utils/card'
 import { sortCards } from '@/utils/cardsSort'
 import { getCardUrls } from '@/utils/getCardImage'
+import { ensureWenkaiFontLoaded } from '@/utils/fontEmbedding'
 
 const { triggerSnackbar } = useSnackbar()
 const { smAndUp } = useDisplay()
@@ -620,6 +621,7 @@ watch(
 )
 
 onMounted(() => {
+  ensureWenkaiFontLoaded()
   window.addEventListener('keydown', handleKeydown)
   scrollToTop()
   if (props.card?.id) {

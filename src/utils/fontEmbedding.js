@@ -1,40 +1,60 @@
 /**
- * 缓存已解析的 @font-face 规则元数据 (url, unicodeRange, ranges)
+ * 按需加载 LXGW WenKai Lite 字体样式表（仅在卡片详情与导出时加载，避免阻塞首屏）
  */
-let cachedWenkaiRules = null
+let wenkaiLoadPromise = null
+
+export const ensureWenkaiFontLoaded = () => {
+  if (!wenkaiLoadPromise) {
+    wenkaiLoadPromise = import('@/assets/styles/fonts/LXGWWenKaiLite/fonts.css')
+  }
+  return wenkaiLoadPromise
+}
+
+/**
+ * 缓存已解析的 @font-face 规则与预排序区间索引，将字符匹配复杂度降至 O(M log K)
+ * @type {{ rules: Array<{ url: string, unicodeRange: string }>, intervals: Array<[number, number, number]> } | null}
+ */
+let cachedWenkaiIndex = null
 
 /**
  * 缓存已转为 Base64 的字体文件，全局单例，避免重复网络请求与编码转换
  * Map<fontUrl, base64DataUrl>
  */
 const fontBase64Cache = new Map()
+const MAX_FONT_CACHE = 40
 
 /**
- * 解析 unicode-range 字符串为十六进制区间
+ * 解析 unicode-range 字符串并写入区间列表
  * @param {string} rangeStr
- * @returns {Array<[number, number]>}
+ * @param {number} ruleIdx
+ * @param {Array<[number, number, number]>} intervals
  */
-const parseUnicodeRange = (rangeStr) => {
-  if (!rangeStr) return []
-  return rangeStr.split(',').map((part) => {
+const appendUnicodeRanges = (rangeStr, ruleIdx, intervals) => {
+  if (!rangeStr) return
+  for (const part of rangeStr.split(',')) {
     const clean = part.trim().replace(/^U\+/i, '')
-    if (clean.includes('-')) {
-      const [start, end] = clean.split('-')
-      return [parseInt(start, 16), parseInt(end, 16)]
+    const dashIdx = clean.indexOf('-')
+    if (dashIdx !== -1) {
+      intervals.push([
+        parseInt(clean.slice(0, dashIdx), 16),
+        parseInt(clean.slice(dashIdx + 1), 16),
+        ruleIdx,
+      ])
     } else {
       const val = parseInt(clean, 16)
-      return [val, val]
+      intervals.push([val, val, ruleIdx])
     }
-  })
+  }
 }
 
 /**
- * 提取当前页面已载入的 LXGW WenKai Lite 字体规则元数据
- * @returns {Array<{ url: string, unicodeRange: string, ranges: Array<[number, number]> }>}
+ * 提取并索引当前页面已载入的 LXGW WenKai Lite 字体规则
  */
-export const getWenkaiFontRules = () => {
-  if (cachedWenkaiRules !== null) return cachedWenkaiRules
+const getWenkaiFontIndex = () => {
+  if (cachedWenkaiIndex !== null) return cachedWenkaiIndex
   const rules = []
+  const intervals = []
+
   if (typeof document !== 'undefined') {
     for (const sheet of document.styleSheets) {
       try {
@@ -44,11 +64,9 @@ export const getWenkaiFontRules = () => {
             const unicodeRange = rule.style.getPropertyValue('unicode-range')
             const urlMatch = src ? src.match(/url\(["']?([^"')]+)["']?\)/) : null
             if (urlMatch && unicodeRange) {
-              rules.push({
-                url: urlMatch[1],
-                unicodeRange,
-                ranges: parseUnicodeRange(unicodeRange),
-              })
+              const ruleIdx = rules.length
+              rules.push({ url: urlMatch[1], unicodeRange })
+              appendUnicodeRanges(unicodeRange, ruleIdx, intervals)
             }
           }
         }
@@ -57,21 +75,45 @@ export const getWenkaiFontRules = () => {
       }
     }
   }
-  cachedWenkaiRules = rules
-  return rules
+
+  if (rules.length === 0) return { rules, intervals }
+
+  intervals.sort((a, b) => a[0] - b[0])
+  cachedWenkaiIndex = { rules, intervals }
+  return cachedWenkaiIndex
 }
 
 /**
- * 将指定字体 URL 转换为 Base64 Data URL (带全局内存缓存)
+ * 二分查找码点所属的字体分包规则索引，时间复杂度 O(log K)
+ * @param {Array<[number, number, number]>} intervals
+ * @param {number} cp
+ * @returns {number}
+ */
+const findRuleIndexByCodePoint = (intervals, cp) => {
+  let lo = 0
+  let hi = intervals.length - 1
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1
+    const [start, end, ruleIdx] = intervals[mid]
+    if (cp < start) {
+      hi = mid - 1
+    } else if (cp > end) {
+      lo = mid + 1
+    } else {
+      return ruleIdx
+    }
+  }
+  return -1
+}
+
+/**
+ * 将指定字体 URL 转换为 Base64 Data URL (带全局 LRU 内存缓存)
  * @param {string} url
  * @returns {Promise<string|null>}
  */
-const MAX_FONT_CACHE = 40
-
 export const fetchFontAsBase64 = async (url) => {
   if (!url) return null
   if (fontBase64Cache.has(url)) {
-    // 刷新 LRU 顺序
     const val = fontBase64Cache.get(url)
     fontBase64Cache.delete(url)
     fontBase64Cache.set(url, val)
@@ -105,43 +147,32 @@ export const fetchFontAsBase64 = async (url) => {
 
 /**
  * 根据输入的文本字符集，动态筛选并内联命中的 LXGW WenKai Lite 字体分包为 Base64 @font-face CSS
- * 相比全量内联 234 个分包（15MB），只按需内联实际命中的 3~15 个分包（~80KB），
- * 兼顾毫秒级生成速度与 100% 完美的霞鹜文楷字形呈现。
  *
  * @param {string} text - 目标文本
  * @returns {Promise<string>}
  */
 export const getMatchedWenkaiFontCss = async (text) => {
   if (!text || typeof text !== 'string') return ''
-  const rules = getWenkaiFontRules()
+  await ensureWenkaiFontLoaded()
+
+  const { rules, intervals } = getWenkaiFontIndex()
   if (!rules.length) return ''
 
-  const codePoints = new Set()
+  const matchedRuleIndices = new Set()
+  const seenCodePoints = new Set()
   for (const char of text) {
-    codePoints.add(char.codePointAt(0))
+    const cp = char.codePointAt(0)
+    if (seenCodePoints.has(cp)) continue
+    seenCodePoints.add(cp)
+    const ruleIdx = findRuleIndexByCodePoint(intervals, cp)
+    if (ruleIdx !== -1) matchedRuleIndices.add(ruleIdx)
   }
 
-  const matched = []
-  for (const rule of rules) {
-    for (const cp of codePoints) {
-      let hit = false
-      for (const [start, end] of rule.ranges) {
-        if (cp >= start && cp <= end) {
-          hit = true
-          break
-        }
-      }
-      if (hit) {
-        matched.push(rule)
-        break
-      }
-    }
-  }
-
-  if (!matched.length) return ''
+  if (matchedRuleIndices.size === 0) return ''
 
   const fontFaceCssList = await Promise.all(
-    matched.map(async (rule) => {
+    Array.from(matchedRuleIndices, async (ruleIdx) => {
+      const rule = rules[ruleIdx]
       const dataUrl = await fetchFontAsBase64(rule.url)
       if (!dataUrl) return ''
       return `@font-face {

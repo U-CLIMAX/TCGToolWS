@@ -3,7 +3,7 @@
     <div class="h-100 overflow-y-auto themed-scrollbar" :style="{ '--sb-margin-top': '27px' }">
       <v-container
         class="download-content mx-auto"
-        :class="smAndUp ? 'pt-10 pb-12 px-6' : 'pt-6 pb-20 px-4'"
+        :class="smAndUp ? 'pt-10 pb-12 px-6' : 'download-content--mobile pt-6 px-4'"
       >
         <!-- Centered Hero Stage -->
         <div class="text-center mb-8 mb-sm-10">
@@ -379,6 +379,10 @@ const openUrl = (url) => {
 
 .download-content {
   max-width: 960px;
+}
+
+.download-content--mobile {
+  padding-bottom: 80px;
 }
 
 .hero-emblem {

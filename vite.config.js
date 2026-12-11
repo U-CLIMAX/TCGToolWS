@@ -154,6 +154,7 @@ export default defineConfig({
     },
   },
   build: {
+    assetsInlineLimit: (filePath) => (/\.(woff2|json)$/i.test(filePath) ? false : undefined),
     cssMinify: 'esbuild',
     minify: 'terser',
     terserOptions: {
