@@ -22,17 +22,14 @@
 /*.png
   Cache-Control: public, max-age=31536000, immutable
 
-/ws_index*.json
-  Cache-Control: public, max-age=31536000, immutable
+/card-images-manifest.json
+  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
 
-/wsr_index*.json
-  Cache-Control: public, max-age=31536000, immutable
+/card-db-manifest-*.json
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
-/wsc_index*.json
-  Cache-Control: public, max-age=31536000, immutable
-
-/vision/datasets/*.json
-  Cache-Control: public, max-age=31536000, immutable
+/*_vision_manifest.json
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
 /workbox-*.js
   Cache-Control: public, max-age=31536000, immutable
