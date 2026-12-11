@@ -1,11 +1,29 @@
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use std::fs::File;
-use std::io::Write;
+use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::OnceLock;
 use tauri::{Emitter, Manager};
 
 const SYNC_META_FILENAME: &str = ".card_images_sync_meta.json";
+
+static HTTP_CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+
+fn shared_http_client() -> Result<&'static reqwest::Client, String> {
+    if let Some(client) = HTTP_CLIENT.get() {
+        return Ok(client);
+    }
+    let built = reqwest::Client::builder()
+        .user_agent("TCGToolWS-Client")
+        .connect_timeout(std::time::Duration::from_secs(20))
+        .tcp_keepalive(Some(std::time::Duration::from_secs(15)))
+        .pool_idle_timeout(Some(std::time::Duration::from_secs(60)))
+        .build()
+        .map_err(|e| e.to_string())?;
+    Ok(HTTP_CLIENT.get_or_init(|| built))
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct PackageSyncRecord {
@@ -40,8 +58,7 @@ fn write_disk_sync_manifest(target_dir: &Path, manifest: &DiskSyncManifest) -> s
         std::fs::create_dir_all(target_dir)?;
     }
     let meta_file = target_dir.join(SYNC_META_FILENAME);
-    let json_str = serde_json::to_string_pretty(manifest)
-        .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+    let json_str = serde_json::to_string_pretty(manifest).map_err(std::io::Error::other)?;
     std::fs::write(meta_file, json_str)
 }
 
@@ -168,9 +185,6 @@ pub fn enable_case_sensitive_dir(dir: &Path) {
         .output();
 }
 
-#[cfg(not(windows))]
-pub fn enable_case_sensitive_dir(_dir: &Path) {}
-
 /// Resolves the default card image directory within the app's AppData directory
 #[tauri::command]
 pub async fn get_default_card_image_dir(app_handle: tauri::AppHandle) -> Result<String, String> {
@@ -261,8 +275,6 @@ pub async fn save_local_package_meta(
     Ok(())
 }
 
-use std::sync::atomic::{AtomicBool, Ordering};
-
 static SYNC_CANCELLED: AtomicBool = AtomicBool::new(false);
 
 /// Cancels any ongoing card image sync immediately
@@ -310,16 +322,7 @@ pub async fn sync_card_image_package(
         },
     );
 
-    let client = reqwest::Client::builder()
-        .user_agent("TCGToolWS-Client")
-        .connect_timeout(std::time::Duration::from_secs(20))
-        .tcp_keepalive(Some(std::time::Duration::from_secs(15)))
-        .pool_idle_timeout(Some(std::time::Duration::from_secs(60)))
-        .no_gzip()
-        .no_brotli()
-        .no_deflate()
-        .build()
-        .map_err(|e| e.to_string())?;
+    let client = shared_http_client()?;
 
     // Step 1: Request download location from TeraCloud share API with retry resilience
     let share_url = format!(
@@ -554,7 +557,8 @@ pub async fn sync_card_image_package(
     let target_path = Path::new(&target_dir);
     if !target_path.exists() {
         std::fs::create_dir_all(target_path)
-            .map_err(|e| format!("Failed to create target dir: {}", e))?;
+            .map_err(|e| format!("Failed to create target dir: {e}"))?;
+        #[cfg(windows)]
         enable_case_sensitive_dir(target_path);
     }
 
@@ -600,6 +604,7 @@ pub async fn sync_card_image_package(
                     std::fs::create_dir_all(&outpath).map_err(|e| {
                         format!("Failed to create directory {}: {}", outpath.display(), e)
                     })?;
+                    #[cfg(windows)]
                     enable_case_sensitive_dir(&outpath);
                 }
             } else {
@@ -612,11 +617,13 @@ pub async fn sync_card_image_package(
                                 e
                             )
                         })?;
+                        #[cfg(windows)]
                         enable_case_sensitive_dir(parent);
                     }
                 }
-                let mut outfile = File::create(&outpath)
+                let raw_out = File::create(&outpath)
                     .map_err(|e| format!("Failed to create file {}: {}", outpath.display(), e))?;
+                let mut outfile = BufWriter::with_capacity(64 * 1024, raw_out);
                 std::io::copy(&mut file, &mut outfile)
                     .map_err(|e| format!("Failed to extract file {}: {}", outpath.display(), e))?;
             }
@@ -639,7 +646,7 @@ pub async fn sync_card_image_package(
 }
 
 fn remove_dir_all_robust(path: &Path) -> std::io::Result<()> {
-    if let Err(_) = std::fs::remove_dir_all(path) {
+    if std::fs::remove_dir_all(path).is_err() {
         remove_dir_contents_recursive(path)?;
         let _ = std::fs::remove_dir(path);
     }
@@ -655,9 +662,12 @@ fn remove_dir_contents_recursive(path: &Path) -> std::io::Result<()> {
                 let _ = remove_dir_contents_recursive(&entry_path);
                 let _ = std::fs::remove_dir(&entry_path);
             } else {
+                #[cfg(windows)]
                 if let Ok(metadata) = std::fs::metadata(&entry_path) {
                     let mut perms = metadata.permissions();
                     if perms.readonly() {
+                        // Windows requires clearing the read-only attribute before unlinking
+                        #[expect(clippy::permissions_set_readonly_false)]
                         perms.set_readonly(false);
                         let _ = std::fs::set_permissions(&entry_path, perms);
                     }
@@ -698,8 +708,8 @@ pub async fn delete_card_image_dir(target_dir: String) -> Result<(), String> {
     Ok(())
 }
 
-/// Sends a native desktop notification (Windows Toast / macOS / Linux notification)
-#[cfg(desktop)]
+/// Sends a native Windows desktop notification
+#[cfg(windows)]
 #[tauri::command]
 pub fn show_desktop_notification(
     app_handle: tauri::AppHandle,

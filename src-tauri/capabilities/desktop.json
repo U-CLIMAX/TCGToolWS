@@ -3,6 +3,6 @@
   "identifier": "desktop",
   "description": "enables desktop-specific permissions",
   "windows": ["main"],
-  "platforms": ["windows", "macOS", "linux"],
+  "platforms": ["windows"],
   "permissions": ["window-state:default", "notification:default"]
 }

@@ -1,6 +1,6 @@
 use futures_util::StreamExt;
 use serde::Serialize;
-use std::io::Write;
+use std::io::{BufWriter, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::Emitter;
 
@@ -50,11 +50,12 @@ pub async fn download_and_install_update(
     let total_size = res.content_length().unwrap_or(0);
     let mut downloaded: u64 = 0;
 
-    let temp_dir = std::env::temp_dir();
-    let dest_path = temp_dir.join(&filename);
-    let mut file = std::fs::File::create(&dest_path).map_err(|e| e.to_string())?;
+    let dest_path = std::env::temp_dir().join(&filename);
+    let raw_file = std::fs::File::create(&dest_path).map_err(|e| e.to_string())?;
+    let mut file = BufWriter::with_capacity(64 * 1024, raw_file);
 
     let mut stream = res.bytes_stream();
+    let mut last_emit = std::time::Instant::now();
     while let Some(item) = stream.next().await {
         if UPDATER_CANCELLED.load(Ordering::Relaxed) {
             drop(file);
@@ -66,20 +67,23 @@ pub async fn download_and_install_update(
         file.write_all(&chunk).map_err(|e| e.to_string())?;
         downloaded += chunk.len() as u64;
 
-        let progress = if total_size > 0 {
-            (downloaded as f64 / total_size as f64) * 100.0
-        } else {
-            0.0
-        };
+        if last_emit.elapsed().as_millis() >= 100 || (total_size > 0 && downloaded == total_size) {
+            let progress = if total_size > 0 {
+                (downloaded as f64 / total_size as f64) * 100.0
+            } else {
+                0.0
+            };
 
-        let _ = app_handle.emit(
-            "client-update-progress",
-            ProgressPayload {
-                progress,
-                downloaded,
-                total: total_size,
-            },
-        );
+            let _ = app_handle.emit(
+                "client-update-progress",
+                ProgressPayload {
+                    progress,
+                    downloaded,
+                    total: total_size,
+                },
+            );
+            last_emit = std::time::Instant::now();
+        }
     }
 
     file.flush().map_err(|e| e.to_string())?;
@@ -90,23 +94,15 @@ pub async fn download_and_install_update(
         return Err("Download cancelled by user".to_string());
     }
 
-    #[cfg(windows)]
-    {
-        std::process::Command::new(&dest_path)
-            .spawn()
-            .map_err(|e| format!("Failed to run installer: {}", e))?;
-        app_handle.exit(0);
-    }
-
-    #[cfg(not(windows))]
-    {
-        let _ = (&app_handle, &dest_path);
-    }
+    std::process::Command::new(&dest_path)
+        .spawn()
+        .map_err(|e| format!("Failed to run installer: {e}"))?;
+    app_handle.exit(0);
 
     Ok(())
 }
 
-/// Cleanup leftover update files in temp directory from previous update sessions
+/// Cleanup leftover Windows installer files in temp directory from previous update sessions
 pub fn cleanup_old_updates() {
     let temp_dir = std::env::temp_dir();
     if let Ok(entries) = std::fs::read_dir(&temp_dir) {
@@ -116,9 +112,7 @@ pub fn cleanup_old_updates() {
                 let is_update_file = (file_name.starts_with("tcgtoolws_update")
                     || file_name.starts_with("uclimax_update")
                     || file_name.starts_with("U-CLIMAX"))
-                    && (file_name.ends_with(".exe")
-                        || file_name.ends_with(".AppImage")
-                        || file_name.ends_with(".apk"));
+                    && file_name.ends_with(".exe");
 
                 if is_update_file {
                     let _ = std::fs::remove_file(&path);

@@ -1,4 +1,3 @@
-#[cfg(target_os = "windows")]
 pub fn trim_memory() {
     extern "system" {
         fn GetCurrentProcess() -> *mut std::ffi::c_void;
@@ -8,13 +7,3 @@ pub fn trim_memory() {
         SetProcessWorkingSetSize(GetCurrentProcess(), usize::MAX, usize::MAX);
     }
 }
-
-#[cfg(all(target_os = "linux", target_env = "gnu"))]
-pub fn trim_memory() {
-    unsafe {
-        libc::malloc_trim(0);
-    }
-}
-
-#[cfg(not(any(target_os = "windows", all(target_os = "linux", target_env = "gnu"))))]
-pub fn trim_memory() {}
