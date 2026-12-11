@@ -43,6 +43,7 @@ declare module 'vue' {
     LinkedCard: typeof import('./../components/card/LinkedCard.vue')['default']
     LocalImageSyncSettings: typeof import('./../components/app/LocalImageSyncSettings.vue')['default']
     NoticeDialog: typeof import('./../components/app/NoticeDialog.vue')['default']
+    PwaInstallGuideDialog: typeof import('./../components/download/PwaInstallGuideDialog.vue')['default']
     QR: typeof import('./../components/ui/QR.js')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

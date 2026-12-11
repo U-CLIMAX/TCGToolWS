@@ -92,6 +92,33 @@ export default defineConfig({
     }),
     cloudflare(),
     VitePWA({
+      manifest: {
+        id: '/home',
+        name: 'U-CLIMAX',
+        short_name: 'U-CLIMAX',
+        lang: 'zh-Hans',
+        description:
+          'U-CLIMAX 专为 Weiβ Schwarz (WS/WSC/WSR) 玩家打造，提供快速卡表查询、效果过滤、卡组构筑与分享体验。',
+        start_url: '/home',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#f7f7f8',
+        theme_color: '#171a1d',
+        icons: [
+          {
+            src: '/icons/icon-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+        ],
+      },
       workbox: {
         globPatterns: [],
         navigateFallback: null,

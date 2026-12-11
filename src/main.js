@@ -13,6 +13,7 @@ import { piniaVersioningPlugin } from '@/plugins/pinia-versioning.js'
 import { preserveTitlePlugin } from '@/plugins/unhead-preserve-title.js'
 import { useUIStore } from '@/stores/ui'
 import { isTauri } from '@/utils/isTauri'
+import { initPwaInstallListener } from '@/composables/usePwaInstall'
 
 import 'virtual:uno.css'
 import '@/assets/styles/main.css'
@@ -21,6 +22,8 @@ import 'vuetify/styles'
 const bootstrap = async () => {
   // Web 端專屬監聽與 PWA 註冊
   if (!isTauri) {
+    initPwaInstallListener()
+
     // 避免 Safari 的 bfcache 導致無法獲取最新的 index.html
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) {
