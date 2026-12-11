@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
 
 import { defineConfig } from 'vite'
 import VueRouter from 'vue-router/vite'
@@ -44,138 +45,172 @@ const htmlInjectUmami = () => {
   }
 }
 
+const TAURI_PRUNE_FILES = [
+  '_headers',
+  'og-image.png',
+  'sitemap.xml',
+  'robots.txt',
+  'uclimax.ico',
+  'icons/icon-512x512.png',
+  'icons/apple-touch-icon.png',
+]
+
+const pruneTauriDist = () => {
+  let outDir = 'dist/client'
+  return {
+    name: 'prune-tauri-dist',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir
+    },
+    closeBundle() {
+      for (const rel of TAURI_PRUNE_FILES) {
+        rmSync(join(outDir, rel), { force: true })
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
-  clearScreen: false,
-  server: {
-    port: 5173,
-    strictPort: true,
-    host: true,
-    allowedHosts: true,
-    cors: true,
-    watch: {
-      ignored: ['**/src-tauri/**', '**/data/**'],
-    },
-  },
-  envPrefix: ['VITE_', 'TAURI_ENV_*'],
-  preview: {
-    cors: true,
-  },
-  plugins: [
-    {
-      name: 'html-transform-version',
-      transformIndexHtml(html) {
-        return html.replace(/%APP_VERSION%/g, pkg.version)
+export default defineConfig(({ mode }) => {
+  const isTauriBuild = mode === 'tauri'
+
+  return {
+    clearScreen: false,
+    server: {
+      port: 5173,
+      strictPort: true,
+      host: true,
+      allowedHosts: true,
+      cors: true,
+      watch: {
+        ignored: ['**/src-tauri/**', '**/data/**'],
       },
     },
-    htmlInjectUmami(),
-    UnoCSS(),
-    VueRouter({
-      routesFolder: 'src/pages',
-      dts: 'src/types/route-map.d.ts',
-    }),
-    vue(),
-    vuetify({
-      styles: {
-        configFile: 'src/assets/styles/libs/_vuetify.scss',
-      },
-    }),
-    vueDevTools(),
-    lqip(),
-    svgLoader({
-      svgoConfig: {
-        multipass: true,
-      },
-    }),
-    visualizer({
-      filename: './dist/stats.html',
-    }),
-    cloudflare(),
-    VitePWA({
-      manifest: {
-        id: '/home',
-        name: 'U-CLIMAX',
-        short_name: 'U-CLIMAX',
-        lang: 'zh-Hans',
-        description:
-          'U-CLIMAX 专为 Weiβ Schwarz (WS/WSC/WSR) 玩家打造，提供快速卡表查询、效果过滤、卡组构筑与分享体验。',
-        start_url: '/home',
-        scope: '/',
-        display: 'standalone',
-        background_color: '#f7f7f8',
-        theme_color: '#171a1d',
-        icons: [
-          {
-            src: '/icons/icon-192x192.png',
-            sizes: '192x192',
-            type: 'image/png',
-            purpose: 'any',
-          },
-          {
-            src: '/icons/icon-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any',
-          },
-        ],
-      },
-      workbox: {
-        globPatterns: [],
-        navigateFallback: null,
-        skipWaiting: true,
-        clientsClaim: true,
-      },
-      devOptions: {
-        enabled: false,
-        type: 'module',
-      },
-    }),
-    Components({
-      dts: 'src/types/components.d.ts',
-      extensions: ['vue', 'js'],
-      include: [/\.vue$/, /\.vue\?vue/, /\.vue\.[tj]sx?\?vue/, /\.js$/],
-    }),
-  ],
-  optimizeDeps: {
-    exclude: ['brotli-wasm'],
-  },
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    envPrefix: ['VITE_', 'TAURI_ENV_*'],
+    preview: {
+      cors: true,
     },
-  },
-  worker: {
-    format: 'es',
-    rolldownOptions: {
-      output: {
-        entryFileNames: 'assets/[name].[hash].js',
-        chunkFileNames: 'assets/[name].[hash].js',
-        assetFileNames: 'assets/[name].[hash].[ext]',
-      },
-    },
-  },
-  build: {
-    assetsInlineLimit: (filePath) => (/\.(woff2|json)$/i.test(filePath) ? false : undefined),
-    cssMinify: 'esbuild',
-    minify: 'oxc',
-    rolldownOptions: {
-      output: {
-        minify: {
-          compress: {
-            dropConsole: true,
-            dropDebugger: true,
-          },
+    plugins: [
+      {
+        name: 'html-transform-version',
+        transformIndexHtml(html) {
+          return html.replace(/%APP_VERSION%/g, pkg.version)
         },
-        entryFileNames: 'assets/[name].[hash].js',
-        chunkFileNames: 'assets/[name].[hash].js',
-        assetFileNames: 'assets/[name].[hash].[ext]',
-        codeSplitting: {
-          groups: [
-            { name: 'vendor', test: /\/(?:@vue|vue|vue-router|pinia|@unhead)\//, priority: 20 },
-            { name: 'ui', test: /\/vuetify\//, priority: 10 },
+      },
+      htmlInjectUmami(),
+      UnoCSS(),
+      VueRouter({
+        routesFolder: 'src/pages',
+        dts: 'src/types/route-map.d.ts',
+      }),
+      vue(),
+      vuetify({
+        styles: {
+          configFile: 'src/assets/styles/libs/_vuetify.scss',
+        },
+      }),
+      vueDevTools(),
+      lqip(),
+      svgLoader({
+        svgoConfig: {
+          multipass: true,
+        },
+      }),
+      !isTauriBuild &&
+        visualizer({
+          filename: './dist/stats.html',
+        }),
+      !isTauriBuild && cloudflare(),
+      VitePWA({
+        disable: isTauriBuild,
+        manifest: {
+          id: '/home',
+          name: 'U-CLIMAX',
+          short_name: 'U-CLIMAX',
+          lang: 'zh-Hans',
+          description:
+            'U-CLIMAX 专为 Weiβ Schwarz (WS/WSC/WSR) 玩家打造，提供快速卡表查询、效果过滤、卡组构筑与分享体验。',
+          start_url: '/home',
+          scope: '/',
+          display: 'standalone',
+          background_color: '#f7f7f8',
+          theme_color: '#171a1d',
+          icons: [
+            {
+              src: '/icons/icon-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: '/icons/icon-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
+            },
           ],
         },
+        workbox: {
+          globPatterns: [],
+          navigateFallback: null,
+          skipWaiting: true,
+          clientsClaim: true,
+        },
+        devOptions: {
+          enabled: false,
+          type: 'module',
+        },
+      }),
+      isTauriBuild && pruneTauriDist(),
+      Components({
+        dts: 'src/types/components.d.ts',
+        extensions: ['vue', 'js'],
+        include: [/\.vue$/, /\.vue\?vue/, /\.vue\.[tj]sx?\?vue/, /\.js$/],
+      }),
+    ].filter(Boolean),
+    optimizeDeps: {
+      exclude: ['brotli-wasm'],
+    },
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
-  },
+    worker: {
+      format: 'es',
+      rolldownOptions: {
+        output: {
+          entryFileNames: 'assets/[name].[hash].js',
+          chunkFileNames: 'assets/[name].[hash].js',
+          assetFileNames: 'assets/[name].[hash].[ext]',
+        },
+      },
+    },
+    build: {
+      ...(isTauriBuild ? { outDir: 'dist/client' } : {}),
+      assetsInlineLimit: (filePath) => (/\.(woff2|json)$/i.test(filePath) ? false : undefined),
+      cssMinify: 'esbuild',
+      minify: 'oxc',
+      rolldownOptions: {
+        output: {
+          minify: {
+            compress: {
+              dropConsole: true,
+              dropDebugger: true,
+            },
+          },
+          entryFileNames: 'assets/[name].[hash].js',
+          chunkFileNames: 'assets/[name].[hash].js',
+          assetFileNames: 'assets/[name].[hash].[ext]',
+          codeSplitting: {
+            groups: [
+              { name: 'vendor', test: /\/(?:@vue|vue|vue-router|pinia|@unhead)\//, priority: 20 },
+              { name: 'ui', test: /\/vuetify\//, priority: 10 },
+            ],
+          },
+        },
+      },
+    },
+  }
 })

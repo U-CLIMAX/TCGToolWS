@@ -4,7 +4,6 @@ import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import { createVuetify } from 'vuetify'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-unocss'
-import { registerSW } from 'virtual:pwa-register'
 
 import App from './App.vue'
 import router from './router'
@@ -36,11 +35,13 @@ const bootstrap = async () => {
       window.location.reload()
     })
 
-    registerSW({
-      immediate: true,
-      onNeedRefresh() {
-        window.location.reload()
-      },
+    import('virtual:pwa-register').then(({ registerSW }) => {
+      registerSW({
+        immediate: true,
+        onNeedRefresh() {
+          window.location.reload()
+        },
+      })
     })
   }
 
