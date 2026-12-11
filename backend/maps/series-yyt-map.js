@@ -3,6 +3,7 @@
  * @type {Record<string, string>}
  */
 export const seriesYytMap = {
+  'mjs': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=mjs&rare=&type=&kizu=0',
   'gup': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=gup&rare=&type=&kizu=0',
   'sts': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=sts&rare=&type=&kizu=0',
   'brd': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=brd&rare=&type=&kizu=0',
