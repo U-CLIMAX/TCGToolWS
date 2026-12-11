@@ -2,7 +2,13 @@
   <v-app
     id="app"
     class="app-background"
-    :style="[appStyle, { '--bottom-nav-offset': !smAndUp && !isBottomNavHidden ? '60px' : '0px' }]"
+    :style="[
+      appStyle,
+      {
+        '--bottom-nav-offset':
+          !smAndUp && !isBottomNavHidden ? 'calc(68px + env(safe-area-inset-bottom, 0px))' : '0px',
+      },
+    ]"
   >
     <HomeBackground v-if="isHomeRoute" />
     <div v-if="showDefaultBg" class="app-vfx-background app-vfx-light" aria-hidden="true" />
@@ -175,7 +181,9 @@
         v-if="!isHomeRoute"
         class="header-progressive-blur"
         :style="{
-          '--header-height': smAndUp ? 'calc(var(--v-layout-top) + 40px)' : '0px',
+          '--header-height': smAndUp
+            ? 'calc(var(--v-layout-top) + 40px + env(safe-area-inset-top, 0px))'
+            : 'env(safe-area-inset-top, 0px)',
         }"
       ></div>
       <div v-else-if="smAndUp" class="home-header-progressive-blur"></div>
@@ -189,85 +197,67 @@
       </router-view>
     </v-main>
 
-    <v-bottom-navigation
+    <nav
       v-if="!smAndUp"
-      class="floating-bottom-bar main-bottom-bar rounded-pill pa-2"
+      class="floating-bottom-dock"
       :class="{
-        'glass-header': !isHomeRoute && hasBackgroundImage,
-        'floating-bottom-bar--hidden': isBottomNavHidden,
+        'floating-bottom-dock--hidden': isBottomNavHidden,
+        'floating-bottom-dock--home': isHomeRoute,
       }"
-      :height="50"
-      app
-      mandatory
-      :elevation="isHomeRoute ? 0 : 3"
-      :color="isHomeRoute ? 'transparent' : undefined"
-      :bg-color="isHomeRoute ? 'rgb(33, 33, 33)' : undefined"
+      aria-label="底部导航"
     >
-      <template v-for="item in navItems" :key="item.name">
+      <v-sheet
+        class="floating-bottom-pill rounded-pill px-2 py-1 d-flex align-center"
+        :class="{ 'glass-header': !isHomeRoute && hasBackgroundImage }"
+        :height="56"
+        :elevation="isHomeRoute ? 0 : 3"
+        :color="isHomeRoute ? 'rgb(33, 33, 33)' : undefined"
+      >
         <v-btn
+          v-for="item in navItems"
+          :key="item.name"
           :to="{ name: item.name }"
-          :value="item.name"
-          :active="item.group && $route.meta.group === item.group"
-          style="min-width: 0"
+          :active="item.group ? $route.meta.group === item.group : undefined"
           :active-color="isHomeRoute ? 'cyan-accent-2' : undefined"
           :color="isHomeRoute ? 'white' : undefined"
-          class="rounded-pill"
+          variant="text"
+          height="100%"
+          rounded="pill"
+          class="floating-bottom-nav-btn"
           :disabled="isNavItemDisabled(item)"
+          :aria-label="item.text"
         >
           <v-icon :icon="item.icon" size="28" />
         </v-btn>
-      </template>
-    </v-bottom-navigation>
+      </v-sheet>
 
-    <v-bottom-navigation
-      v-if="!smAndUp"
-      class="floating-bottom-bar sub-bottom-bar rounded-circle"
-      :class="{
-        'glass-header': !isHomeRoute && hasBackgroundImage,
-        'floating-bottom-bar--hidden': isBottomNavHidden,
-      }"
-      :height="50"
-      app
-      :elevation="isHomeRoute ? 0 : 3"
-      :color="isHomeRoute ? 'transparent' : undefined"
-      :bg-color="isHomeRoute ? 'rgb(33, 33, 33)' : undefined"
-    >
-      <!-- Toolbox Menu Activator instead of Profile btn -->
-      <v-menu
-        v-model="isMobileToolboxOpen"
-        :close-on-content-click="false"
-        location="top right"
-        offset="10"
-        :content-class="hasBackgroundImage ? 'glass-menu rounded-3md' : undefined"
+      <v-sheet
+        class="floating-bottom-action rounded-circle d-flex align-center justify-center flex-shrink-0"
+        :class="{ 'glass-header': !isHomeRoute && hasBackgroundImage }"
+        :width="56"
+        :height="56"
+        :elevation="isHomeRoute ? 0 : 3"
+        :color="isHomeRoute ? 'rgb(33, 33, 33)' : undefined"
       >
-        <template v-slot:activator="{ props }">
-          <v-btn
-            v-bind="props"
-            style="min-width: 0"
-            :active="$route.meta.group === 'toolbox'"
-            :active-color="isHomeRoute ? 'cyan-accent-2' : undefined"
-            :color="isHomeRoute ? 'white' : undefined"
-          >
-            <v-badge :model-value="noticeStore.hasNew" color="error" dot offset-x="2" offset-y="2">
-              <v-icon :icon="toolboxIcon" size="32" />
-            </v-badge>
-          </v-btn>
-        </template>
-        <v-list
-          v-model:opened="mobileOpenedGroups"
-          density="compact"
-          class="rounded-3md"
-          nav
-          indent="20"
+        <!-- Toolbox Menu Activator instead of Profile btn -->
+        <v-menu
+          v-model="isMobileToolboxOpen"
+          :close-on-content-click="false"
+          location="top end"
+          offset="10"
+          :content-class="hasBackgroundImage ? 'glass-menu rounded-3md' : undefined"
         >
-          <!-- Notice at top right -->
-          <div class="d-flex justify-end">
+          <template v-slot:activator="{ props }">
             <v-btn
-              icon
-              @click="NoticeDialogRef?.open()"
-              style="min-width: 0"
+              v-bind="props"
               variant="text"
-              size="x-small"
+              icon
+              width="56"
+              height="56"
+              :active="$route.meta.group === 'toolbox'"
+              :active-color="isHomeRoute ? 'cyan-accent-2' : undefined"
+              :color="isHomeRoute ? 'white' : undefined"
+              aria-label="工具箱"
             >
               <v-badge
                 :model-value="noticeStore.hasNew"
@@ -276,94 +266,122 @@
                 offset-x="2"
                 offset-y="2"
               >
-                <v-icon icon="i-mdi:bell" size="22" />
+                <v-icon :icon="toolboxIcon" size="32" />
               </v-badge>
             </v-btn>
-          </div>
-
-          <!-- Search Menu -->
-          <v-list-group
-            value="search"
-            expand-icon="i-mdi:menu-right"
-            collapse-icon="i-mdi:menu-down"
+          </template>
+          <v-list
+            v-model:opened="mobileOpenedGroups"
+            density="compact"
+            class="rounded-3md"
+            nav
+            indent="20"
           >
-            <template v-slot:activator="{ props }">
+            <!-- Notice at top right -->
+            <div class="d-flex justify-end">
+              <v-btn
+                icon
+                @click="NoticeDialogRef?.open()"
+                style="min-width: 0"
+                variant="text"
+                size="x-small"
+              >
+                <v-badge
+                  :model-value="noticeStore.hasNew"
+                  color="error"
+                  dot
+                  offset-x="2"
+                  offset-y="2"
+                >
+                  <v-icon icon="i-mdi:bell" size="22" />
+                </v-badge>
+              </v-btn>
+            </div>
+
+            <!-- Search Menu -->
+            <v-list-group
+              value="search"
+              expand-icon="i-mdi:menu-right"
+              collapse-icon="i-mdi:menu-down"
+            >
+              <template v-slot:activator="{ props }">
+                <v-list-item
+                  v-bind="props"
+                  title="卡片搜索"
+                  :prepend-icon="searchIcon"
+                  :active="$route.name === 'GlobalSearch'"
+                  :color="routeGameColor"
+                  slim
+                  class="rounded-3md"
+                >
+                </v-list-item>
+              </template>
               <v-list-item
-                v-bind="props"
-                title="卡片搜索"
-                :prepend-icon="searchIcon"
-                :active="$route.name === 'GlobalSearch'"
-                :color="routeGameColor"
+                v-for="gameOpt in GAME_TYPE_OPTIONS"
+                :key="gameOpt.value"
+                :to="{ name: 'GlobalSearch', params: { game: gameOpt.value } }"
+                :title="`Weiβ Schwarz ${gameOpt.title === 'WS' ? '' : gameOpt.title === 'WSR' ? 'Rose' : '简中'}`"
+                :color="gameOpt.color"
                 slim
                 class="rounded-3md"
               >
               </v-list-item>
-            </template>
-            <v-list-item
-              v-for="gameOpt in GAME_TYPE_OPTIONS"
-              :key="gameOpt.value"
-              :to="{ name: 'GlobalSearch', params: { game: gameOpt.value } }"
-              :title="`Weiβ Schwarz ${gameOpt.title === 'WS' ? '' : gameOpt.title === 'WSR' ? 'Rose' : '简中'}`"
-              :color="gameOpt.color"
-              slim
-              class="rounded-3md"
+            </v-list-group>
+            <template
+              v-for="subItem in toolboxItems.filter((i) => i.name !== 'GlobalSearch')"
+              :key="subItem.name"
             >
-            </v-list-item>
-          </v-list-group>
-          <template
-            v-for="subItem in toolboxItems.filter((i) => i.name !== 'GlobalSearch')"
-            :key="subItem.name"
-          >
-            <v-list-item
-              :to="{ name: subItem.name }"
-              :title="subItem.text"
-              :prepend-icon="subItem.icon"
-              slim
-              class="rounded-3md"
-              :disabled="isNavItemDisabled(subItem)"
-            >
-            </v-list-item>
-          </template>
-
-          <v-divider class="mt-2 mx-auto" style="width: 65%" />
-
-          <!-- Avatar buttons at bottom right -->
-          <div class="d-flex justify-end align-center">
-            <template v-if="!authStore.isAuthReady">
-              <v-progress-circular
-                indeterminate
-                size="24"
-                width="2"
-                color="grey"
-                class="ma-2"
-              ></v-progress-circular>
-            </template>
-            <template v-else>
-              <v-btn
-                v-if="!authStore.isAuthenticated"
-                @click="handleLogin"
-                color="green-lighten-2"
-                variant="text"
-                size="x-small"
-                icon
+              <v-list-item
+                :to="{ name: subItem.name }"
+                :title="subItem.text"
+                :prepend-icon="subItem.icon"
+                slim
+                class="rounded-3md"
+                :disabled="isNavItemDisabled(subItem)"
               >
-                <v-icon icon="i-mdi:account-circle" size="22" />
-              </v-btn>
-              <v-btn
-                v-else
-                @click="isUserProfileModalOpen = true"
-                :class="accountIconClass"
-                variant="text"
-                size="x-small"
-                icon
-              >
-                <v-icon icon="i-mdi:account-circle" size="22" />
-              </v-btn>
+              </v-list-item>
             </template>
-          </div>
-        </v-list>
-      </v-menu>
-    </v-bottom-navigation>
+
+            <v-divider class="mt-2 mx-auto" style="width: 65%" />
+
+            <!-- Avatar buttons at bottom right -->
+            <div class="d-flex justify-end align-center">
+              <template v-if="!authStore.isAuthReady">
+                <v-progress-circular
+                  indeterminate
+                  size="24"
+                  width="2"
+                  color="grey"
+                  class="ma-2"
+                ></v-progress-circular>
+              </template>
+              <template v-else>
+                <v-btn
+                  v-if="!authStore.isAuthenticated"
+                  @click="handleLogin"
+                  color="green-lighten-2"
+                  variant="text"
+                  size="x-small"
+                  icon
+                >
+                  <v-icon icon="i-mdi:account-circle" size="22" />
+                </v-btn>
+                <v-btn
+                  v-else
+                  @click="isUserProfileModalOpen = true"
+                  :class="accountIconClass"
+                  variant="text"
+                  size="x-small"
+                  icon
+                >
+                  <v-icon icon="i-mdi:account-circle" size="22" />
+                </v-btn>
+              </template>
+            </div>
+          </v-list>
+        </v-menu>
+      </v-sheet>
+    </nav>
 
     <v-snackbar
       v-model="show"
@@ -376,7 +394,7 @@
       :style="
         smAndUp
           ? 'padding-top: calc(var(--v-layout-top) / 2);'
-          : 'padding-bottom: calc(var(--v-layout-bottom) / 2);'
+          : 'padding-top: env(safe-area-inset-top, 0px);'
       "
     >
       <div class="d-flex align-center">
@@ -625,7 +643,11 @@ let lastScrollTarget = null
 let lastScrollTop = 0
 
 const mainStyle = computed(() => ({
-  paddingTop: smAndUp.value ? '50px' : '0px',
+  paddingTop: smAndUp.value
+    ? 'calc(50px + env(safe-area-inset-top, 0px))'
+    : isHomeRoute.value
+      ? '0px'
+      : 'env(safe-area-inset-top, 0px)',
   paddingBottom: '0px',
 }))
 
@@ -848,7 +870,6 @@ watch(
   position: relative;
   isolation: isolate;
   --v-layout-top: 50px !important;
-  --v-layout-bottom: 50px !important;
 }
 
 #app::before {
@@ -1007,36 +1028,56 @@ watch(
   }
 }
 
-.floating-bottom-bar.main-bottom-bar {
-  width: fit-content !important;
-  max-width: calc(100% - 40px - 50px - 12px) !important;
-  right: auto !important;
-}
-
-.floating-bottom-bar.main-bottom-bar .v-btn {
-  padding: 0 11px !important;
-  margin: 0 2px !important;
-}
-
-.floating-bottom-bar.sub-bottom-bar {
-  width: 50px !important;
-  height: 50px !important;
-  left: auto !important;
-}
-
-.floating-bottom-bar {
-  margin: 0 20px 20px 20px !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-.floating-bottom-bar--hidden {
-  transform: translateY(calc(100% + 28px)) !important;
-  opacity: 0;
+/* Mobile Floating Bottom Dock */
+.floating-bottom-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 1004;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 calc(16px + env(safe-area-inset-right, 0px)) 0
+    calc(16px + env(safe-area-inset-left, 0px));
   pointer-events: none;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.floating-bottom-dock--hidden {
+  transform: translateY(calc(100% + 28px + env(safe-area-inset-bottom, 0px)));
+  opacity: 0;
+}
+
+.floating-bottom-pill,
+.floating-bottom-action {
+  pointer-events: auto;
+  overflow: hidden;
+  border: 1px solid rgba(var(--v-border-color), 0.12);
+}
+
+.floating-bottom-dock--home .floating-bottom-pill,
+.floating-bottom-dock--home .floating-bottom-action {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.floating-bottom-dock--hidden .floating-bottom-pill,
+.floating-bottom-dock--hidden .floating-bottom-action {
+  pointer-events: none;
+}
+
+.floating-bottom-pill {
+  gap: 4px;
+  min-width: 0;
+}
+
+.floating-bottom-pill .floating-bottom-nav-btn {
+  width: clamp(44px, 13.5vw, 52px);
+  min-width: 0;
+  padding: 0;
 }
 
 .home-route-btn .v-btn__overlay {
