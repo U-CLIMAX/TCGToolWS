@@ -22,12 +22,17 @@ const getFastHash = (str) => {
   return (hash >>> 0).toString(36)
 }
 
+const PRICE_PAYLOAD_VERSION = 'v2'
+
 /**
- * Precomputed hash map for all series URLs
+ * Precomputed versioned hash map for all series URLs (invalidates KV, CDN, and browser caches on format bump)
  * @type {Record<string, string>}
  */
 const seriesHashMap = Object.fromEntries(
-  Object.entries(seriesYytMap).map(([id, url]) => [id, getFastHash(url)])
+  Object.entries(seriesYytMap).map(([id, url]) => [
+    id,
+    getFastHash(`${PRICE_PAYLOAD_VERSION}:${url}`),
+  ])
 )
 
 const PRICE_STRIP_REGEX = /[,円\s]/g
@@ -90,8 +95,8 @@ export const handleGetSeriesHashes = async (c) => {
 /**
  * Handles fetching series prices from Yuyu-tei based on seriesId.
  * Looks up the series Yuyu-tei URL from backend seriesYytMap, fetches pages,
- * compresses, and caches in KV.
- * Returns empty array buffer (200 OK) if series has no price configuration.
+ * parses prices, and caches JSON in KV.
+ * Returns empty JSON object (200 OK) if series has no price configuration.
  * @param {AppContext} c - Hono context object.
  * @returns {Promise<Response>}
  */
@@ -139,7 +144,7 @@ export const handleGetSeriesPrices = async (c) => {
     }
 
     const urlHash = seriesHashMap[seriesId]
-    const kvKey = isPremium ? `v2:premium:${seriesId}:${urlHash}` : `v2:${seriesId}:${urlHash}`
+    const kvKey = isPremium ? `premium:${seriesId}:${urlHash}` : `${seriesId}:${urlHash}`
     const ttl = isPremium ? 3 * 60 * 60 : 24 * 60 * 60 // 3 hours vs 1 day
 
     const cacheControl = isPremium
