@@ -30,13 +30,51 @@ const seriesHashMap = Object.fromEntries(
   Object.entries(seriesYytMap).map(([id, url]) => [id, getFastHash(url)])
 )
 
+const PRICE_STRIP_REGEX = /[,円\s]/g
+
+const PRICE_TAG_REGEX =
+  /<span\b[^>]*class=["'](?=[^"']*\bborder-dark\b)(?=[^"']*\btext-center\b)[^"']*["'][^>]*>([^<]+)<\/span>|<strong\b[^>]*class=["'][^"']*\btext-end\b[^"']*["'][^>]*>([^<]+)<\/strong>/gi
+
 /**
- * Precomputed Gzip-compressed empty JSON array "[]" (22 bytes)
- * @type {Uint8Array}
+ * Extracts card ID -> integer price map from Yuyu-tei HTML pages in a single O(N) pass.
+ * @param {string[]} htmls
+ * @returns {Record<string, number>}
  */
-const EMPTY_GZIP_BUFFER = new Uint8Array([
-  31, 139, 8, 0, 0, 0, 0, 0, 0, 3, 139, 138, 5, 0, 149, 155, 178, 12, 2, 0, 0, 0,
-])
+export const parseYuyuTeiHtmlPrices = (htmls) => {
+  const prices = Object.create(null)
+  const seenCount = new Map()
+  let currentCardId = null
+
+  for (let i = 0; i < htmls.length; i++) {
+    const html = htmls[i]
+    if (!html) continue
+
+    PRICE_TAG_REGEX.lastIndex = 0
+    let match
+    while ((match = PRICE_TAG_REGEX.exec(html)) !== null) {
+      const cardId = match[1]
+      const priceText = match[2]
+      if (cardId !== undefined) {
+        currentCardId = cardId.trim()
+      } else if (priceText !== undefined && currentCardId) {
+        const priceNum = parseInt(priceText.replace(PRICE_STRIP_REGEX, ''), 10)
+        if (!Number.isNaN(priceNum)) {
+          const count = (seenCount.get(currentCardId) || 0) + 1
+          seenCount.set(currentCardId, count)
+          if (count === 1) {
+            prices[currentCardId] = priceNum
+          } else if (count === 2) {
+            prices[`${currentCardId}_`] = prices[currentCardId]
+            prices[currentCardId] = priceNum
+          }
+          currentCardId = null
+        }
+      }
+    }
+  }
+
+  return prices
+}
 
 /**
  * Handles fetching all series URL hashes.
@@ -66,11 +104,10 @@ export const handleGetSeriesPrices = async (c) => {
     }
 
     const yytUrl = seriesYytMap[seriesId]
-    // 若该系列无价格配置（例如非日版/无游游亭端点），正常返回空数据 200，不作为错误处理
+    // 若该系列无价格配置（例如非日版/无游游亭端点），正常返回空对象 200，不作为错误处理
     if (!yytUrl) {
-      return c.body(EMPTY_GZIP_BUFFER, 200, {
-        'Content-Type': 'application/octet-stream',
-        'Content-Encoding': 'gzip',
+      return c.body('{}', 200, {
+        'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
         'X-URL-Hash': '',
       })
@@ -102,19 +139,18 @@ export const handleGetSeriesPrices = async (c) => {
     }
 
     const urlHash = seriesHashMap[seriesId]
-    const kvKey = isPremium ? `premium:${seriesId}:${urlHash}` : `${seriesId}:${urlHash}`
+    const kvKey = isPremium ? `v2:premium:${seriesId}:${urlHash}` : `v2:${seriesId}:${urlHash}`
     const ttl = isPremium ? 3 * 60 * 60 : 24 * 60 * 60 // 3 hours vs 1 day
 
     const cacheControl = isPremium
       ? 'private, no-cache, must-revalidate'
       : 'public, max-age=300, s-maxage=1800, stale-while-revalidate=3600'
 
-    // 1. Check KV cache
-    const cachedData = await c.env.DAILY_SERIES_PRICE_KV.get(kvKey, 'arrayBuffer')
-    if (cachedData) {
-      return c.body(cachedData, 200, {
-        'Content-Type': 'application/octet-stream',
-        'Content-Encoding': 'gzip',
+    // 1. Check KV cache (stream pre-parsed JSON directly without re-parsing)
+    const cachedJson = await c.env.DAILY_SERIES_PRICE_KV.get(kvKey)
+    if (cachedJson) {
+      return c.body(cachedJson, 200, {
+        'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': cacheControl,
         'Vary': 'Authorization, Accept-Encoding',
         'X-URL-Hash': urlHash,
@@ -213,27 +249,16 @@ export const handleGetSeriesPrices = async (c) => {
       }
     }
 
-    // 4. Compress the data
-    const jsonString = JSON.stringify(htmls)
-    const encoder = new TextEncoder()
-    const data = encoder.encode(jsonString)
-
-    const compressionStream = new CompressionStream('gzip')
-    const writer = compressionStream.writable.getWriter()
-    writer.write(data)
-    writer.close()
-
-    const compressedResponse = new Response(compressionStream.readable)
-    const compressedArrayBuffer = await compressedResponse.arrayBuffer()
+    // 4. Parse HTML pages in Worker and cache compact JSON directly in KV
+    const payloadJson = JSON.stringify(parseYuyuTeiHtmlPrices(htmls))
 
     // 5. Store in KV
-    await c.env.DAILY_SERIES_PRICE_KV.put(kvKey, compressedArrayBuffer, {
+    await c.env.DAILY_SERIES_PRICE_KV.put(kvKey, payloadJson, {
       expirationTtl: ttl,
     })
 
-    return c.body(compressedArrayBuffer, 200, {
-      'Content-Type': 'application/octet-stream',
-      'Content-Encoding': 'gzip',
+    return c.body(payloadJson, 200, {
+      'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': cacheControl,
       'Vary': 'Authorization, Accept-Encoding',
       'X-URL-Hash': urlHash,

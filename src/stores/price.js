@@ -1,15 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 import { createIdbStorage } from '@/utils/idbStorage'
-import { transfer } from 'comlink'
-import PriceWorker from '@/workers/price.worker.js?worker'
-import { createManagedWorker } from '@/utils/workerManager'
 import { useAuthStore } from './auth'
 import { apiFetch } from '@/utils/api.js'
 
 const priceCache = createIdbStorage('card-prices')
-
-const priceWorkerManager = createManagedWorker(PriceWorker)
 
 export const usePriceStore = defineStore('price', () => {
   const prices = shallowRef({}) // { seriesId: { [cardId]: price } }
@@ -132,10 +127,7 @@ export const usePriceStore = defineStore('price', () => {
       }
 
       const urlHash = res.headers.get('X-URL-Hash') || ''
-      const compressedBuffer = await res.arrayBuffer()
-      const parsedPrices = await priceWorkerManager.run((worker) =>
-        worker.parsePricesFromBuffer(transfer(compressedBuffer, [compressedBuffer]))
-      )
+      const parsedPrices = await res.json()
 
       const ttl = Date.now() + refreshInterval
       const metadata = {
@@ -250,7 +242,6 @@ export const usePriceStore = defineStore('price', () => {
     priceMetadata.value = {}
     seriesHashesCache = null
     pendingRequests.clear()
-    priceWorkerManager.terminate()
   }
 
   return {
