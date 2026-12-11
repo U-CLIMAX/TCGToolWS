@@ -1,10 +1,22 @@
 import { useFilterStore } from '@/stores/filter.js'
-import { useGlobalSearchStore } from '@/stores/globalSearch.js'
 import { seriesMap } from '@/maps/series-map.js'
 
-// Precomputed O(1) prefix lookup tables derived once from seriesMap
+const extractPrefixKey = (str) => {
+  const dashIdx = str.indexOf('-')
+  return (dashIdx === -1 ? str : str.slice(0, dashIdx)).toLowerCase()
+}
+
+const resolveTargetPrefix = (id, prefix) => {
+  const slashIdx = id.indexOf('/')
+  if (slashIdx > 0) {
+    const idPrefix = id.slice(0, slashIdx).toLowerCase()
+    return prefix?.startsWith('[cn]') ? `[cn]${idPrefix}` : idPrefix
+  }
+  return extractPrefixKey(prefix)
+}
+
+// Precomputed O(1) prefix -> seriesIds lookup table derived once from seriesMap
 const prefixToSeriesIds = new Map()
-const prefixToAllPrefixes = new Map()
 
 for (const series of Object.values(seriesMap)) {
   const prefixes = series.prefixes
@@ -15,74 +27,114 @@ for (const series of Object.values(seriesMap)) {
     let idList = prefixToSeriesIds.get(key)
     if (!idList) prefixToSeriesIds.set(key, (idList = []))
     idList.push(idEntry)
-
-    let prefixSet = prefixToAllPrefixes.get(key)
-    if (!prefixSet) prefixToAllPrefixes.set(key, (prefixSet = new Set()))
-    for (let j = 0; j < prefixes.length; j++) {
-      prefixSet.add(prefixes[j])
-    }
   }
 }
 
 const MAX_CARD_CACHE = 300
+const MAX_PREFIX_CACHE = 16
 const cardCache = new Map()
+const prefixCardMapCache = new Map()
 
-const findAllPrefixesByCardPrefix = (prefix) => {
-  const keyPart = prefix.split('-')[0].toLowerCase()
-  const matched = prefixToAllPrefixes.get(keyPart)
-  return matched ? Array.from(matched) : [prefix]
+const getLRU = (cache, key) => {
+  const value = cache.get(key)
+  if (value !== undefined) {
+    cache.delete(key)
+    cache.set(key, value)
+  }
+  return value
+}
+
+const setLRU = (cache, key, value, maxSize) => {
+  if (cache.size >= maxSize) {
+    cache.delete(cache.keys().next().value)
+  }
+  cache.set(key, value)
+}
+
+// Lazy O(1) lookup index bound to the current filterStore.allCards reference
+let filterCardsRef = null
+let filterCardsById = null
+
+const getFilterCardById = (allCards, id) => {
+  if (allCards.length === 0) {
+    filterCardsRef = null
+    filterCardsById = null
+    return undefined
+  }
+  if (filterCardsRef !== allCards) {
+    const map = new Map()
+    for (let i = 0; i < allCards.length; i++) {
+      const card = allCards[i]
+      map.set(card.id, card)
+    }
+    filterCardsRef = allCards
+    filterCardsById = map
+  }
+  return filterCardsById.get(id)
+}
+
+const getPrefixCardMap = (filterStore, targetPrefix) => {
+  const cached = getLRU(prefixCardMapCache, targetPrefix)
+  if (cached) return cached
+
+  const mapPromise = filterStore
+    .fetchAndProcessCards([targetPrefix])
+    .then(({ allCards }) => {
+      if (allCards.length === 0) {
+        prefixCardMapCache.delete(targetPrefix)
+        return null
+      }
+      const map = new Map()
+      for (let i = 0; i < allCards.length; i++) {
+        const card = allCards[i]
+        map.set(card.id, card)
+      }
+      return map
+    })
+    .catch((e) => {
+      prefixCardMapCache.delete(targetPrefix)
+      throw e
+    })
+
+  setLRU(prefixCardMapCache, targetPrefix, mapPromise, MAX_PREFIX_CACHE)
+  return mapPromise
 }
 
 export const fetchCardByIdAndPrefix = (id, prefix) => {
-  const cacheKey = `${prefix}-${id}`
-  if (cardCache.has(cacheKey)) {
-    return cardCache.get(cacheKey)
-  }
-
-  if (cardCache.size >= MAX_CARD_CACHE) {
-    const firstKey = cardCache.keys().next().value
-    if (firstKey) cardCache.delete(firstKey)
-  }
+  const targetPrefix = resolveTargetPrefix(id, prefix)
+  const cacheKey = `${targetPrefix}:${id}`
+  const cached = getLRU(cardCache, cacheKey)
+  if (cached) return cached
 
   const fetchPromise = (async () => {
     try {
-      // 1. 全局搜尋頁面：若 globalSearchStore 已就緒，優先直接從記憶體/Worker 查詢
-      const globalSearchStore = useGlobalSearchStore()
-      if (globalSearchStore.isReady) {
-        const card = await globalSearchStore.getCardById(id)
-        if (card) return card
-      }
-
-      // 2. 检查 filterStore 内存中当前是否已有该卡
+      // 1. 優先從 filterStore 記憶體索引 O(1) 查詢
       const filterStore = useFilterStore()
-      if (filterStore.allCards.length > 0) {
-        const found = filterStore.allCards.find((c) => c.id === id)
-        if (found) return found
-      }
+      const found = getFilterCardById(filterStore.allCards, id)
+      if (found) return found
 
-      // 3. 其他頁面或未命中：按需調用 filterStore 下載對應 prefix 聚合資料
-      const seriesPrefixes = findAllPrefixesByCardPrefix(prefix)
-      const { allCards } = await filterStore.fetchAndProcessCards(seriesPrefixes)
-      const matchedCard = allCards.find((c) => c.id === id)
+      // 2. 未命中：僅按單一目標 prefix 下載並快取 ID 索引，O(1) 查詢目標卡片
+      const cardMap = await getPrefixCardMap(filterStore, targetPrefix)
+      const matchedCard = cardMap?.get(id)
 
       if (!matchedCard) {
-        console.warn(`Card ${id} not found in ${prefix}`)
+        if (!cardMap) cardCache.delete(cacheKey)
+        console.warn(`Card ${id} not found in ${targetPrefix}`)
         return null
       }
 
       return matchedCard
     } catch (e) {
-      console.error(`Failed to load card ${id} (${prefix}):`, e)
+      console.error(`Failed to load card ${id} (${targetPrefix}):`, e)
       cardCache.delete(cacheKey)
       return null
     }
   })()
 
-  cardCache.set(cacheKey, fetchPromise)
+  setLRU(cardCache, cacheKey, fetchPromise, MAX_CARD_CACHE)
   return fetchPromise
 }
 
 export const getCardSeriesId = (id) => {
-  const key = id.split('-')[0].toLowerCase()
-  return prefixToSeriesIds.get(key) || []
+  return prefixToSeriesIds.get(extractPrefixKey(id)) || []
 }

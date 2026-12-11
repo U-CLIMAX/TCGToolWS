@@ -48,7 +48,6 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
     hasActiveFilters,
     initializeWorkerFromGlobalSource,
     terminateWorker,
-    getCardById,
   } = useCardFiltering({ requireActiveFilter: true, maxResults: MAX_DISPLAY_RESULTS })
 
   // --- Results ---
@@ -282,6 +281,5 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
     initialize,
     resetFilters,
     terminate,
-    getCardById,
   }
 })

@@ -14,7 +14,6 @@ import {
 const toZero = (val) => (val === '-' ? 0 : +val)
 
 let allCards = []
-const idToCardMap = new Map()
 let keywordResultsCache = null
 let searchIndex = null
 
@@ -143,7 +142,6 @@ const CardFilterService = {
    */
   processRawData: async (rawFiles) => {
     const fetchedCards = []
-    idToCardMap.clear()
     const productOptionsMap = new Map()
     const traitsSet = new Set()
     const raritiesSet = new Set()
@@ -338,9 +336,6 @@ const CardFilterService = {
           }
 
           fetchedCards.push(card)
-          if (card.id) {
-            idToCardMap.set(card.id, card)
-          }
         }
       }
     }
@@ -370,13 +365,6 @@ const CardFilterService = {
   init: async (cards, options = {}) => {
     const { version, game, prebuiltIndexBuffers } = options
     allCards = cards || []
-    idToCardMap.clear()
-    for (let i = 0; i < allCards.length; i++) {
-      const card = allCards[i]
-      if (card && card.id) {
-        idToCardMap.set(card.id, card)
-      }
-    }
     keywordResultsCache = null
     searchIndex = createNewIndex()
 
@@ -696,16 +684,6 @@ const CardFilterService = {
       }
     }
     return { items, totalCount }
-  },
-
-  /**
-   * 依卡片 ID 取得單張卡片資料
-   * @param {string} id - 卡片 ID
-   * @returns {Object|null} 卡片物件或 null
-   */
-  getCardById: (id) => {
-    if (!id) return null
-    return idToCardMap.get(id) || null
   },
 }
 
