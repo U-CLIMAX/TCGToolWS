@@ -53,14 +53,16 @@
 
 ## 系统架构
 
-| 类别         | 技术 / 套件                                             | 说明                                    |
-| :----------- | :------------------------------------------------------ | :-------------------------------------- |
-| **前端框架** | [Vue 3](https://vuejs.org/)                             | Composition API + `<script setup>` 语法 |
-| **UI 框架**  | [Vuetify 3](https://vuetifyjs.com/)                     | 基于 Material Design 3 的组件库         |
-| **状态管理** | [Pinia](https://pinia.vuejs.org/)                       | 支持持久化存储（PersistedState）        |
-| **核心引擎** | [FlexSearch](https://github.com/nextapps-de/flexsearch) | 全文搜索引擎                            |
-| **后端框架** | [Hono](https://hono.dev/)                               | 轻量级边缘计算 API 框架                 |
-| **数据库**   | [Cloudflare D1](https://developers.cloudflare.com/d1/)  | 边缘侧 Serverless SQL 数据库            |
+| 类别         | 技术 / 套件                                             | 说明                                           |
+| :----------- | :------------------------------------------------------ | :--------------------------------------------- |
+| **前端框架** | [Vue 3](https://vuejs.org/)                             | Composition API + `<script setup>` 语法        |
+| **UI 框架**  | [Vuetify 3](https://vuetifyjs.com/)                     | 基于 Material Design 3 的组件库                |
+| **状态管理** | [Pinia](https://pinia.vuejs.org/)                       | 支持持久化存储（PersistedState）               |
+| **核心引擎** | [FlexSearch](https://github.com/nextapps-de/flexsearch) | 全文搜索引擎                                   |
+| **构建工具** | [Vite 8](https://vite.dev/)                             | Rolldown 打包 + Oxc 压缩 + 按前缀静态分包      |
+| **后端框架** | [Hono](https://hono.dev/)                               | 轻量级边缘计算 API 框架                        |
+| **数据库**   | [Cloudflare D1](https://developers.cloudflare.com/d1/)  | 边缘侧 Serverless SQL 数据库                   |
+| **原始数据** | `data/card-data/`                                       | 卡表源 JSON，由 `build:index` 生成索引与聚合包 |
 
 ## 快速开始
 
@@ -98,7 +100,7 @@ VITE_BLUR_IMAGE_BASE_URL=ws-blur-image-data
 
 ### 安装与运行
 
-确保 Node.js 版本 `>= 20.0.0`。
+确保 Node.js 版本 `^20.19.0 || >= 22.12.0`。
 
 1. **安装依赖**
 
@@ -106,7 +108,7 @@ VITE_BLUR_IMAGE_BASE_URL=ws-blur-image-data
    npm install
    ```
 
-2. **构建搜索索引** (初次启动必执行)
+2. **构建卡片数据与搜索索引** (初次启动必执行，从 `data/card-data/` 生成聚合卡表与索引)
 
    ```bash
    npm run build:index
