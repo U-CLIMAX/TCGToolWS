@@ -11,8 +11,7 @@
     ]"
   >
     <HomeBackground v-if="isHomeRoute" />
-    <div v-if="showDefaultBg" class="app-vfx-background app-vfx-light" aria-hidden="true" />
-    <div v-if="showDefaultBg" class="app-vfx-background app-vfx-dark" aria-hidden="true" />
+    <div v-if="showDefaultBg" class="app-vfx-background" aria-hidden="true" />
 
     <v-app-bar
       v-if="smAndUp"
