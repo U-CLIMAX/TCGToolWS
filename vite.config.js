@@ -45,6 +45,9 @@ const htmlInjectUmami = () => {
   }
 }
 
+const TAURI_SINGLE_FONT_REGEX =
+  /^(?:@\/assets\/styles\/|\.\/)fonts\/(ChillRoundGothic_(?:Light|Regular|Medium|Bold|Heavy)|LXGWWenKaiLite)\/fonts\.css$/
+
 const TAURI_PRUNE_FILES = [
   '_headers',
   'og-image.png',
@@ -84,7 +87,7 @@ export default defineConfig(({ mode }) => {
       allowedHosts: true,
       cors: true,
       watch: {
-        ignored: ['**/src-tauri/**', '**/data/**'],
+        ignored: ['**/src-tauri/**', '**/data/**', '**/.cache/**'],
       },
     },
     envPrefix: ['VITE_', 'TAURI_ENV_*'],
@@ -173,9 +176,20 @@ export default defineConfig(({ mode }) => {
       exclude: ['brotli-wasm'],
     },
     resolve: {
-      alias: {
-        '@': fileURLToPath(new URL('./src', import.meta.url)),
-      },
+      alias: [
+        ...(isTauriBuild
+          ? [
+              {
+                find: TAURI_SINGLE_FONT_REGEX,
+                replacement: `${fileURLToPath(new URL('./.cache/fonts-tauri', import.meta.url)).replace(/\\/g, '/')}/$1/fonts.css`,
+              },
+            ]
+          : []),
+        {
+          find: '@',
+          replacement: fileURLToPath(new URL('./src', import.meta.url)),
+        },
+      ],
     },
     worker: {
       format: 'es',

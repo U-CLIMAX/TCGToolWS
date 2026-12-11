@@ -60,6 +60,15 @@ jobs:
           node-version: 22
           cache: 'npm'
 
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Cache Tauri single-file fonts
+        uses: actions/cache@v5
+        with:
+          path: .cache/fonts-tauri
+          key: tauri-fonts-${{ hashFiles('scripts/build-tauri-fonts.py', 'src/assets/styles/fonts/**/*.woff2') }}
+
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -102,6 +111,15 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Cache Tauri single-file fonts
+        uses: actions/cache@v5
+        with:
+          path: .cache/fonts-tauri
+          key: tauri-fonts-${{ hashFiles('scripts/build-tauri-fonts.py', 'src/assets/styles/fonts/**/*.woff2') }}
 
       - name: Setup Java 21
         uses: actions/setup-java@v6
