@@ -54,7 +54,7 @@ export default defineConfig({
     allowedHosts: true,
     cors: true,
     watch: {
-      ignored: ['**/src-tauri/**'],
+      ignored: ['**/src-tauri/**', '**/data/**'],
     },
   },
   envPrefix: ['VITE_', 'TAURI_ENV_*'],

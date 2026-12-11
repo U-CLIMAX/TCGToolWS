@@ -22,6 +22,7 @@
     "**/dist-ssr/**",
     "**/coverage/**",
     "public/vision/**",
+    "data/**",
     "src/assets/ort/**"
   ],
   "rules": {

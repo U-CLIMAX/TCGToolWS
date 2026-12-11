@@ -10,7 +10,7 @@ import { writeBrotliChunkedAsset } from './lib/brotliChunkedAsset.js'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-const CARD_DATA_DIR = path.join(__dirname, '../src/assets/card-data')
+const CARD_DATA_DIR = path.join(__dirname, '../data/card-data')
 const OUTPUT_DIR = path.join(__dirname, '../public')
 const PREFIX_DATA_DIR = path.join(OUTPUT_DIR, 'card-data')
 const PREFIX_MANIFEST_FILE = path.join(OUTPUT_DIR, 'card-data-manifest.json')

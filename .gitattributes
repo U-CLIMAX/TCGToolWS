@@ -1,4 +1,5 @@
 src/assets/styles/fonts/** linguist-vendored
+data/** linguist-vendored
 backend/** linguist-vendored
 *.mjs linguist-vendored
 
