@@ -145,6 +145,7 @@ export default defineConfig({
     },
   },
   worker: {
+    format: 'es',
     rolldownOptions: {
       output: {
         entryFileNames: 'assets/[name].[hash].js',
@@ -156,33 +157,22 @@ export default defineConfig({
   build: {
     assetsInlineLimit: (filePath) => (/\.(woff2|json)$/i.test(filePath) ? false : undefined),
     cssMinify: 'esbuild',
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true,
-      },
-    },
+    minify: 'oxc',
     rolldownOptions: {
-      transform: {
-        define: {
-          'import.meta.url': '__import_meta_url__',
-          'import.meta.dirname': '__import_meta_dirname__',
-          'import.meta.filename': '__import_meta_filename__',
-        },
-      },
       output: {
-        intro:
-          "var __import_meta_url__ = (typeof self !== 'undefined' && self.location ? self.location.href : 'http://localhost/');" +
-          "var __import_meta_dirname__ = __import_meta_url__.replace(/\\/[^\\/]*$/, '');" +
-          "var __import_meta_filename__ = __import_meta_url__.split('/').pop();",
+        minify: {
+          compress: {
+            dropConsole: true,
+            dropDebugger: true,
+          },
+        },
         entryFileNames: 'assets/[name].[hash].js',
         chunkFileNames: 'assets/[name].[hash].js',
         assetFileNames: 'assets/[name].[hash].[ext]',
         codeSplitting: {
           groups: [
-            { name: 'ui', test: /\/vuetify\//, priority: 20 },
-            { name: 'vendor', test: /\/vue(?:-router)?\//, priority: 10 },
+            { name: 'vendor', test: /\/(?:@vue|vue|vue-router|pinia|@unhead)\//, priority: 20 },
+            { name: 'ui', test: /\/vuetify\//, priority: 10 },
           ],
         },
       },
