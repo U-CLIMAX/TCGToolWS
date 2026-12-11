@@ -49,7 +49,6 @@
     "brotli-wasm": "^3.0.1",
     "clipboard-polyfill": "^4.1.1",
     "comlink": "^4.4.2",
-    "documonster": "^0.0.3",
     "flexsearch": "^0.8.212",
     "hono": "^4.13.14",
     "jsoncrush": "^1.1.8",
