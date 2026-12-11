@@ -10,7 +10,6 @@ import android.media.MediaScannerConnection
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -702,15 +701,7 @@ class AndroidBridge(private val context: Context, private val webView: WebView) 
           }
         }
 
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-        cm.registerDefaultNetworkCallback(callback)
-      } else {
-        val request =
-          NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .build()
-        cm.registerNetworkCallback(request, callback)
-      }
+      cm.registerDefaultNetworkCallback(callback)
       networkCallback = callback
     } catch (e: Exception) {
       Log.w(TAG, "Failed to register network callback", e)
@@ -739,15 +730,9 @@ class AndroidBridge(private val context: Context, private val webView: WebView) 
   fun isNetworkAvailable(): Boolean {
     return try {
       val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        val activeNetwork = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(activeNetwork) ?: return false
-        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-      } else {
-        @Suppress("DEPRECATION")
-        val networkInfo = cm.activeNetworkInfo
-        networkInfo != null && networkInfo.isConnected
-      }
+      val activeNetwork = cm.activeNetwork ?: return false
+      val caps = cm.getNetworkCapabilities(activeNetwork) ?: return false
+      caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     } catch (e: Exception) {
       Log.w(TAG, "Failed to check network availability", e)
       true

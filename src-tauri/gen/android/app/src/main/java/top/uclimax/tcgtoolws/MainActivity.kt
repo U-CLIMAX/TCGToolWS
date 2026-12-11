@@ -33,9 +33,7 @@ class MainActivity : TauriActivity() {
     }
 
     // Enable sustained performance mode on supported devices to lock high GPU/CPU clocks
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-      window.setSustainedPerformanceMode(true)
-    }
+    window.setSustainedPerformanceMode(true)
 
     super.onCreate(savedInstanceState)
 
