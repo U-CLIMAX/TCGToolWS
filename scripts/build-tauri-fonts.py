@@ -6,14 +6,13 @@
 # ]
 # ///
 """
-Merge cn-font-split WOFF2 subsets into single optimized WOFF2 files for Tauri desktop/Android builds.
+Merge TrueType WOFF2 subsets into single optimized WOFF2 files for Tauri desktop/Android builds.
 
 Keeps 100% of original glyphs and font weights (zero character or weight loss):
-  - CFF/OTF fonts (ChillRoundGothic_*): merge all chunks and convert cubic CFF outlines
-    to quadratic TrueType (max_err=1.0 @ 1000 UPEM, Google Fonts CJK standard) to unlock
-    WOFF2's native glyf/loca coordinate stream compression (~60% smaller).
-  - TTF fonts (LXGWWenKaiLite): merge all chunks (preserving composite components), strip
-    redundant hinting/vertical/signature tables and post glyph names (~38% smaller).
+  - Merges all subset chunks (preserving composite glyph components) into one WOFF2 per font.
+  - Orders glyphs by Unicode codepoint so adjacent CJK radicals share Brotli dictionary context.
+  - Strips redundant hinting/vertical/signature tables and post glyph names.
+  - Uses SHA-256 content hashing for 0s incremental skip when source fonts are unchanged.
 
 Usage:
   uv run scripts/build-tauri-fonts.py
@@ -30,8 +29,6 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from fontTools.pens.cu2quPen import Cu2QuPen
-from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 
@@ -39,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC_FONTS_DIR = ROOT / 'src' / 'assets' / 'styles' / 'fonts'
 OUT_FONTS_DIR = ROOT / '.cache' / 'fonts-tauri'
 
-DROP_TABLES = ('CFF ', 'GSUB', 'GPOS', 'GDEF', 'DSIG', 'vhea', 'vmtx', 'fpgm', 'prep', 'cvt ', 'gasp')
+DROP_TABLES = ('GSUB', 'GPOS', 'GDEF', 'DSIG', 'vhea', 'vmtx', 'fpgm', 'prep', 'cvt ', 'gasp')
 
 
 @dataclass(frozen=True)
@@ -48,17 +45,16 @@ class FontJob:
     family: str
     local_name: str
     weight: int
-    kind: str  # 'cff_to_ttf' | 'ttf'
     include_unicode_range: bool = False
 
 
 FONT_JOBS: tuple[FontJob, ...] = (
-    FontJob('ChillRoundGothic_Light', 'Chill Round Gothic', 'Chill Round Gothic', 300, 'cff_to_ttf'),
-    FontJob('ChillRoundGothic_Regular', 'Chill Round Gothic', 'Chill Round Gothic', 400, 'cff_to_ttf'),
-    FontJob('ChillRoundGothic_Medium', 'Chill Round Gothic', 'Chill Round Gothic', 500, 'cff_to_ttf'),
-    FontJob('ChillRoundGothic_Bold', 'Chill Round Gothic', 'Chill Round Gothic', 700, 'cff_to_ttf'),
-    FontJob('ChillRoundGothic_Heavy', 'Chill Round Gothic', 'Chill Round Gothic', 900, 'cff_to_ttf'),
-    FontJob('LXGWWenKaiLite', 'LXGW WenKai Lite', 'LXGW WenKai Lite', 400, 'ttf', include_unicode_range=True),
+    FontJob('ChillRoundGothic_Light', 'Chill Round Gothic', 'Chill Round Gothic', 300),
+    FontJob('ChillRoundGothic_Regular', 'Chill Round Gothic', 'Chill Round Gothic', 400),
+    FontJob('ChillRoundGothic_Medium', 'Chill Round Gothic', 'Chill Round Gothic', 500),
+    FontJob('ChillRoundGothic_Bold', 'Chill Round Gothic', 'Chill Round Gothic', 700),
+    FontJob('ChillRoundGothic_Heavy', 'Chill Round Gothic', 'Chill Round Gothic', 900),
+    FontJob('LXGWWenKaiLite', 'LXGW WenKai Lite', 'LXGW WenKai Lite', 400, include_unicode_range=True),
 )
 
 
@@ -123,42 +119,6 @@ def _init_ttf_tables(base: TTFont, glyph_order: list[str], glyf_glyphs: dict, hm
     # default TrueType WOFF2 transforms (glyf + loca + hmtx binary coordinate streams).
     base.flavor = 'woff2'
     base.flavorData = None
-
-
-def _merge_cff_to_ttf(files: list[str], out_woff2: Path) -> tuple[int, set[int]]:
-    base = TTFont(files[0])
-    base_gs = base.getGlyphSet()
-
-    def _draw_ttf_glyph(glyph_set, gname: str):
-        tt_pen = TTGlyphPen(glyph_set)
-        cu2qu_pen = Cu2QuPen(tt_pen, max_err=1.0, reverse_direction=True)
-        glyph_set[gname].draw(cu2qu_pen)
-        return tt_pen.glyph()
-
-    glyph_order = ['.notdef']
-    glyf_glyphs = {'.notdef': _draw_ttf_glyph(base_gs, '.notdef')}
-    hmtx = {'.notdef': base['hmtx'].metrics['.notdef']}
-    cmap: dict[int, str] = {}
-
-    for fpath in files:
-        f = TTFont(fpath)
-        gs = f.getGlyphSet()
-        f_hmtx = f['hmtx'].metrics
-        f_cmap = f.getBestCmap() or {}
-        for cp, gname in f_cmap.items():
-            if cp in cmap:
-                continue
-            target_name = f'g{len(glyph_order)}'
-            glyf_glyphs[target_name] = _draw_ttf_glyph(gs, gname)
-            hmtx[target_name] = f_hmtx[gname]
-            glyph_order.append(target_name)
-            cmap[cp] = target_name
-        f.close()
-
-    _init_ttf_tables(base, glyph_order, glyf_glyphs, hmtx, cmap)
-    base.save(str(out_woff2))
-    base.close()
-    return len(glyph_order), set(cmap.keys())
 
 
 def _merge_ttf(files: list[str], out_woff2: Path) -> tuple[int, set[int]]:
@@ -261,12 +221,7 @@ def process_job(job: FontJob, expected_hash: str) -> tuple[str, int, int, int, i
     out_css = out_dir / 'fonts.css'
     out_hash = out_dir / '.hash'
 
-    if job.kind == 'cff_to_ttf':
-        glyph_count, codepoints = _merge_cff_to_ttf(files, out_woff2)
-    elif job.kind == 'ttf':
-        glyph_count, codepoints = _merge_ttf(files, out_woff2)
-    else:
-        raise ValueError(f'Unknown font job kind: {job.kind}')
+    glyph_count, codepoints = _merge_ttf(files, out_woff2)
 
     _verify_font(out_woff2, codepoints, glyph_count)
     _write_css(job, out_css)
