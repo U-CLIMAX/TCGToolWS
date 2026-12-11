@@ -196,7 +196,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useNoticeStore } from '@/stores/notice'
 import { useAuthStore } from '@/stores/auth'
@@ -294,10 +294,6 @@ const open = () => {
 
 defineExpose({
   open,
-})
-
-onMounted(() => {
-  noticeStore.fetchNotices()
 })
 </script>
 

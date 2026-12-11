@@ -325,7 +325,7 @@ import { useSnackbar } from '@/composables/useSnackbar'
 import { useDeckExport } from '@/composables/useDeckExport'
 import { useDevice } from '@/composables/useDevice'
 import { useDisplay } from 'vuetify'
-import { GAME_TYPE_OPTIONS } from '@/maps/series-map'
+import { GAME_TYPE_OPTIONS } from '@/maps/game-types'
 import { isTauri } from '@/utils/isTauri'
 
 import DeckGalleryIcon from '@/assets/ui/deck-gallery.svg'

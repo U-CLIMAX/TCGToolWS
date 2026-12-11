@@ -1245,8 +1245,4 @@ export const ALL_SERIES_OPTIONS = Object.entries(seriesMap)
     game: info.game,
   }))
 
-export const GAME_TYPE_OPTIONS = [
-  { title: 'WS', value: 'ws', color: 'primary' },
-  { title: 'WSR', value: 'wsr', color: 'ws-rose' },
-  { title: 'WSC', value: 'wsc', color: 'ws-cn' },
-]
+export { GAME_TYPE_OPTIONS } from './game-types.js'

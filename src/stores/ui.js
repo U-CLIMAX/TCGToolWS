@@ -1,11 +1,9 @@
 import { ref, shallowRef, computed } from 'vue'
 import { defineStore } from 'pinia'
-import localforage from 'localforage'
+import { createIdbStorage } from '@/utils/idbStorage'
 import { debounceRef } from '@/composables/useDebounceRef'
 
-const backgroundStore = localforage.createInstance({
-  name: 'ui-background',
-})
+const backgroundStore = createIdbStorage('ui-background')
 
 const BACKGROUND_IMAGE_KEY = 'background-image'
 

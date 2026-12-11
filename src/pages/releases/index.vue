@@ -198,7 +198,7 @@ import { useDisplay } from 'vuetify'
 import { useUIStore } from '@/stores/ui'
 import calendarIcon from '@/assets/ui/calendar.svg'
 import { apiFetch, getApiBaseUrl, getWebsiteUrl } from '@/utils/api'
-import { GAME_TYPE_OPTIONS } from '@/maps/series-map'
+import { GAME_TYPE_OPTIONS } from '@/maps/game-types'
 import { PRODUCT_CATEGORIES } from '@/maps/product-category-map'
 
 definePage({

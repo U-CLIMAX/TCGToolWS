@@ -149,7 +149,7 @@
         <template v-else>
           <v-btn
             v-if="authStore.isAuthenticated"
-            @click="isUserProfileModalOpen = true"
+            @click="openUserProfile"
             :ripple="false"
             :class="accountIconClass"
             size="x-small"
@@ -280,7 +280,7 @@
             <div class="d-flex justify-end">
               <v-btn
                 icon
-                @click="NoticeDialogRef?.open()"
+                @click="openNoticeDialog"
                 style="min-width: 0"
                 variant="text"
                 size="x-small"
@@ -367,7 +367,7 @@
                 </v-btn>
                 <v-btn
                   v-else
-                  @click="isUserProfileModalOpen = true"
+                  @click="openUserProfile"
                   :class="accountIconClass"
                   variant="text"
                   size="x-small"
@@ -402,14 +402,13 @@
       </div>
     </v-snackbar>
 
-    <AuthDialog ref="authDialog" />
-    <SettingsModal v-model="isSettingsModalOpen" />
+    <AuthDialog v-if="isAuthDialogMounted" ref="authDialog" />
     <UserProfileModal
+      v-if="isUserProfileMounted"
       v-model="isUserProfileModalOpen"
       @logout="handleLogoutClick"
-      @open-notices="NoticeDialogRef?.open()"
+      @open-notices="openNoticeDialog"
     />
-    <SponsorNoticeDialog v-model="isSponsorNoticeOpen" />
 
     <v-dialog v-model="isLogoutDialogVisible" max-width="320" persistent no-click-animation>
       <v-card class="rounded-2lg pa-2">
@@ -427,7 +426,7 @@
 
     <ClientUpdateDialog v-if="isTauri" />
     <CardImageUpdatePromptModal v-if="isTauri" />
-    <NoticeDialog ref="NoticeDialogRef" />
+    <NoticeDialog v-if="isNoticeDialogMounted" ref="NoticeDialogRef" />
 
     <!-- Global Page Loading Overlay (stays inside v-app below floating navbars so users can switch routes) -->
     <v-overlay
@@ -492,7 +491,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useNoticeStore } from '@/stores/notice'
 import { useSnackbar } from '@/composables/useSnackbar'
 import { usePerformanceManager } from '@/composables/usePerformanceManager'
-import { GAME_TYPE_OPTIONS } from '@/maps/series-map'
+import { GAME_TYPE_OPTIONS } from '@/maps/game-types'
 import { runIPGeolocation } from '@/utils/ipGeolocation'
 import titleDefaultImg from '@/assets/ui/title-default.webp'
 import titleMonochrome from '@/assets/ui/title-monochrome.webp'
@@ -506,6 +505,9 @@ import communityIcon from '@/assets/ui/community.svg'
 import banListIcon from '@/assets/ui/banlist.svg'
 import calendarIcon from '@/assets/ui/calendar.svg'
 const HomeBackground = defineAsyncComponent(() => import('@/components/app/HomeBackground.vue'))
+const AuthDialog = defineAsyncComponent(() => import('@/components/app/AuthDialog.vue'))
+const UserProfileModal = defineAsyncComponent(() => import('@/components/app/UserProfileModal.vue'))
+const NoticeDialog = defineAsyncComponent(() => import('@/components/app/NoticeDialog.vue'))
 const ClientUpdateDialog = defineAsyncComponent(
   () => import('@/components/app/ClientUpdateDialog.vue')
 )
@@ -561,6 +563,7 @@ onMounted(async () => {
   const mainEl = mainRef.value?.$el
   mainEl?.addEventListener('scroll', handleMainScroll, { capture: true, passive: true })
   mainEl?.addEventListener('click', handleMainClick, { capture: true, passive: true })
+  noticeStore.fetchNotices()
   if (authStore.isAuthenticated) {
     try {
       await authStore.refreshSession()
@@ -632,8 +635,42 @@ const snackbarIcon = computed(() => {
   }
 })
 const route = useRoute()
-const isSettingsModalOpen = ref(false)
+const isUserProfileMounted = ref(false)
 const isUserProfileModalOpen = ref(false)
+const isAuthDialogMounted = ref(false)
+const isNoticeDialogMounted = ref(false)
+let pendingAuthOpen = false
+let pendingNoticeOpen = false
+
+const openUserProfile = () => {
+  isUserProfileMounted.value = true
+  isUserProfileModalOpen.value = true
+}
+
+const openNoticeDialog = () => {
+  if (NoticeDialogRef.value) {
+    NoticeDialogRef.value.open()
+  } else {
+    pendingNoticeOpen = true
+    isNoticeDialogMounted.value = true
+  }
+}
+
+// Open async AuthDialog as soon as its chunk mounts if user triggered login
+watch(authDialog, (instance) => {
+  if (instance && pendingAuthOpen) {
+    pendingAuthOpen = false
+    instance.open()
+  }
+})
+
+// Open async NoticeDialog as soon as its chunk mounts if user clicked notifications
+watch(NoticeDialogRef, (instance) => {
+  if (instance && pendingNoticeOpen) {
+    pendingNoticeOpen = false
+    instance.open()
+  }
+})
 const isHomeRoute = computed(() => route.name === 'Home')
 const mainRef = ref(null)
 const isBottomNavHidden = ref(false)
@@ -736,12 +773,16 @@ const showDefaultBg = computed(() => !isHomeRoute.value && !hasBackgroundImage.v
 const isPageLoading = computed(() => uiStore.isLoading && uiStore.loadingMode === 'page')
 const isActionLoading = computed(() => uiStore.isLoading && uiStore.loadingMode === 'action')
 
-const isSponsorNoticeOpen = ref(false)
 const desktopOpenedGroups = ref([])
 const mobileOpenedGroups = ref([])
 
 const handleLogin = () => {
-  authDialog.value?.open()
+  if (authDialog.value) {
+    authDialog.value.open()
+  } else {
+    pendingAuthOpen = true
+    isAuthDialogMounted.value = true
+  }
 }
 
 const isLogoutDialogVisible = ref(false)

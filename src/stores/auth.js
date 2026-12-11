@@ -1,9 +1,6 @@
-import { defineStore } from 'pinia'
+import { defineStore, getActivePinia } from 'pinia'
 import { ref, shallowRef, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useDeckStore } from './deck'
-import { usePriceStore } from './price'
-import { useDecksGalleryStore } from './decksGallery'
 import { jwtDecode } from 'jwt-decode'
 import { apiFetch } from '@/utils/api.js'
 
@@ -175,8 +172,7 @@ export const useAuthStore = defineStore('auth', () => {
     saveToStorage()
     updateUserFromToken(data.token)
 
-    const priceStore = usePriceStore()
-    priceStore.reset()
+    getActivePinia()?._s.get('price')?.reset()
 
     await fetchUserStatus()
 
@@ -194,13 +190,15 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('auth')
     sessionStorage.removeItem('auth')
 
-    const deckStore = useDeckStore()
-    const priceStore = usePriceStore()
-    const decksGalleryStore = useDecksGalleryStore()
-
-    deckStore.reset()
-    priceStore.reset()
-    decksGalleryStore.reset()
+    const stores = getActivePinia()?._s
+    const activeDeckStore = stores?.get('deck')
+    if (activeDeckStore) {
+      activeDeckStore.reset()
+    } else if (localStorage.getItem('deck')) {
+      import('./deck').then(({ useDeckStore }) => useDeckStore().reset())
+    }
+    stores?.get('price')?.reset()
+    stores?.get('decksGallery')?.reset()
     router.push({ name: 'Home' })
   }
 

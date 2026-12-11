@@ -168,6 +168,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useDisplay } from 'vuetify'
+import { VPie } from 'vuetify/labs/VPie'
 import { useUIStore } from '@/stores/ui'
 import { usePriceStore } from '@/stores/price'
 import { getCardSeriesId } from '@/utils/card'

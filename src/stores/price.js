@@ -1,15 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
-import localforage from 'localforage'
+import { createIdbStorage } from '@/utils/idbStorage'
 import { transfer } from 'comlink'
 import PriceWorker from '@/workers/price.worker.js?worker'
 import { createManagedWorker } from '@/utils/workerManager'
 import { useAuthStore } from './auth'
 import { apiFetch } from '@/utils/api.js'
 
-const priceCache = localforage.createInstance({
-  name: 'card-prices',
-})
+const priceCache = createIdbStorage('card-prices')
 
 const priceWorkerManager = createManagedWorker(PriceWorker)
 

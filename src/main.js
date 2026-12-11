@@ -4,7 +4,6 @@ import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import { createVuetify } from 'vuetify'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-unocss'
-import { VPie } from 'vuetify/labs/VPie'
 import { registerSW } from 'virtual:pwa-register'
 
 import App from './App.vue'
@@ -87,9 +86,6 @@ const bootstrap = async () => {
           },
         },
       },
-    },
-    components: {
-      VPie,
     },
   })
 
