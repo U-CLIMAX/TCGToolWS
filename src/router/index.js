@@ -61,11 +61,15 @@ router.beforeEach(async (to, from) => {
   }
 })
 
-// eslint-disable-next-line no-unused-vars
-router.afterEach((to, from) => {
+router.afterEach((to, _from, failure) => {
   const uiStore = useUIStore()
   if (to.name === 'GlobalSearch') {
     uiStore.isFilterOpen = true
+  }
+  // Vue Router sets `replaced: true` on the initial history entry (and router.replace entries),
+  // which causes Vuetify's useBackButton to ignore popstate events when navigating back to it.
+  if (!failure && typeof window !== 'undefined' && window.history.state?.replaced) {
+    window.history.replaceState({ ...window.history.state, replaced: false }, '')
   }
   NProgress.done()
 })
