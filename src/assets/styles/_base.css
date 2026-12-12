@@ -1,5 +1,16 @@
 html {
   overflow-y: auto !important;
+  background-color: #1c1d25;
+}
+
+@media (prefers-color-scheme: light) {
+  html {
+    background-color: #e7e7e7;
+  }
+}
+
+body {
+  background-color: inherit;
 }
 
 @media all and (display-mode: standalone) {

@@ -5,12 +5,7 @@
     :style="[
       appStyle,
       {
-        '--safe-top': isTauri ? '0px' : 'env(safe-area-inset-top, 0px)',
-        '--safe-bottom': isTauri ? '0px' : 'env(safe-area-inset-bottom, 0px)',
-        '--safe-left': isTauri ? '0px' : 'env(safe-area-inset-left, 0px)',
-        '--safe-right': isTauri ? '0px' : 'env(safe-area-inset-right, 0px)',
-        '--bottom-nav-offset':
-          !smAndUp && !isBottomNavHidden ? 'calc(40px + max(20px, var(--safe-bottom)))' : '0px',
+        '--bottom-nav-offset': !smAndUp && !isBottomNavHidden ? '60px' : '0px',
       },
     ]"
   >
@@ -181,15 +176,13 @@
     <!-- Progressive Header Blur -->
     <v-fade-transition>
       <div
-        v-if="!isHomeRoute"
+        v-if="!isHomeRoute && smAndUp"
         class="header-progressive-blur"
         :style="{
-          '--header-height': smAndUp
-            ? 'calc(var(--v-layout-top) + 40px + var(--safe-top))'
-            : 'var(--safe-top)',
+          '--header-height': 'calc(var(--v-layout-top) + 40px)',
         }"
       ></div>
-      <div v-else-if="smAndUp" class="home-header-progressive-blur"></div>
+      <div v-else-if="isHomeRoute && smAndUp" class="home-header-progressive-blur"></div>
     </v-fade-transition>
 
     <v-main ref="mainRef" :scrollable="true" :style="mainStyle">
@@ -396,9 +389,7 @@
       rounded="2lg"
       eager
       :close-on-content-click="true"
-      :style="
-        smAndUp ? 'padding-top: calc(var(--v-layout-top) / 2);' : 'padding-top: var(--safe-top);'
-      "
+      :style="smAndUp ? 'padding-top: calc(var(--v-layout-top) / 2);' : undefined"
     >
       <div class="d-flex align-center">
         <v-icon :icon="snackbarIcon" :color="color" class="mr-2" size="20" />
@@ -683,11 +674,7 @@ let lastScrollTarget = null
 let lastScrollTop = 0
 
 const mainStyle = computed(() => ({
-  paddingTop: smAndUp.value
-    ? 'calc(50px + var(--safe-top))'
-    : isHomeRoute.value
-      ? '0px'
-      : 'var(--safe-top)',
+  paddingTop: smAndUp.value ? '50px' : '0px',
   paddingBottom: '0px',
 }))
 
@@ -900,10 +887,18 @@ watch(
   { immediate: true }
 )
 
+// Sync Vuetify theme and root canvas background color for iOS PWA safe-area consistency
 watch(
-  () => uiStore.theme,
-  (newTheme) => {
-    vuetifyTheme.change(newTheme)
+  [() => uiStore.theme, isHomeRoute],
+  ([newTheme, onHome]) => {
+    if (vuetifyTheme.global.name.value !== newTheme) {
+      vuetifyTheme.change(newTheme)
+    }
+    document.documentElement.style.backgroundColor = onHome
+      ? '#232323'
+      : newTheme === 'dark'
+        ? '#1c1d25'
+        : '#e7e7e7'
   },
   { immediate: true }
 )
@@ -1077,13 +1072,13 @@ watch(
   position: fixed;
   left: 0;
   right: 0;
-  bottom: max(20px, var(--safe-bottom));
+  bottom: 20px;
   z-index: 1004;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 0 calc(16px + var(--safe-right)) 0 calc(16px + var(--safe-left));
+  padding: 0 16px;
   pointer-events: none;
   transition:
     transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -1091,7 +1086,7 @@ watch(
 }
 
 .floating-bottom-dock--hidden {
-  transform: translateY(calc(100% + max(20px, var(--safe-bottom)) + 8px));
+  transform: translateY(calc(100% + 28px));
   opacity: 0;
 }
 

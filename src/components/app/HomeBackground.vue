@@ -141,10 +141,7 @@ import bgUrl from '@/assets/ui/bg.svg?url'
 /* --- Base & Background --- */
 .home-background {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   overflow: hidden;
   z-index: -2; /* Lower z-index to be behind App.vue's background */
 }
