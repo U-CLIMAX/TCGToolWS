@@ -250,8 +250,8 @@
               v-bind="props"
               variant="text"
               icon
-              width="50"
-              height="50"
+              width="100%"
+              height="100%"
               :active="$route.meta.group === 'toolbox'"
               :active-color="isHomeRoute ? 'cyan-accent-2' : undefined"
               :color="isHomeRoute ? 'white' : undefined"
@@ -264,7 +264,7 @@
                 offset-x="2"
                 offset-y="2"
               >
-                <v-icon :icon="toolboxIcon" size="32" />
+                <v-icon :icon="toolboxIcon" size="28" />
               </v-badge>
             </v-btn>
           </template>
@@ -1073,7 +1073,7 @@ watch(
   left: 0;
   right: 0;
   bottom: 20px;
-  z-index: 1004;
+  z-index: 1002;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1092,6 +1092,7 @@ watch(
 
 .floating-bottom-pill,
 .floating-bottom-action {
+  padding: 4px;
   pointer-events: auto;
   overflow: hidden;
 }
@@ -1107,13 +1108,12 @@ watch(
 }
 
 .floating-bottom-pill {
-  padding: 2px 6px;
   gap: 4px;
   min-width: 0;
 }
 
 .floating-bottom-pill .floating-bottom-nav-btn {
-  width: clamp(44px, 13.5vw, 52px);
+  width: clamp(48px, 15.5vw, 64px);
   min-width: 0;
   padding: 0;
 }
