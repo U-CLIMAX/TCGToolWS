@@ -12,6 +12,7 @@ import {
 } from '@/maps/product-category-map.js'
 
 const toZero = (val) => (val === '-' ? 0 : +val)
+const EMPTY_ARRAY = []
 
 let allCards = []
 let keywordResultsCache = null
@@ -113,8 +114,8 @@ const hydrateCards = (cols, valueMaps, filterOptions) => {
       baseId: customBaseId || cardId,
       cardIdPrefix: pIdx >= 0 ? prefixes[pIdx] || '' : '',
       isLowestRarity: cols.isLowest[i] === 1,
-      link: cols.link[i] || [],
-      parallelCards: cols.parallel[i] || [],
+      link: cols.link[i] || EMPTY_ARRAY,
+      parallelCards: cols.parallel[i] || EMPTY_ARRAY,
     }
   }
   return hydrated
@@ -136,7 +137,7 @@ const finalizeGlobalInit = async (
 
 const CardFilterService = {
   /**
-   * Processes raw card data (flattening, linking, stats) without fetching.
+   * Processes raw card data (flattening, parallelCards, stats) using build-time precomputed links.
    * @param {Array<{content: Object, cardIdPrefix: string}>} rawFiles - List of raw file contents
    * @returns {Promise<Object>} The processed cards and filter options
    */
@@ -164,178 +165,102 @@ const CardFilterService = {
       }
     }
 
-    // 1. 建立基礎索引 (名稱 -> baseIds, baseId -> 所有 card.id)
-    const nameToBaseIds = new Map()
-    const baseIdToAllIds = new Map()
-    const baseCards = []
-
+    // 單趟展開卡片版本、統計篩選選項，直接沿用建置期預算的跨前綴 link
     for (let f = 0; f < rawFiles.length; f++) {
       const file = rawFiles[f]
       const content = file?.content
       if (!content) continue
+      const cardIdPrefix = file.cardIdPrefix
+      let lastProductName = null
 
       for (const baseId in content) {
         const cardData = content[baseId]
         if (!cardData) continue
-        const cardVersions = cardData.all_cards || []
-        const ids = new Array(cardVersions.length)
-        for (let i = 0; i < cardVersions.length; i++) {
-          ids[i] = cardVersions[i].id
-        }
 
-        baseIdToAllIds.set(baseId, ids)
-        if (cardData.name) {
-          let nameSet = nameToBaseIds.get(cardData.name)
-          if (!nameSet) {
-            nameSet = new Set()
-            nameToBaseIds.set(cardData.name, nameSet)
+        const productName = cardData.product_name
+        if (productName && productName !== lastProductName) {
+          lastProductName = productName
+          const [category, releaseDate] = getProductMeta(productName, cardIdPrefix)
+          const value = makeProductOptionValue(productName, category)
+          if (!productOptionsMap.has(value)) {
+            productOptionsMap.set(value, {
+              value,
+              title: productName,
+              category,
+              releaseDate,
+            })
           }
-          nameSet.add(baseId)
+        }
+        if (Array.isArray(cardData.trait)) {
+          for (let i = 0; i < cardData.trait.length; i++) {
+            traitsSet.add(cardData.trait[i])
+          }
         }
 
-        baseCards.push({ baseId, cardData, cardIdPrefix: file.cardIdPrefix })
-      }
-    }
+        const levelValue = cardData.level === '-' ? 0 : cardData.level
+        if (typeof levelValue === 'number') {
+          levelsSet.add(levelValue)
+        }
 
-    // 2. 在 Base Card 層級建立雙向連結
-    const baseLinks = new Map()
-    if (nameToBaseIds.size > 0) {
-      const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      const allNamesPattern = [...nameToBaseIds.keys()].map(escapeRegex).join('|')
-      const nameMatcherRegex = new RegExp(`[「｢](${allNamesPattern})[」｣]`, 'g')
+        const costValue = cardData.cost === '-' ? 0 : cardData.cost
+        if (typeof costValue === 'number') {
+          costsSet.add(costValue)
+        }
+        if (typeof cardData.power === 'number') {
+          powersSet.add(cardData.power)
+        }
+        const soulValue = cardData.soul === '-' ? 0 : cardData.soul
+        if (typeof soulValue === 'number') {
+          soulsSet.add(soulValue)
+        }
 
-      for (let b = 0; b < baseCards.length; b++) {
-        const { baseId, cardData } = baseCards[b]
-        const effectText = cardData.effect || ''
-        if (!effectText) continue
+        const cardVersions = cardData.all_cards
+        if (Array.isArray(cardVersions) && cardVersions.length > 0) {
+          let minIdLength = Infinity
+          for (let i = 0; i < cardVersions.length; i++) {
+            const idLen = cardVersions[i].id ? cardVersions[i].id.length : 0
+            if (idLen < minIdLength) minIdLength = idLen
+          }
 
-        const matches = effectText.matchAll(nameMatcherRegex)
-        for (const match of matches) {
-          const foundName = match[1]
-          const sourceBaseIds = nameToBaseIds.get(foundName)
-          if (sourceBaseIds) {
-            for (const sourceBaseId of sourceBaseIds) {
-              let baseSet = baseLinks.get(baseId)
-              if (!baseSet) {
-                baseSet = new Set()
-                baseLinks.set(baseId, baseSet)
-              }
-              baseSet.add(sourceBaseId)
+          const isLowestList = new Array(cardVersions.length)
+          const highRarityCardIds = []
+          const lowestRarityCardIds = []
 
-              let sourceSet = baseLinks.get(sourceBaseId)
-              if (!sourceSet) {
-                sourceSet = new Set()
-                baseLinks.set(sourceBaseId, sourceSet)
-              }
-              sourceSet.add(baseId)
+          for (let i = 0; i < cardVersions.length; i++) {
+            const cardVersion = cardVersions[i]
+            const id = cardVersion.id || ''
+            const lastCharCode = id.charCodeAt(id.length - 1)
+            const isLowest =
+              id.length === minIdLength &&
+              !(lastCharCode >= 65 && lastCharCode <= 90) &&
+              !NON_LOWEST_RARITIES.has(cardVersion.rarity)
+
+            isLowestList[i] = isLowest
+            if (isLowest) {
+              lowestRarityCardIds.push(id)
+            } else {
+              highRarityCardIds.push(id)
             }
           }
-        }
-      }
-    }
 
-    // 3. 展開卡片版本並直接注入 link 與 parallelCards
-    for (let b = 0; b < baseCards.length; b++) {
-      const { baseId, cardData, cardIdPrefix } = baseCards[b]
-      if (cardData.product_name) {
-        const [category, releaseDate] = getProductMeta(cardData.product_name, cardIdPrefix)
-        const value = makeProductOptionValue(cardData.product_name, category)
-        if (!productOptionsMap.has(value)) {
-          productOptionsMap.set(value, {
-            value,
-            title: cardData.product_name,
-            category,
-            releaseDate,
-          })
-        }
-      }
-      if (cardData.trait && Array.isArray(cardData.trait)) {
-        for (let i = 0; i < cardData.trait.length; i++) {
-          traitsSet.add(cardData.trait[i])
-        }
-      }
+          const { all_cards: _all_cards, ...baseCardData } = cardData
+          const fullLinkedIds = cardData.link || EMPTY_ARRAY
 
-      const levelValue = cardData.level === '-' ? 0 : cardData.level
-      if (typeof levelValue === 'number') {
-        levelsSet.add(levelValue)
-      }
+          for (let i = 0; i < cardVersions.length; i++) {
+            const cardVersion = cardVersions[i]
+            if (cardVersion.rarity) raritiesSet.add(cardVersion.rarity)
+            const isLowest = isLowestList[i]
 
-      const costValue = cardData.cost === '-' ? 0 : cardData.cost
-      if (typeof costValue === 'number') {
-        costsSet.add(costValue)
-      }
-      if (typeof cardData.power === 'number') {
-        powersSet.add(cardData.power)
-      }
-      const soulValue = cardData.soul === '-' ? 0 : cardData.soul
-      if (typeof soulValue === 'number') {
-        soulsSet.add(soulValue)
-      }
-
-      const cardVersions = cardData.all_cards
-      if (cardVersions && Array.isArray(cardVersions) && cardVersions.length > 0) {
-        let minIdLength = Infinity
-        for (let i = 0; i < cardVersions.length; i++) {
-          const idLen = cardVersions[i].id ? cardVersions[i].id.length : 0
-          if (idLen < minIdLength) minIdLength = idLen
-        }
-        if (minIdLength === Infinity) minIdLength = 0
-
-        const isLowestList = new Array(cardVersions.length)
-        const highRarityCardIds = []
-        const lowestRarityCardIds = []
-
-        for (let i = 0; i < cardVersions.length; i++) {
-          const cardVersion = cardVersions[i]
-          const id = cardVersion.id || ''
-          const lastCharCode = id.charCodeAt(id.length - 1)
-          const isLastCharUpper = lastCharCode >= 65 && lastCharCode <= 90
-          const isShortestLength = id.length === minIdLength
-          const isLowest = NON_LOWEST_RARITIES.has(cardVersion.rarity)
-            ? false
-            : isLastCharUpper
-              ? false
-              : isShortestLength
-
-          isLowestList[i] = isLowest
-          if (isLowest) {
-            lowestRarityCardIds.push(id)
-          } else {
-            highRarityCardIds.push(id)
+            fetchedCards.push({
+              ...baseCardData,
+              ...cardVersion,
+              baseId,
+              cardIdPrefix,
+              isLowestRarity: isLowest,
+              link: fullLinkedIds,
+              parallelCards: isLowest ? highRarityCardIds : lowestRarityCardIds,
+            })
           }
-        }
-
-        const linkedBaseIds = baseLinks.get(baseId)
-        const fullLinkedIds = []
-        if (linkedBaseIds && linkedBaseIds.size > 0) {
-          for (const bId of linkedBaseIds) {
-            const ids = baseIdToAllIds.get(bId)
-            if (ids) {
-              for (let j = 0; j < ids.length; j++) {
-                fullLinkedIds.push(ids[j])
-              }
-            }
-          }
-        }
-
-        const { all_cards: _all_cards, ...baseCardData } = cardData
-
-        for (let i = 0; i < cardVersions.length; i++) {
-          const cardVersion = cardVersions[i]
-          if (cardVersion.rarity) raritiesSet.add(cardVersion.rarity)
-          const isLowest = isLowestList[i]
-
-          const card = {
-            ...baseCardData,
-            ...cardVersion,
-            baseId,
-            cardIdPrefix,
-            isLowestRarity: isLowest,
-            link: fullLinkedIds,
-            parallelCards: isLowest ? highRarityCardIds : lowestRarityCardIds,
-          }
-
-          fetchedCards.push(card)
         }
       }
     }

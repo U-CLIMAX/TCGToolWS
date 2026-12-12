@@ -151,7 +151,7 @@ for (const filename of files) {
 }
 
 /**
- * 將原始卡片資料依 prefix 合併為精簡 JSON 並輸出至 public/card-data/，取代 Vite glob 的大量小 chunk
+ * 將原始卡片資料（含建置期預算的跨前綴 link）依 prefix 合併為精簡 JSON 並輸出至 public/card-data/，取代 Vite glob 的大量小 chunk
  */
 const buildPrefixDataBundles = () => {
   fs.mkdirSync(PREFIX_DATA_DIR, { recursive: true })
@@ -308,7 +308,6 @@ const processRawCardData = (rawFiles, game) => {
         const len = allCards[i].id ? allCards[i].id.length : 0
         if (len < minIdLength) minIdLength = len
       }
-      if (minIdLength === Infinity) minIdLength = 0
 
       const isLowestList = new Array(allCards.length)
       const highRarityCardIds = []
@@ -331,6 +330,9 @@ const processRawCardData = (rawFiles, game) => {
         : []
 
       const { all_cards: _ignored, ...baseCardData } = cardData
+      if (fullLinkedIds.length > 0) {
+        cardData.link = fullLinkedIds
+      }
 
       for (let i = 0; i < allCards.length; i++) {
         const cardVersion = allCards[i]
@@ -545,10 +547,10 @@ const processGameData = async (game, rawFiles) => {
 }
 
 ;(async () => {
-  buildPrefixDataBundles()
   await processGameData('ws', rawFilesByGame.ws)
   await processGameData('wsr', rawFilesByGame.wsr)
   await processGameData('wsc', rawFilesByGame.wsc)
+  buildPrefixDataBundles()
 
   console.log('✨ Done!')
 })()

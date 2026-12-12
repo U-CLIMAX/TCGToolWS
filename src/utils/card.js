@@ -51,6 +51,15 @@ const setLRU = (cache, key, value, maxSize) => {
   cache.set(key, value)
 }
 
+const buildCardIdMap = (allCards) => {
+  const map = new Map()
+  for (let i = 0; i < allCards.length; i++) {
+    const card = allCards[i]
+    map.set(card.id, card)
+  }
+  return map
+}
+
 // Lazy O(1) lookup index bound to the current filterStore.allCards reference
 let filterCardsRef = null
 let filterCardsById = null
@@ -62,13 +71,8 @@ const getFilterCardById = (allCards, id) => {
     return undefined
   }
   if (filterCardsRef !== allCards) {
-    const map = new Map()
-    for (let i = 0; i < allCards.length; i++) {
-      const card = allCards[i]
-      map.set(card.id, card)
-    }
     filterCardsRef = allCards
-    filterCardsById = map
+    filterCardsById = buildCardIdMap(allCards)
   }
   return filterCardsById.get(id)
 }
@@ -77,33 +81,20 @@ const getPrefixCardMap = (filterStore, targetPrefix) => {
   const cached = getLRU(prefixCardMapCache, targetPrefix)
   if (cached) return cached
 
-  const mapPromise = filterStore
-    .fetchAndProcessCards([targetPrefix])
-    .then(({ allCards }) => {
-      if (allCards.length === 0) {
-        prefixCardMapCache.delete(targetPrefix)
-        return null
-      }
-      const map = new Map()
-      for (let i = 0; i < allCards.length; i++) {
-        const card = allCards[i]
-        map.set(card.id, card)
-      }
-      return map
-    })
-    .catch((e) => {
+  const mapPromise = filterStore.fetchAndProcessCards([targetPrefix]).then(({ allCards }) => {
+    if (allCards.length === 0) {
       prefixCardMapCache.delete(targetPrefix)
-      throw e
-    })
+      return null
+    }
+    return buildCardIdMap(allCards)
+  })
 
   setLRU(prefixCardMapCache, targetPrefix, mapPromise, MAX_PREFIX_CACHE)
   return mapPromise
 }
 
 export const fetchCardByIdAndPrefix = (id, prefix) => {
-  const targetPrefix = resolveTargetPrefix(id, prefix)
-  const cacheKey = `${targetPrefix}:${id}`
-  const cached = getLRU(cardCache, cacheKey)
+  const cached = getLRU(cardCache, id)
   if (cached) return cached
 
   const fetchPromise = (async () => {
@@ -114,24 +105,25 @@ export const fetchCardByIdAndPrefix = (id, prefix) => {
       if (found) return found
 
       // 2. 未命中：僅按單一目標 prefix 下載並快取 ID 索引，O(1) 查詢目標卡片
+      const targetPrefix = resolveTargetPrefix(id, prefix)
       const cardMap = await getPrefixCardMap(filterStore, targetPrefix)
       const matchedCard = cardMap?.get(id)
 
       if (!matchedCard) {
-        if (!cardMap) cardCache.delete(cacheKey)
+        if (!cardMap) cardCache.delete(id)
         console.warn(`Card ${id} not found in ${targetPrefix}`)
         return null
       }
 
       return matchedCard
     } catch (e) {
-      console.error(`Failed to load card ${id} (${targetPrefix}):`, e)
-      cardCache.delete(cacheKey)
+      console.error(`Failed to load card ${id} (${prefix}):`, e)
+      cardCache.delete(id)
       return null
     }
   })()
 
-  setLRU(cardCache, cacheKey, fetchPromise, MAX_CARD_CACHE)
+  setLRU(cardCache, id, fetchPromise, MAX_CARD_CACHE)
   return fetchPromise
 }
 
