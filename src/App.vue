@@ -499,6 +499,7 @@ import deckGalleryIcon from '@/assets/ui/deck-gallery.svg'
 import communityIcon from '@/assets/ui/community.svg'
 import banListIcon from '@/assets/ui/banlist.svg'
 import calendarIcon from '@/assets/ui/calendar.svg'
+import apiIcon from '@/assets/ui/api.svg'
 const HomeBackground = defineAsyncComponent(() => import('@/components/app/HomeBackground.vue'))
 const AuthDialog = defineAsyncComponent(() => import('@/components/app/AuthDialog.vue'))
 const UserProfileModal = defineAsyncComponent(() => import('@/components/app/UserProfileModal.vue'))
@@ -790,7 +791,7 @@ const confirmLogout = () => {
 
 const isNavItemDisabled = (item) =>
   (item.requiresAuth && !authStore.isAuthenticated) ||
-  (item.name === 'DecksGallery' && !authStore.isOnline)
+  ((item.name === 'DecksGallery' || item.name === 'OpenApi') && !authStore.isOnline)
 
 const navItems = [
   { text: '首页', name: 'Home', requiresAuth: false, icon: HomeIcon },
@@ -831,6 +832,13 @@ const toolboxItems = [
     name: 'Community',
     icon: communityIcon,
     requiresAuth: false,
+    group: 'toolbox',
+  },
+  {
+    text: '开发平台',
+    name: 'OpenApi',
+    icon: apiIcon,
+    requiresAuth: true,
     group: 'toolbox',
   },
   {

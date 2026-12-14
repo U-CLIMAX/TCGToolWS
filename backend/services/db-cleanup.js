@@ -14,6 +14,10 @@ export const cleanupDatabase = async (env) => {
   try {
     const cleanupThreshold = now - 86400 // 24 小时前的时间戳 (秒)
     const noticeCleanupThreshold = nowMs - 60 * 86400 * 1000 // 2 个月 (60 天) 前的时间戳 (毫秒)
+    // 清理 30 天前的开放 API 每日配额历史记录 (UTC+8 YYYY-MM-DD)
+    const usageCutoffDate = new Date(nowMs + 8 * 3600 * 1000 - 30 * 86400 * 1000)
+      .toISOString()
+      .slice(0, 10)
 
     const stmt1 = db.prepare('DELETE FROM pending_registrations WHERE expires_at < ?1').bind(now)
 
@@ -33,7 +37,11 @@ export const cleanupDatabase = async (env) => {
       )
       .bind(noticeCleanupThreshold)
 
-    const results = await db.batch([stmt1, stmt2, stmt3, stmt4])
+    const stmt5 = db
+      .prepare('DELETE FROM api_daily_usage WHERE usage_date < ?1')
+      .bind(usageCutoffDate)
+
+    const results = await db.batch([stmt1, stmt2, stmt3, stmt4, stmt5])
 
     console.log('资料库清理成功！')
     results.forEach((result, index) => {

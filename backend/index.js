@@ -41,6 +41,18 @@ import { handleInitiatePayment } from './lib/payments.js'
 import { handleGetSeriesPrices, handleGetSeriesHashes } from './lib/prices.js'
 import { handleCreateTranslationReport } from './lib/reports.js'
 import { handleGetReleases, handleGetReleaseImage } from './lib/releases.js'
+import {
+  handleGetDeveloperKey,
+  handleGenerateDeveloperKey,
+  handleToggleDeveloperKey,
+  openApiAuthMiddleware,
+} from './lib/open-api-auth.js'
+import {
+  handleV1GetMyDecks,
+  handleV1GetGalleryDecks,
+  handleV1GetDeckByKey,
+  handleV1GetCards,
+} from './lib/open-api.js'
 import { cleanupDatabase } from './services/db-cleanup.js'
 import { ScraperPool, getScraperPool } from './services/scraper-pool.js'
 import { parseTokens } from './services/scraper.js'
@@ -50,41 +62,60 @@ import { publicCache } from './lib/utils.js'
 /** @type {AppInstance} */
 const app = new Hono().basePath('/api')
 
-// Enable CORS for Tauri desktop/mobile clients and local development
+// Enable CORS for Tauri desktop/mobile clients and local development (internal APIs only; /api/v1/* uses open CORS)
+const internalCors = cors({
+  origin: (origin) => {
+    if (!origin) return 'https://www.uclimax.top'
+    if (
+      origin === 'http://tauri.localhost' ||
+      origin === 'https://tauri.localhost' ||
+      origin === 'tauri://localhost' ||
+      origin === 'https://www.uclimax.top' ||
+      origin === 'https://test.uclimax.top' ||
+      origin === 'https://uclimax.top' ||
+      /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+    ) {
+      return origin
+    }
+    return null
+  },
+  allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'],
+  allowHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Requested-With',
+    'If-None-Match',
+    'Accept',
+    'Accept-Language',
+    'Origin',
+    'UA',
+    'ua',
+    'X-URL-Hash',
+  ],
+  exposeHeaders: ['Content-Length', 'ETag', 'X-URL-Hash'],
+  maxAge: 86400,
+  credentials: true,
+})
+
+app.use('*', async (c, next) => {
+  if (c.req.path.startsWith('/api/v1')) return next()
+  return internalCors(c, next)
+})
+
+// Open CORS for versioned public developer API (/api/v1/*)
 app.use(
-  '*',
+  '/v1/*',
   cors({
-    origin: (origin) => {
-      if (!origin) return 'https://www.uclimax.top'
-      if (
-        origin === 'http://tauri.localhost' ||
-        origin === 'https://tauri.localhost' ||
-        origin === 'tauri://localhost' ||
-        origin === 'https://www.uclimax.top' ||
-        origin === 'https://test.uclimax.top' ||
-        origin === 'https://uclimax.top' ||
-        /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-      ) {
-        return origin
-      }
-      return null
-    },
-    allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'],
-    allowHeaders: [
-      'Content-Type',
-      'Authorization',
-      'X-Requested-With',
-      'If-None-Match',
-      'Accept',
-      'Accept-Language',
-      'Origin',
-      'UA',
-      'ua',
-      'X-URL-Hash',
+    origin: '*',
+    allowMethods: ['GET', 'HEAD', 'OPTIONS'],
+    allowHeaders: ['Authorization', 'X-API-Key', 'Content-Type', 'Accept'],
+    exposeHeaders: [
+      'X-RateLimit-Limit',
+      'X-RateLimit-Remaining',
+      'X-RateLimit-Reset',
+      'Retry-After',
     ],
-    exposeHeaders: ['Content-Length', 'ETag', 'X-URL-Hash'],
     maxAge: 86400,
-    credentials: true,
   })
 )
 
@@ -236,6 +267,23 @@ releaseRoutes.get('/image/:key', publicReadLimiter, handleGetReleaseImage)
 const webhookRoutes = new Hono()
 webhookRoutes.post('/afdian', handleAfdianWebhook)
 
+// === 開發者 API Key 管理路由 (需登入 JWT) ===
+/** @type {AppInstance} */
+const developerRoutes = new Hono()
+developerRoutes.use('/*', authMiddleware, apiUserLimiter)
+developerRoutes.get('/key', handleGetDeveloperKey)
+developerRoutes.post('/key', handleGenerateDeveloperKey)
+developerRoutes.patch('/key', handleToggleDeveloperKey)
+
+// === 開放 API v1 路由 (API Key 認證 + 每日配額與防突發限流) ===
+/** @type {AppInstance} */
+const openApiV1Routes = new Hono()
+openApiV1Routes.use('/*', openApiAuthMiddleware)
+openApiV1Routes.get('/decks', handleV1GetMyDecks)
+openApiV1Routes.get('/decks/:key', handleV1GetDeckByKey)
+openApiV1Routes.get('/gallery/decks', handleV1GetGalleryDecks)
+openApiV1Routes.get('/cards', handleV1GetCards)
+
 // === 組合所有路由 ===
 app.route('/', authRoutes)
 app.route('/decks', deckRoutes)
@@ -248,6 +296,8 @@ app.route('/webhooks', webhookRoutes)
 app.route('/payments', paymentRoutes)
 app.route('/reports', reportRoutes)
 app.route('/releases', releaseRoutes)
+app.route('/developer', developerRoutes)
+app.route('/v1', openApiV1Routes)
 
 // === 系統預熱路由 ===
 app.get('/warmup', publicReadLimiter, async (c) => {

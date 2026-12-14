@@ -48,7 +48,7 @@ router.beforeEach(async (to, from) => {
   const isAuthenticated = authStore.isAuthenticated
   const isDecksRoute = to.meta.group === 'decks' || (to.path && to.path.startsWith('/decks'))
 
-  if (to.name === 'DecksGallery' && !authStore.isOnline) {
+  if ((to.name === 'DecksGallery' || to.name === 'OpenApi') && !authStore.isOnline) {
     return { name: 'Home' }
   }
 

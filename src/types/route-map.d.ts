@@ -94,6 +94,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    'OpenApi': RouteRecordInfo<
+      'OpenApi',
+      '/open-api',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     'Releases': RouteRecordInfo<
       'Releases',
       '/releases',
@@ -216,6 +223,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/gallery/index.vue': {
       routes:
         | 'DecksGallery'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/open-api/index.vue': {
+      routes:
+        | 'OpenApi'
       views:
         | never
       pathParamNames:
