@@ -1,5 +1,4 @@
 import JSONCrush from 'jsoncrush'
-import { ungzip } from 'pako'
 import { createOpenApiError } from './open-api-auth.js'
 
 const MAX_LIST_LIMIT = 20
@@ -15,8 +14,6 @@ const VALID_SORTS = new Set(['newest', 'rating_desc'])
 const CN_SET_CODE_RE = /^(?:[WS]Z|WX|WSZ)/
 const WSR_SET_CODE_RE = /^R\d+/
 const POSITIVE_INT_RE = /^\d+$/
-
-const textDecoder = new TextDecoder()
 
 /** @type {Promise<Record<string, string> | null> | null} */
 let manifestCachePromise = null
@@ -292,13 +289,16 @@ const resolveCardsBatch = async (c, cardIds) => {
 /**
  * Decode gzip + JSONCrush compressed `deck_data` BLOB into `{ cards, totalCards }`.
  * @param {Uint8Array | ArrayBuffer | number[]} blob
- * @returns {{ cards: Array<{ id: string, quantity: number }>, totalCards: number }}
+ * @returns {Promise<{ cards: Array<{ id: string, quantity: number }>, totalCards: number }>}
  */
-const decodeDeckDataBlob = (blob) => {
+const decodeDeckDataBlob = async (blob) => {
   if (!blob) return { cards: [], totalCards: 0 }
 
   const bytes = blob instanceof Uint8Array ? blob : new Uint8Array(blob)
-  const crushed = textDecoder.decode(ungzip(bytes))
+  if (bytes.byteLength === 0) return { cards: [], totalCards: 0 }
+
+  const decompressedStream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))
+  const crushed = await new Response(decompressedStream).text()
   const parsed = JSON.parse(JSONCrush.uncrush(crushed))
   const entries = Object.values(parsed || {})
   const cards = []
@@ -653,7 +653,7 @@ export const handleV1GetDeckByKey = async (c) => {
       return createOpenApiError(c, 404, 'DECK_NOT_FOUND', '未找到对应分享代码的卡组')
     }
 
-    const { cards, totalCards } = decodeDeckDataBlob(row.deck_data)
+    const { cards, totalCards } = await decodeDeckDataBlob(row.deck_data)
 
     return c.json({
       data: {

@@ -147,7 +147,7 @@
                               v-if="param.name === 'series'"
                               type="button"
                               class="oa-pill-btn oa-pill-btn--inline"
-                              @click="seriesDialogOpen = true"
+                              @click="openSeriesDialog"
                             >
                               查看对照表
                             </button>
@@ -515,9 +515,12 @@
             variant="text"
             class="oa-series-copy"
             aria-label="复制 JSON"
+            :disabled="!seriesJsonText"
             @click="copyText(seriesJsonText, '系列 ID 对照表已复制')"
           />
-          <pre class="oa-series-pre themed-scrollbar"><code>{{ seriesJsonText }}</code></pre>
+          <pre
+            class="oa-series-pre themed-scrollbar"
+          ><code>{{ seriesMapLoading ? '正在加载系列对照表...' : seriesJsonText }}</code></pre>
         </div>
       </v-card>
     </v-dialog>
@@ -525,7 +528,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, shallowRef, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useSeoMeta } from '@unhead/vue'
@@ -540,7 +543,6 @@ import {
   buildCodeSnippet,
   buildPlaygroundRequestPath,
 } from '@/maps/open-api-endpoints.js'
-import { seriesMap } from '@/maps/series-map.js'
 
 definePage({
   name: 'OpenApi',
@@ -609,19 +611,37 @@ const playgroundParams = reactive(
   Object.fromEntries(OPEN_API_ENDPOINTS.map((ep) => [ep.id, { ...ep.defaultParams }]))
 )
 
-// --- Series ID Reference Dialog (lazy-computed JSON, memoized by game tab) ---
+// --- Series ID Reference Dialog (lazy-loaded seriesMap & memoized JSON by game tab) ---
 const seriesDialogOpen = ref(false)
 const seriesDialogGame = ref('all')
+const seriesMapData = shallowRef(null)
+const seriesMapLoading = ref(false)
 const seriesJsonCache = new Map()
 
+const openSeriesDialog = async () => {
+  seriesDialogOpen.value = true
+  if (seriesMapData.value || seriesMapLoading.value) return
+  seriesMapLoading.value = true
+  try {
+    const { seriesMap } = await import('@/maps/series-map.js')
+    seriesMapData.value = seriesMap
+  } catch (err) {
+    console.error('Failed to load series map:', err)
+    triggerSnackbar('系列对照表加载失败，请重试', 'error')
+    seriesDialogOpen.value = false
+  } finally {
+    seriesMapLoading.value = false
+  }
+}
+
 const seriesJsonText = computed(() => {
-  if (!seriesDialogOpen.value) return ''
+  if (!seriesDialogOpen.value || !seriesMapData.value) return ''
   const game = seriesDialogGame.value
   const cached = seriesJsonCache.get(game)
   if (cached) return cached
 
   const result = {}
-  for (const [id, info] of Object.entries(seriesMap)) {
+  for (const [id, info] of Object.entries(seriesMapData.value)) {
     if (game === 'all' || info.game === game) {
       result[id] = info.name.replace(/^\[cn\]/, '')
     }
