@@ -16,8 +16,28 @@ const PREFIX_DATA_DIR = path.join(OUTPUT_DIR, 'card-data')
 const PREFIX_MANIFEST_FILE = path.join(OUTPUT_DIR, 'card-data-manifest.json')
 
 // 腳本邏輯版本
-const BUILD_LOGIC_VERSION = 'v8'
+const BUILD_LOGIC_VERSION = 'v9'
 const NON_LOWEST_RARITIES = new Set(['AGR'])
+const cardIdCollator = new Intl.Collator('en', { numeric: true })
+
+/**
+ * 依卡號自然排序重排單一卡池的 baseId 與 all_cards 版本順序
+ */
+const sortCardContent = (rawContent) => {
+  const sortedContent = {}
+  const sortedBaseIds = Object.keys(rawContent).sort(cardIdCollator.compare)
+
+  for (let i = 0; i < sortedBaseIds.length; i++) {
+    const baseId = sortedBaseIds[i]
+    const cardData = rawContent[baseId]
+    if (cardData && Array.isArray(cardData.all_cards) && cardData.all_cards.length > 1) {
+      cardData.all_cards.sort((a, b) => cardIdCollator.compare(a.id || '', b.id || ''))
+    }
+    sortedContent[baseId] = cardData
+  }
+
+  return sortedContent
+}
 
 const COLOR_MAP = ['紫色', '红色', '绿色', '蓝色', '黄色']
 const TYPE_MAP = ['事件卡', '角色卡', '高潮卡']
@@ -120,8 +140,11 @@ for (const series of Object.values(seriesMap)) {
   }
 }
 
-// 讀取所有 JSON 檔案並依遊戲分組
-const files = fs.readdirSync(CARD_DATA_DIR).filter((f) => f.endsWith('.json'))
+// 讀取所有 JSON 檔案並依遊戲分組（依 cardIdPrefix 自然排序確保跨平台輸出順序穩定）
+const files = fs
+  .readdirSync(CARD_DATA_DIR)
+  .filter((f) => f.endsWith('.json'))
+  .sort((a, b) => cardIdCollator.compare(a.slice(0, -5), b.slice(0, -5)))
 console.log(`📁 Found ${files.length} card data files.`)
 
 const rawFilesByGame = {
@@ -133,7 +156,7 @@ const rawFilesByPrefix = new Map()
 
 for (const filename of files) {
   const filePath = path.join(CARD_DATA_DIR, filename)
-  const content = JSON.parse(fs.readFileSync(filePath, 'utf-8'))
+  const content = sortCardContent(JSON.parse(fs.readFileSync(filePath, 'utf-8')))
   const cardIdPrefix = filename.replace('.json', '')
   const prefix = filename.split('-')[0].toLowerCase()
   const game = prefixToGameMap.get(prefix) || 'ws'
@@ -168,7 +191,7 @@ const buildPrefixDataBundles = () => {
   let writtenCount = 0
 
   for (const [prefix, entries] of rawFilesByPrefix) {
-    entries.sort((a, b) => a.cardIdPrefix.localeCompare(b.cardIdPrefix))
+    entries.sort((a, b) => cardIdCollator.compare(a.cardIdPrefix, b.cardIdPrefix))
     const jsonStr = JSON.stringify(entries)
     const hash = crypto.createHash('sha256').update(jsonStr).digest('hex').slice(0, 8)
     const safePrefix = prefix.replace(/^\[cn\]/, 'cn_').replace(/[^a-z0-9_-]/gi, '_')
