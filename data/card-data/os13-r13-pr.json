@@ -57,6 +57,10 @@
       {
         "id": "OS13/R13-P09",
         "rarity": "PR"
+      },
+      {
+        "id": "OS13/R13-P09EX",
+        "rarity": "PR+"
       }
     ]
   },
@@ -151,6 +155,29 @@
     "all_cards": [
       {
         "id": "OS13/R13-P05",
+        "rarity": "PR"
+      }
+    ]
+  },
+  "OS13/R13-P10": {
+    "name": "Eternal Way フィーナ",
+    "product_name": "PRカード",
+    "type": "角色卡",
+    "level": 2,
+    "power": 2500,
+    "cost": 1,
+    "soul": 1,
+    "trigger_soul_count": 1,
+    "trait": ["オーガスト", "王族"],
+    "color": "蓝色",
+    "effect": "【自】[(2) 你舞台的1个〈同OS〉的角色放置到休息室] 你使用此卡的『助太刀』时，你可以支付费用。如果这么做的话，你选择1个战斗中的角色，那个回合中，灵魂值＋5。<br>【起】【反击】助太刀2500 等级2 [(1) 手牌中此卡放置到休息室]",
+    "all_cards": [
+      {
+        "id": "OS13/R13-P10",
+        "rarity": "PR"
+      },
+      {
+        "id": "OS13/R13-P10S",
         "rarity": "PR"
       }
     ]

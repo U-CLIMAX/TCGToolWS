@@ -1,0 +1,101 @@
+{
+  "OS14/R14-P04": {
+    "name": "愛情たっぷりなお見舞い 紗凪",
+    "product_name": "PRカード",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "soul": 1,
+    "trigger_soul_count": 0,
+    "trait": ["ぱれっと", "ぬこ部"],
+    "color": "红色",
+    "effect": "【永】你的高潮区有触发标记是<img src=\"/effect-icons/salvage.webp\">的高潮卡的话，所有区域的此卡获得触发标记<img src=\"/effect-icons/salvage.webp\">。<br>【自】【CX联动】[手牌中1张「変わっていく日々を、ふたりで」或「初めての恋、初めての失恋」放置到休息室] 此卡从手牌登场时，你的手牌在6张以下的话，你可以支付费用。如果这么做的话，你从自己的休息室选择1张「変わっていく日々を、ふたりで」或「初めての恋、初めての失恋」返回手牌。",
+    "all_cards": [
+      {
+        "id": "OS14/R14-P04",
+        "rarity": "PR"
+      },
+      {
+        "id": "OS14/R14-P04S",
+        "rarity": "PR"
+      }
+    ]
+  },
+  "OS14/R14-P05": {
+    "name": "恋をする条件 杏",
+    "product_name": "PRカード",
+    "type": "角色卡",
+    "level": 2,
+    "power": 7500,
+    "cost": 1,
+    "soul": 1,
+    "trigger_soul_count": 1,
+    "trait": ["ぱれっと", "マイペース"],
+    "color": "红色",
+    "effect": "【永】你舞台的角色拥有的颜色合计有4种颜色以上的话，此卡的战斗力＋1500。<br>【自】【CX联动】此卡的战斗对手【倒置】时，你的高潮区有「幸せも愛も、二人分」的话，你看自己卡组顶至多4张卡，选择至多2张〈同OS〉的角色卡展示给对手后加入手牌，其余的卡放置到休息室，选择自己的1个角色，那个回合中，战斗力＋1000。",
+    "all_cards": [
+      {
+        "id": "OS14/R14-P05EX",
+        "rarity": "PR+"
+      }
+    ]
+  },
+  "OS14/R14-P01": {
+    "name": "愛することに臆病な君に",
+    "product_name": "PRカード",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "soul": "-",
+    "trigger_soul_count": 0,
+    "trait": "-",
+    "color": "红色",
+    "effect": "【永】【LINK】 ましろ色<br>【永】你全部的角色战斗力＋1000，灵魂值＋1。<br>（<img src=\"/effect-icons/salvage.webp\">：此卡被触发时，你可以从自己的休息室选择1张角色卡返回手牌）",
+    "all_cards": [
+      {
+        "id": "OS14/R14-P01S",
+        "rarity": "PR"
+      }
+    ]
+  },
+  "OS14/R14-P02": {
+    "name": "変わっていく日々を、ふたりで",
+    "product_name": "PRカード",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "soul": "-",
+    "trigger_soul_count": 0,
+    "trait": "-",
+    "color": "红色",
+    "effect": "【永】【LINK】 ましろ色<br>【永】你全部的角色战斗力＋1000，灵魂值＋1。<br>（<img src=\"/effect-icons/salvage.webp\">:此卡被触发时，你可以从自己的休息室选择1张角色卡返回手牌）",
+    "all_cards": [
+      {
+        "id": "OS14/R14-P02S",
+        "rarity": "PR"
+      }
+    ]
+  },
+  "OS14/R14-P03": {
+    "name": "さいごのわがまま",
+    "product_name": "PRカード",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "soul": "-",
+    "trigger_soul_count": 1,
+    "trait": "-",
+    "color": "蓝色",
+    "effect": "【永】你全部的角色战斗力＋1000，灵魂值＋1。<br>（<img src=\"/effect-icons/gate.webp\">:此卡被触发时，你可以从自己的休息室选择1张高潮卡返回手牌）",
+    "all_cards": [
+      {
+        "id": "OS14/R14-P03S",
+        "rarity": "PR"
+      }
+    ]
+  }
+}

@@ -994,6 +994,11 @@ const wsSeriesMap = {
 }
 
 const wsrSeriesMap = {
+  os14: {
+    name: '调色板',
+    prefixes: ['OS14'],
+    latestReleaseDate: '2026-12-18',
+  },
   os13: {
     name: 'AUGUST',
     prefixes: ['OS13'],
