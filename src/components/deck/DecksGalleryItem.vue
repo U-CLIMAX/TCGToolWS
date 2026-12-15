@@ -264,6 +264,19 @@ const navigateToDeckDetail = () => {
   background: rgb(var(--v-theme-surface)) center / cover no-repeat;
 }
 
+.is-top-tier .rating-display {
+  filter: drop-shadow(0 0 0.6px rgba(118, 76, 16, 0.65))
+    drop-shadow(0 1px 1.5px rgba(90, 56, 8, 0.25));
+}
+
+.is-top-tier .star-icon {
+  background-image: linear-gradient(160deg, #fff6d1 10%, #f5c344 50%, #c98e1e 90%);
+}
+
+.v-theme--light .is-top-tier .star-icon {
+  background-image: linear-gradient(160deg, #fffde6 5%, #ffd63b 50%, #f59e0b 95%);
+}
+
 .v-theme--light .is-top-tier {
   background-image: url('@/assets/ui/top-tier-bg-light.webp');
 }
