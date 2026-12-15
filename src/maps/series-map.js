@@ -1,4 +1,9 @@
 const wsSeriesMap = {
+  'cpk': {
+    name: '超时空辉夜姬!',
+    prefixes: ['CPK'],
+    latestReleaseDate: '2026-12-18',
+  },
   'mjs': {
     name: '魔法少女的魔女审判',
     prefixes: ['MJS'],

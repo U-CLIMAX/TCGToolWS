@@ -1,9 +1,9 @@
 {
-  "version": "2026.12.08",
-  "generated_at": 1796747742,
-  "total_packages": 1520,
-  "total_images": 154838,
-  "total_size": 4564347564,
+  "version": "2026.12.15",
+  "generated_at": 1797329527,
+  "total_packages": 1523,
+  "total_images": 155434,
+  "total_size": 4579657691,
   "packages": {
     "[cn]bd-wz01": {
       "share_id": "1191fc00c2d1f3a7",
@@ -8655,11 +8655,11 @@
     },
     "os11-r11-pr": {
       "share_id": "119115460e0373a4",
-      "size": 601641,
-      "sha256": "5104e109f4e16fa0fe279b2e50292ef79e8b9bf3a440422debaa7b363f30aa45",
-      "source_hash": "9a3974592bca78df3d9642c3ae0cede78539f27b12a79885ee31565342dc52e7",
-      "card_count": 12,
-      "updated_at": 1793185758
+      "size": 703274,
+      "sha256": "e6d80d9fdbfb2e29c830ff7c52d6ba629dc2f83d85241db8240502f0bfc5ac42",
+      "source_hash": "93f4730634827ad7f0248ad6bb14389dd0455e6aa97784e1825993271eb69762",
+      "card_count": 14,
+      "updated_at": 1797329520
     },
     "os12-r12": {
       "share_id": "1191c90481861e12",
@@ -8671,11 +8671,11 @@
     },
     "os12-r12-pr": {
       "share_id": "1191059930230f98",
-      "size": 309331,
-      "sha256": "3f76d07872c8074a5e828d6fb6dae7b6b89de499a895b18675ef9d650df7b710",
-      "source_hash": "bfbf3d2c63b9bc374e6f7178ec02cc6744beb8d93f7aea450302de5b4cf2babc",
-      "card_count": 6,
-      "updated_at": 1793185759
+      "size": 413491,
+      "sha256": "5093464a525b37ac007c80d1ff9e9c5c1305cb1548a57a337a26197bcd306f7d",
+      "source_hash": "134c2aa415db545df5e4d4e64516c38d8c2e28f49a3aa155e18f1810a777df05",
+      "card_count": 8,
+      "updated_at": 1797329521
     },
     "osk-s107": {
       "share_id": "11910e4f6330b3c4",
@@ -9143,11 +9143,11 @@
     },
     "pjs-s91-pr": {
       "share_id": "1191314ed1a433c1",
-      "size": 6103037,
-      "sha256": "79026340c19a71c1c39e0e4e4daf8cefb12d4ee8c9c2ce34c7fdd90aa60e3c73",
-      "source_hash": "5f02a186548e81662553ad4baab009ae91fd34bf62fd4b37fd7d012da5c994d8",
-      "card_count": 83,
-      "updated_at": 1796747742
+      "size": 6143840,
+      "sha256": "9b6ebd8dfb87d82f8e2c1353df5df5bab3c3e351ddb00512f5f28a8dcf0f653c",
+      "source_hash": "c3a9fa0ed78b28fdf505ea9e7674fb12ee76de10b3d4489d190cda3b3dcc2f13",
+      "card_count": 84,
+      "updated_at": 1797329527
     },
     "pjs-s91-td": {
       "share_id": "119137d2c72e9141",
@@ -12079,11 +12079,11 @@
     },
     "os13-r13-pr": {
       "share_id": "1191543f00627603",
-      "size": 441189,
-      "sha256": "03b546b796c20b2c251e62096a74f9dfa6564b01e927a809d81323ba5cccb4d4",
-      "source_hash": "d9f5deb3baebbabe7d68b7d85976cc3ab0596f90befd6ea1c22603df088c040f",
-      "card_count": 9,
-      "updated_at": 1793185763
+      "size": 583537,
+      "sha256": "7bd96cc7a13970bb06cf095e03ea437c33a61fcd18ef5b2ebc729d01c5da06f4",
+      "source_hash": "a9c42404ae07b1e896b781b6a062578aa5ba5060bdfd2b5705d880dcd9a2b1a8",
+      "card_count": 12,
+      "updated_at": 1797329522
     },
     "[cn]nik-sz13-pr": {
       "share_id": "1191451584337008",
@@ -12164,6 +12164,30 @@
       "source_hash": "e6d15d8496b23ce342cda0e08e1b79960c06c39921decc68c9d26939a4c31998",
       "card_count": 40,
       "updated_at": 1796747740
+    },
+    "cpk-we53": {
+      "share_id": "1191279549c93498",
+      "size": 3571904,
+      "sha256": "faa82e0f168bdb3fdddde9da54b307d8502b03b5951266cc66495e98ae07b489",
+      "source_hash": "af2576a8f0b15eaba7c350ad0258bf8ae72c33febee1b8f6c373b794f57b2deb",
+      "card_count": 70,
+      "updated_at": 1797329518
+    },
+    "os14-r14": {
+      "share_id": "1191a18cc0a57655",
+      "size": 11045556,
+      "sha256": "e9ed316b41ee70df92108a0e5f98e2547369d5ae8d24b60841c08442bf050487",
+      "source_hash": "658ddc9d1e6a8f5a50dbdfa38c0b5b37befd1c9627afc443ce5fa0f32e05ca0c",
+      "card_count": 214,
+      "updated_at": 1797329524
+    },
+    "os14-r14-pr": {
+      "share_id": "119100f03c06e6f7",
+      "size": 303723,
+      "sha256": "fabf228d5c01997e47611227c38e4dd3404e7d4b6727fd3ad5c1551e25e8eff8",
+      "source_hash": "f3e6a82fd29573767eb4127b02977c9c8b25c1c37ce45e82f236303e329ad77b",
+      "card_count": 6,
+      "updated_at": 1797329526
     }
   }
 }
