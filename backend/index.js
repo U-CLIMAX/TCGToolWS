@@ -115,6 +115,7 @@ app.use(
       'X-RateLimit-Remaining',
       'X-RateLimit-Reset',
       'Retry-After',
+      'X-Cache',
     ],
     maxAge: 86400,
   })

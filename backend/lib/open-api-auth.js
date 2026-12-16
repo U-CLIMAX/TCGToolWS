@@ -12,6 +12,7 @@ const DAILY_QUOTA_BY_ROLE = {
   0: 100, // 普通用户
   1: 5000, // 付费会员
   2: null, // 开发者无限制
+  4: null, // 合作伙伴无限制
 }
 
 /**
@@ -166,7 +167,7 @@ export const handleGetDeveloperKey = async (c) => {
         remaining: unlimited ? null : Math.max(0, limit - used),
         unlimited,
         resetAt,
-        burstLimit: user.role === 2 ? null : BURST_LIMIT_PER_MIN,
+        burstLimit: unlimited ? null : BURST_LIMIT_PER_MIN,
       },
     })
   } catch (error) {
@@ -381,8 +382,8 @@ export const openApiAuthMiddleware = async (c, next) => {
       )
     }
 
-    // Per-minute burst protection (Developers bypass burst limit)
-    if (effectiveRole !== 2 && c.env.OPEN_API_BURST_LIMITER) {
+    // Per-minute burst protection (unlimited roles: developer / partner bypass burst limit)
+    if (getDailyLimitForRole(effectiveRole) !== null && c.env.OPEN_API_BURST_LIMITER) {
       try {
         const { success } = await c.env.OPEN_API_BURST_LIMITER.limit({ key: record.user_id })
         if (!success) {

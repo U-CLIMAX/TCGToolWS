@@ -7,6 +7,9 @@ const MAX_BATCH_RAW_LEN = 1024
 const MAX_CARD_ID_LEN = 64
 const MAX_TAGS_FILTER = 10
 const MAX_PREFIX_CACHE = 24
+const EDGE_CACHE_TTL_GALLERY = 60
+const EDGE_CACHE_TTL_DECK = 300
+const EDGE_CACHE_TTL_CARDS = 3600
 
 const VALID_GAMES = new Set(['ws', 'wsr', 'wsc'])
 const VALID_SORTS = new Set(['newest', 'rating_desc'])
@@ -23,6 +26,73 @@ let manifestCachePromise = null
  * @type {Map<string, Promise<Map<string, object> | null>>}
  */
 const prefixIndexCache = new Map()
+
+/**
+ * Build a synthetic GET cache key on the current zone origin with caller credentials stripped,
+ * so authenticated Open API callers reuse the same Cloudflare PoP edge cache entry.
+ * @param {AppContext} c
+ * @param {string} cachePath
+ * @returns {Request}
+ */
+const buildEdgeCacheKey = (c, cachePath) =>
+  new Request(`${new URL(c.req.url).origin}/__open-api-cache${cachePath}`, { method: 'GET' })
+
+/**
+ * Return a Cloudflare Workers Cache API hit as a fresh mutable response so outer middleware
+ * can still attach caller-specific rate-limit and Cache-Control headers.
+ * @param {AppContext} c
+ * @param {string} cachePath
+ * @returns {Promise<Response | null>}
+ */
+const matchEdgeCache = async (c, cachePath) => {
+  const cache = typeof caches !== 'undefined' ? caches.default : null
+  if (!cache) return null
+  try {
+    const cached = await cache.match(buildEdgeCacheKey(c, cachePath))
+    if (!cached) return null
+    return c.body(cached.body, 200, {
+      'Content-Type': 'application/json; charset=UTF-8',
+      'X-Cache': 'HIT',
+    })
+  } catch (err) {
+    console.warn(`Open API edge cache match failed for ${cachePath}:`, err)
+    return null
+  }
+}
+
+/**
+ * Serialize a JSON payload, asynchronously store it in Cloudflare's edge cache, and return the response.
+ * @param {AppContext} c
+ * @param {string} cachePath
+ * @param {number} ttlSeconds
+ * @param {object} payload
+ * @returns {Response}
+ */
+const respondWithEdgeCache = (c, cachePath, ttlSeconds, payload) => {
+  const body = JSON.stringify(payload)
+  const cache = typeof caches !== 'undefined' ? caches.default : null
+  if (cache) {
+    const cacheRes = new Response(body, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Cache-Control': `public, max-age=${ttlSeconds}`,
+      },
+    })
+    const putPromise = cache.put(buildEdgeCacheKey(c, cachePath), cacheRes).catch((err) => {
+      console.warn(`Open API edge cache put failed for ${cachePath}:`, err)
+    })
+    try {
+      c.executionCtx.waitUntil(putPromise)
+    } catch {
+      // Ignore when running outside Workers execution context (e.g., unit checks)
+    }
+  }
+  return c.body(body, 200, {
+    'Content-Type': 'application/json; charset=UTF-8',
+    'X-Cache': 'MISS',
+  })
+}
 
 /**
  * Fetch a static JSON file from Cloudflare ASSETS binding with same-origin fallback (for dev).
@@ -522,6 +592,15 @@ export const handleV1GetGalleryDecks = async (c) => {
     }
 
     const limitNum = parsedLimit.value
+    const cacheQs = new URLSearchParams({ limit: String(limitNum), sort })
+    if (game_type) cacheQs.set('game_type', game_type)
+    if (series) cacheQs.set('series', series)
+    if (cursor) cacheQs.set('cursor', cursor)
+    const cachePath = `/v1/gallery/decks?${cacheQs.toString()}`
+
+    const cachedRes = await matchEdgeCache(c, cachePath)
+    if (cachedRes) return cachedRes
+
     const conditions = []
     const params = []
 
@@ -594,7 +673,7 @@ export const handleV1GetGalleryDecks = async (c) => {
       article_link: row.article_link || null,
     }))
 
-    return c.json({
+    return respondWithEdgeCache(c, cachePath, EDGE_CACHE_TTL_GALLERY, {
       data,
       pagination: {
         limit: limitNum,
@@ -621,6 +700,10 @@ export const handleV1GetDeckByKey = async (c) => {
       return createOpenApiError(c, 400, 'INVALID_PARAM', '卡组分享代码 key 无效')
     }
 
+    const cachePath = `/v1/decks/${encodeURIComponent(key)}`
+    const cachedRes = await matchEdgeCache(c, cachePath)
+    if (cachedRes) return cachedRes
+
     let row = await c.env.DB.prepare(
       'SELECT key, deck_name, series_id, game_type, cover_cards_id, deck_data FROM decks_gallery WHERE key = ?1'
     )
@@ -641,7 +724,7 @@ export const handleV1GetDeckByKey = async (c) => {
 
     const { cards, totalCards } = await decodeDeckDataBlob(row.deck_data)
 
-    return c.json({
+    return respondWithEdgeCache(c, cachePath, EDGE_CACHE_TTL_DECK, {
       data: {
         key: row.key,
         deck_name: row.deck_name,
@@ -720,6 +803,12 @@ export const handleV1GetCards = async (c) => {
       const quotaError = await consumeOpenApiQuota(c, requestedItems.length)
       if (quotaError) return quotaError
 
+      const batchCachePath = `/v1/cards?mode=batch&ids=${encodeURIComponent(
+        requestedItems.map((i) => i.upper).join(',')
+      )}`
+      const cachedBatchRes = await matchEdgeCache(c, batchCachePath)
+      if (cachedBatchRes) return cachedBatchRes
+
       const resolvedMap = await resolveCardsBatch(c, requestedItems)
       const data = []
       const notFound = []
@@ -729,6 +818,13 @@ export const handleV1GetCards = async (c) => {
         const card = resolvedMap.get(item.upper)
         if (card) data.push(card)
         else notFound.push(item.raw)
+      }
+
+      if (notFound.length === 0) {
+        return respondWithEdgeCache(c, batchCachePath, EDGE_CACHE_TTL_CARDS, {
+          data,
+          not_found: notFound,
+        })
       }
 
       return c.json({ data, not_found: notFound })
@@ -742,12 +838,17 @@ export const handleV1GetCards = async (c) => {
     const quotaError = await consumeOpenApiQuota(c, 1)
     if (quotaError) return quotaError
 
-    const card = await resolveSingleCard(c, rawId.toUpperCase(), candidates)
+    const upperId = rawId.toUpperCase()
+    const singleCachePath = `/v1/cards?mode=single&id=${encodeURIComponent(upperId)}`
+    const cachedSingleRes = await matchEdgeCache(c, singleCachePath)
+    if (cachedSingleRes) return cachedSingleRes
+
+    const card = await resolveSingleCard(c, upperId, candidates)
     if (!card) {
       return createOpenApiError(c, 404, 'CARD_NOT_FOUND', `未找到卡片：${rawId}`)
     }
 
-    return c.json({ data: card })
+    return respondWithEdgeCache(c, singleCachePath, EDGE_CACHE_TTL_CARDS, { data: card })
   } catch (error) {
     console.error('Error in GET /api/v1/cards:', error)
     return createOpenApiError(c, 500, 'INTERNAL_ERROR', '服务器内部错误')
