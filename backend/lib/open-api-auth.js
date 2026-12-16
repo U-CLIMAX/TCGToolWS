@@ -256,8 +256,85 @@ export const handleToggleDeveloperKey = async (c) => {
 }
 
 /**
- * Middleware: Authenticate /api/v1/* requests via API key and enforce burst + daily quotas.
- * Performs O(1) format pre-check, indexed hash lookup, and single-query atomic quota increment in D1.
+ * Atomically deduct `cost` daily quota points for the authenticated Open API user
+ * and record the resulting quota state on context for response header attachment.
+ * Returns a 429 Response on quota exhaustion, or null on success.
+ * @param {AppContext} c
+ * @param {number} [cost=1]
+ * @returns {Promise<Response | null>}
+ */
+export const consumeOpenApiQuota = async (c, cost = 1) => {
+  const user = c.get('openApiUser')
+  const nowMs = Date.now()
+  const { usageDate, resetAt } = getUtc8DateInfo(nowMs)
+  const dailyLimit = getDailyLimitForRole(user.role)
+
+  if (dailyLimit === null) {
+    await c.env.DB.prepare(
+      `INSERT INTO api_daily_usage (user_id, usage_date, request_count)
+       VALUES (?1, ?2, ?3)
+       ON CONFLICT(user_id, usage_date)
+       DO UPDATE SET request_count = request_count + ?3`
+    )
+      .bind(user.id, usageDate, cost)
+      .run()
+
+    c.set('openApiQuota', { limit: null, remaining: null, resetAt })
+    return null
+  }
+
+  const row = await c.env.DB.prepare(
+    `INSERT INTO api_daily_usage (user_id, usage_date, request_count)
+     VALUES (?1, ?2, ?3)
+     ON CONFLICT(user_id, usage_date)
+     DO UPDATE SET request_count = request_count + ?3
+     WHERE request_count + ?3 <= ?4
+     RETURNING request_count`
+  )
+    .bind(user.id, usageDate, cost, dailyLimit)
+    .first()
+
+  if (!row) {
+    let remaining = 0
+    if (cost > 1) {
+      const current = await c.env.DB.prepare(
+        'SELECT request_count FROM api_daily_usage WHERE user_id = ?1 AND usage_date = ?2'
+      )
+        .bind(user.id, usageDate)
+        .first()
+      remaining = Math.max(0, dailyLimit - (current?.request_count || 0))
+    }
+    setRateLimitHeaders(c, { limit: dailyLimit, remaining, resetAt })
+    c.header('Retry-After', String(Math.max(1, resetAt - Math.floor(nowMs / 1000))))
+    const message =
+      remaining > 0
+        ? `今日剩余额度不足（本次需要 ${cost} 点，剩余 ${remaining} 点，上限 ${dailyLimit} 点/日），配额将于每日 00:00 (UTC+8) 重置`
+        : `已达到今日额度上限（${dailyLimit} 点/日），配额将于每日 00:00 (UTC+8) 重置`
+    return createOpenApiError(c, 429, 'DAILY_QUOTA_EXCEEDED', message)
+  }
+
+  c.set('openApiQuota', {
+    limit: dailyLimit,
+    remaining: Math.max(0, dailyLimit - row.request_count),
+    resetAt,
+  })
+  return null
+}
+
+/**
+ * Middleware: Deduct 1 daily quota point before executing a fixed-cost route handler.
+ * @type {AppMiddleware}
+ */
+export const openApiQuotaMiddleware = async (c, next) => {
+  const quotaError = await consumeOpenApiQuota(c, 1)
+  if (quotaError) return quotaError
+  await next()
+}
+
+/**
+ * Middleware: Authenticate /api/v1/* requests via API key and enforce burst limits.
+ * Performs O(1) format pre-check and indexed hash lookup; daily quota is deducted by
+ * `requireOpenApiQuota` or variable-cost handlers via `consumeOpenApiQuota`.
  * @type {AppMiddleware}
  */
 export const openApiAuthMiddleware = async (c, next) => {
@@ -304,7 +381,7 @@ export const openApiAuthMiddleware = async (c, next) => {
       )
     }
 
-    // 1. Per-minute burst protection (Developers bypass burst limit)
+    // Per-minute burst protection (Developers bypass burst limit)
     if (effectiveRole !== 2 && c.env.OPEN_API_BURST_LIMITER) {
       try {
         const { success } = await c.env.OPEN_API_BURST_LIMITER.limit({ key: record.user_id })
@@ -322,53 +399,6 @@ export const openApiAuthMiddleware = async (c, next) => {
       }
     }
 
-    // 2. Daily shared quota (UTC+8) — single atomic D1 upsert
-    const { usageDate, resetAt } = getUtc8DateInfo()
-    const dailyLimit = getDailyLimitForRole(effectiveRole)
-    let newCount = 0
-
-    if (dailyLimit === null) {
-      const row = await c.env.DB.prepare(
-        `INSERT INTO api_daily_usage (user_id, usage_date, request_count)
-         VALUES (?1, ?2, 1)
-         ON CONFLICT(user_id, usage_date)
-         DO UPDATE SET request_count = request_count + 1
-         RETURNING request_count`
-      )
-        .bind(record.user_id, usageDate)
-        .first()
-      newCount = row?.request_count ?? 1
-    } else {
-      const row = await c.env.DB.prepare(
-        `INSERT INTO api_daily_usage (user_id, usage_date, request_count)
-         VALUES (?1, ?2, 1)
-         ON CONFLICT(user_id, usage_date)
-         DO UPDATE SET request_count = request_count + 1
-         WHERE request_count < ?3
-         RETURNING request_count`
-      )
-        .bind(record.user_id, usageDate, dailyLimit)
-        .first()
-
-      if (!row) {
-        setRateLimitHeaders(c, { limit: dailyLimit, remaining: 0, resetAt })
-        c.header('Retry-After', String(Math.max(1, resetAt - nowSec)))
-        return createOpenApiError(
-          c,
-          429,
-          'DAILY_QUOTA_EXCEEDED',
-          `已达到今日请求上限（${dailyLimit} 次/日），配额将于每日 00:00 (UTC+8) 重置`
-        )
-      }
-      newCount = row.request_count
-    }
-
-    const quota = {
-      limit: dailyLimit,
-      remaining: dailyLimit === null ? null : Math.max(0, dailyLimit - newCount),
-      resetAt,
-    }
-
     c.executionCtx.waitUntil(
       c.env.DB.prepare('UPDATE api_keys SET last_used_at = ?1 WHERE user_id = ?2')
         .bind(nowSec, record.user_id)
@@ -379,7 +409,8 @@ export const openApiAuthMiddleware = async (c, next) => {
 
     await next()
 
-    setRateLimitHeaders(c, quota)
+    const quota = c.get('openApiQuota')
+    if (quota) setRateLimitHeaders(c, quota)
     c.header('Cache-Control', 'private, no-store, max-age=0')
     c.header('Vary', 'Authorization, X-API-Key')
   } catch (error) {

@@ -1,8 +1,8 @@
 import JSONCrush from 'jsoncrush'
-import { createOpenApiError } from './open-api-auth.js'
+import { consumeOpenApiQuota, createOpenApiError } from './open-api-auth.js'
 
 const MAX_LIST_LIMIT = 20
-const MAX_BATCH_CARDS = 15
+const MAX_BATCH_CARDS = 10
 const MAX_BATCH_RAW_LEN = 1024
 const MAX_CARD_ID_LEN = 64
 const MAX_TAGS_FILTER = 10
@@ -11,8 +11,7 @@ const MAX_PREFIX_CACHE = 24
 const VALID_GAMES = new Set(['ws', 'wsr', 'wsc'])
 const VALID_SORTS = new Set(['newest', 'rating_desc'])
 
-const CN_SET_CODE_RE = /^(?:[WS]Z|WX|WSZ)/
-const WSR_SET_CODE_RE = /^R\d+/
+const CN_SET_CODE_RE = /^(?:[WS]Z|WX|WSZ)/i
 const POSITIVE_INT_RE = /^\d+$/
 
 /** @type {Promise<Record<string, string> | null> | null} */
@@ -99,48 +98,33 @@ const getCandidateManifestKeys = (cardId) => {
   const slashIdx = cardId.indexOf('/')
   if (slashIdx <= 0 || slashIdx >= cardId.length - 1) return null
   const prefix = cardId.slice(0, slashIdx).toLowerCase()
-  const setCode = cardId.slice(slashIdx + 1).toUpperCase()
   const cnKey = `[cn]${prefix}`
-  return CN_SET_CODE_RE.test(setCode)
+  return CN_SET_CODE_RE.test(cardId.slice(slashIdx + 1))
     ? { primary: cnKey, fallback: prefix }
     : { primary: prefix, fallback: cnKey }
 }
 
 /**
- * Infer game edition ('ws' | 'wsr' | 'wsc') from manifest key and base card ID.
- * @param {string} manifestKey
- * @param {string} baseId
- * @returns {'ws' | 'wsr' | 'wsc'}
- */
-const inferCardGame = (manifestKey, baseId) => {
-  if (manifestKey.startsWith('[cn]')) return 'wsc'
-  const slashIdx = baseId.indexOf('/')
-  const setCode = slashIdx > 0 ? baseId.slice(slashIdx + 1).toUpperCase() : ''
-  if (WSR_SET_CODE_RE.test(setCode) || /^os\d+$/i.test(manifestKey)) return 'wsr'
-  return 'ws'
-}
-
-/**
  * Build O(1) lookup index for a series JSON file, indexing both base card IDs and all rarity variants.
- * @param {Array<{ content: Record<string, any> }>} packs
- * @param {string} manifestKey
+ * @param {Array<{ cardIdPrefix?: string, content: Record<string, any> }>} packs
  * @returns {Map<string, object>}
  */
-const buildSeriesCardIndex = (packs, manifestKey) => {
+const buildSeriesCardIndex = (packs) => {
   const index = new Map()
   if (!Array.isArray(packs)) return index
 
   for (let i = 0; i < packs.length; i++) {
     const content = packs[i]?.content
     if (!content) continue
+    const cardIdPrefix = packs[i]?.cardIdPrefix ?? ''
 
     for (const [baseId, raw] of Object.entries(content)) {
       const allCards = Array.isArray(raw.all_cards) ? raw.all_cards : []
       const baseKey = baseId.toUpperCase()
       const baseEntry = {
         id: baseId,
+        cardIdPrefix,
         rarity: allCards[0]?.rarity || null,
-        game: inferCardGame(manifestKey, baseId),
         name: raw.name ?? '',
         product_name: raw.product_name ?? '',
         type: raw.type ?? '',
@@ -200,7 +184,7 @@ const getSeriesIndex = async (c, manifestKey) => {
       prefixIndexCache.delete(manifestKey)
       return null
     }
-    return buildSeriesCardIndex(packs, manifestKey)
+    return buildSeriesCardIndex(packs)
   })
 
   if (prefixIndexCache.size >= MAX_PREFIX_CACHE) {
@@ -215,14 +199,11 @@ const getSeriesIndex = async (c, manifestKey) => {
 /**
  * Resolve a single card ID automatically across WS / WSR / WSC in O(1).
  * @param {AppContext} c
- * @param {string} cardId
+ * @param {string} upperId
+ * @param {{ primary: string, fallback: string }} candidates
  * @returns {Promise<object | null>}
  */
-const resolveSingleCard = async (c, cardId) => {
-  const candidates = getCandidateManifestKeys(cardId)
-  if (!candidates) return null
-  const upperId = cardId.toUpperCase()
-
+const resolveSingleCard = async (c, upperId, candidates) => {
   const primaryIndex = await getSeriesIndex(c, candidates.primary)
   const primaryHit = primaryIndex?.get(upperId)
   if (primaryHit) return primaryHit
@@ -234,18 +215,20 @@ const resolveSingleCard = async (c, cardId) => {
 /**
  * Resolve a batch of card IDs in parallel with deduplicated series asset loads.
  * @param {AppContext} c
- * @param {string[]} cardIds
+ * @param {Array<{ raw: string, upper: string }>} items
  * @returns {Promise<Map<string, object>>} Map of uppercased requested ID -> card object
  */
-const resolveCardsBatch = async (c, cardIds) => {
-  const parsed = cardIds.map((id) => ({
-    upperId: id.toUpperCase(),
-    candidates: getCandidateManifestKeys(id),
-  }))
+const resolveCardsBatch = async (c, items) => {
+  const parsed = new Array(items.length)
+  const primaryKeySet = new Set()
 
-  const primaryKeys = Array.from(
-    new Set(parsed.map((item) => item.candidates?.primary).filter(Boolean))
-  )
+  for (let i = 0; i < items.length; i++) {
+    const candidates = getCandidateManifestKeys(items[i].raw)
+    parsed[i] = { upperId: items[i].upper, candidates }
+    if (candidates) primaryKeySet.add(candidates.primary)
+  }
+
+  const primaryKeys = Array.from(primaryKeySet)
   const primaryIndexes = await Promise.all(primaryKeys.map((k) => getSeriesIndex(c, k)))
   const indexByKey = new Map()
   for (let i = 0; i < primaryKeys.length; i++) {
@@ -267,9 +250,12 @@ const resolveCardsBatch = async (c, cardIds) => {
   }
 
   if (missed.length > 0) {
-    const fallbackKeys = Array.from(
-      new Set(missed.map((item) => item.candidates.fallback).filter((k) => !indexByKey.has(k)))
-    )
+    const fallbackKeySet = new Set()
+    for (let i = 0; i < missed.length; i++) {
+      const key = missed[i].candidates.fallback
+      if (!indexByKey.has(key)) fallbackKeySet.add(key)
+    }
+    const fallbackKeys = Array.from(fallbackKeySet)
     if (fallbackKeys.length > 0) {
       const fallbackIndexes = await Promise.all(fallbackKeys.map((k) => getSeriesIndex(c, k)))
       for (let i = 0; i < fallbackKeys.length; i++) {
@@ -289,7 +275,7 @@ const resolveCardsBatch = async (c, cardIds) => {
 /**
  * Decode gzip + JSONCrush compressed `deck_data` BLOB into `{ cards, totalCards }`.
  * @param {Uint8Array | ArrayBuffer | number[]} blob
- * @returns {Promise<{ cards: Array<{ id: string, quantity: number }>, totalCards: number }>}
+ * @returns {Promise<{ cards: Array<{ id: string, cardIdPrefix: string, quantity: number }>, totalCards: number }>}
  */
 const decodeDeckDataBlob = async (blob) => {
   if (!blob) return { cards: [], totalCards: 0 }
@@ -309,7 +295,7 @@ const decodeDeckDataBlob = async (blob) => {
     const quantity = Number(item?.quantity) || 0
     if (!item?.id || quantity <= 0) continue
     totalCards += quantity
-    cards.push({ id: item.id, quantity })
+    cards.push({ id: item.id, cardIdPrefix: item.cardIdPrefix ?? '', quantity })
   }
 
   return { cards, totalCards }
@@ -674,22 +660,27 @@ export const handleV1GetDeckByKey = async (c) => {
 
 /**
  * Endpoint 4: GET /api/v1/cards
- * Queries single card (`?id=...`) or batch cards (`?ids=id1,id2,...`, max 15).
+ * Queries a single card (`?id=5HY/W101-001`) or comma-separated batch (`?id=id1,id2,...`, max 10).
+ * Consumes 1 daily quota point per requested card.
  * Automatically resolves WS / WSR / WSC editions directly from card IDs.
  * @param {AppContext} c
  * @returns {Promise<Response>}
  */
 export const handleV1GetCards = async (c) => {
   try {
-    const singleId = c.req.query('id')?.trim()
-    const batchIdsRaw = c.req.query('ids')?.trim()
+    const rawId = c.req.query('id')?.trim()
 
-    if (!singleId && !batchIdsRaw) {
-      return createOpenApiError(c, 400, 'INVALID_PARAM', '请提供 id（单卡）或 ids（批量）查询参数')
+    if (!rawId) {
+      return createOpenApiError(
+        c,
+        400,
+        'INVALID_PARAM',
+        `请提供 id 查询参数（批量查询请用逗号分隔，单次最多 ${MAX_BATCH_CARDS} 张）`
+      )
     }
 
-    if (batchIdsRaw) {
-      if (batchIdsRaw.length > MAX_BATCH_RAW_LEN) {
+    if (rawId.includes(',')) {
+      if (rawId.length > MAX_BATCH_RAW_LEN) {
         return createOpenApiError(
           c,
           400,
@@ -699,19 +690,17 @@ export const handleV1GetCards = async (c) => {
       }
 
       const seen = new Set()
-      const requestedIds = []
-      const parts = batchIdsRaw.split(',')
+      const requestedItems = []
+      const parts = rawId.split(',')
       for (let i = 0; i < parts.length; i++) {
         const trimmed = parts[i].trim()
         if (!trimmed) continue
         if (trimmed.length > MAX_CARD_ID_LEN) {
           return createOpenApiError(c, 400, 'INVALID_CARD_ID', '包含无效格式的卡号')
         }
-        const norm = trimmed.toUpperCase()
-        if (!seen.has(norm)) {
-          seen.add(norm)
-          requestedIds.push(trimmed)
-          if (requestedIds.length > MAX_BATCH_CARDS) {
+        const upper = trimmed.toUpperCase()
+        if (!seen.has(upper)) {
+          if (requestedItems.length >= MAX_BATCH_CARDS) {
             return createOpenApiError(
               c,
               400,
@@ -719,34 +708,43 @@ export const handleV1GetCards = async (c) => {
               `单次批量查询最多支持 ${MAX_BATCH_CARDS} 张卡片`
             )
           }
+          seen.add(upper)
+          requestedItems.push({ raw: trimmed, upper })
         }
       }
 
-      if (requestedIds.length === 0) {
-        return createOpenApiError(c, 400, 'INVALID_PARAM', 'ids 参数不能为空')
+      if (requestedItems.length === 0) {
+        return createOpenApiError(c, 400, 'INVALID_PARAM', 'id 参数不能为空')
       }
 
-      const resolvedMap = await resolveCardsBatch(c, requestedIds)
+      const quotaError = await consumeOpenApiQuota(c, requestedItems.length)
+      if (quotaError) return quotaError
+
+      const resolvedMap = await resolveCardsBatch(c, requestedItems)
       const data = []
       const notFound = []
 
-      for (let i = 0; i < requestedIds.length; i++) {
-        const reqId = requestedIds[i]
-        const card = resolvedMap.get(reqId.toUpperCase())
+      for (let i = 0; i < requestedItems.length; i++) {
+        const item = requestedItems[i]
+        const card = resolvedMap.get(item.upper)
         if (card) data.push(card)
-        else notFound.push(reqId)
+        else notFound.push(item.raw)
       }
 
       return c.json({ data, not_found: notFound })
     }
 
-    if (singleId.length > MAX_CARD_ID_LEN || !getCandidateManifestKeys(singleId)) {
+    const candidates = rawId.length <= MAX_CARD_ID_LEN ? getCandidateManifestKeys(rawId) : null
+    if (!candidates) {
       return createOpenApiError(c, 400, 'INVALID_CARD_ID', '卡号格式无效，示例：5HY/W101-001')
     }
 
-    const card = await resolveSingleCard(c, singleId)
+    const quotaError = await consumeOpenApiQuota(c, 1)
+    if (quotaError) return quotaError
+
+    const card = await resolveSingleCard(c, rawId.toUpperCase(), candidates)
     if (!card) {
-      return createOpenApiError(c, 404, 'CARD_NOT_FOUND', `未找到卡片：${singleId}`)
+      return createOpenApiError(c, 404, 'CARD_NOT_FOUND', `未找到卡片：${rawId}`)
     }
 
     return c.json({ data: card })

@@ -186,6 +186,7 @@ export const OPEN_API_ENDPOINTS = [
       { name: 'data.total_cards', type: 'number', desc: '卡组总张数' },
       { name: 'data.cards', type: 'object[]', desc: '卡片构成列表' },
       { name: 'data.cards[].id', type: 'string', desc: '卡号' },
+      { name: 'data.cards[].cardIdPrefix', type: 'string', desc: '卡包前缀' },
       { name: 'data.cards[].quantity', type: 'number', desc: '投入数量' },
     ],
     samplePath: '/decks/gal9K2mP7xQ1',
@@ -197,22 +198,14 @@ export const OPEN_API_ENDPOINTS = [
     summary: '查询单卡或批量卡片效果',
     defaultParams: {
       id: '5HY/W101-001',
-      ids: '',
     },
     params: [
       {
         name: 'id',
         type: 'string',
-        required: false,
-        desc: '卡号, 如 5HY/W101-001OFR',
-        placeholder: '如 5HY/W101-001',
-      },
-      {
-        name: 'ids',
-        type: 'string',
-        required: false,
-        desc: '批量卡号，逗号分隔（单次最多 15 张，计 1 次额度）',
-        placeholder: '如 5HY/W101-001,OS01/R01-001,BD/WZ01-126',
+        required: true,
+        desc: '卡号，支持逗号分隔批量查询（单次最多 10 张，每张消耗 1 点额度），如 5HY/W101-001 或 5HY/W101-001,OS01/R01-001',
+        placeholder: '如 5HY/W101-001,OS01/R01-001',
       },
     ],
     responseFields: [
@@ -223,8 +216,8 @@ export const OPEN_API_ENDPOINTS = [
       },
       { name: 'not_found', type: 'string[]', desc: '仅批量查询返回，未命中的卡号列表' },
       { name: 'id', type: 'string', desc: '卡号' },
+      { name: 'cardIdPrefix', type: 'string', desc: '卡包前缀' },
       { name: 'rarity', type: 'string | null', desc: '稀有度' },
-      { name: 'game', type: 'string', desc: '自动识别的游戏类型（ws / wsr / wsc）' },
       { name: 'name', type: 'string', desc: '卡名' },
       { name: 'product_name', type: 'string', desc: '所属商品名称' },
       { name: 'type', type: 'string', desc: '卡片种类（角色卡 / 事件卡 / 高潮卡）' },
@@ -261,10 +254,8 @@ export const buildPlaygroundRequestPath = (endpoint, values) => {
 
   if (endpoint.id === 'cards') {
     const id = values.id?.trim()
-    const ids = values.ids?.trim()
-    if (!id && !ids) return { path: '', error: '请填写 id 或 ids 参数' }
-    const query = ids ? { ids } : { id }
-    return { path: `/cards${buildQueryString(query)}`, error: null }
+    if (!id) return { path: '', error: '请填写 id 参数' }
+    return { path: `/cards${buildQueryString({ id })}`, error: null }
   }
 
   const basePath = endpoint.path.replace(/^\/api\/v1/, '')

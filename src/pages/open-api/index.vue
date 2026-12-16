@@ -57,10 +57,10 @@
 
             <p class="oa-meta-line">
               <template v-if="quota.unlimited">
-                无限制配额 · 今日已调用 {{ formattedUsed }} 次
+                无限制配额 · 今日已消耗 {{ formattedUsed }} 点
               </template>
               <template v-else>
-                剩余 {{ formattedRemaining }} 次 · 下次重置 {{ resetCountdown }} (UTC+8)
+                剩余 {{ formattedRemaining }} 点 · 下次重置 {{ resetCountdown }} (UTC+8)
               </template>
             </p>
           </div>
@@ -466,7 +466,7 @@
               </div>
               <div>
                 <dt>每日限额</dt>
-                <dd>{{ quota.unlimited ? '无限制' : `${formattedLimit} 次 / 日` }}</dd>
+                <dd>{{ quota.unlimited ? '无限制' : `${formattedLimit} 点 / 日` }}</dd>
               </div>
               <div>
                 <dt>速率限制</dt>
@@ -849,7 +849,16 @@ const runPlayground = async (ep) => {
         quota.value.used = Math.max(0, lim - rem)
       }
     } else if (remainingHeader === 'unlimited') {
-      quota.value.used += 1
+      if (ep.id === 'cards') {
+        const uniqueIds = new Set()
+        for (const part of playgroundParams[ep.id].id.split(',')) {
+          const norm = part.trim().toUpperCase()
+          if (norm) uniqueIds.add(norm)
+        }
+        quota.value.used += uniqueIds.size
+      } else {
+        quota.value.used += 1
+      }
     }
     if (resetHeader) {
       const resetNum = parseInt(resetHeader, 10)

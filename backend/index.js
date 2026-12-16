@@ -46,6 +46,7 @@ import {
   handleGenerateDeveloperKey,
   handleToggleDeveloperKey,
   openApiAuthMiddleware,
+  openApiQuotaMiddleware,
 } from './lib/open-api-auth.js'
 import {
   handleV1GetMyDecks,
@@ -279,9 +280,9 @@ developerRoutes.patch('/key', handleToggleDeveloperKey)
 /** @type {AppInstance} */
 const openApiV1Routes = new Hono()
 openApiV1Routes.use('/*', openApiAuthMiddleware)
-openApiV1Routes.get('/decks', handleV1GetMyDecks)
-openApiV1Routes.get('/decks/:key', handleV1GetDeckByKey)
-openApiV1Routes.get('/gallery/decks', handleV1GetGalleryDecks)
+openApiV1Routes.get('/decks', openApiQuotaMiddleware, handleV1GetMyDecks)
+openApiV1Routes.get('/decks/:key', openApiQuotaMiddleware, handleV1GetDeckByKey)
+openApiV1Routes.get('/gallery/decks', openApiQuotaMiddleware, handleV1GetGalleryDecks)
 openApiV1Routes.get('/cards', handleV1GetCards)
 
 // === 組合所有路由 ===
