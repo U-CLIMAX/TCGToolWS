@@ -237,11 +237,14 @@ const banlistData = (() => {
 
     if (restrictions.banned && restrictions.banned.length > 0) {
       const cards = restrictions.banned.map(normalizeCard)
+      const plainCards = cards.filter((c) => !c.desc)
+      const descCards = cards.filter((c) => c.desc)
+      const groups = [...(plainCards.length > 0 ? [plainCards] : []), ...descCards.map((c) => [c])]
       seriesData.categories.push({
         type: 'banned',
         label: '不能投入',
         color: '#990000',
-        groups: [cards],
+        groups,
       })
     }
 

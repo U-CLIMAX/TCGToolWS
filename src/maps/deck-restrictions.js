@@ -1,4 +1,4 @@
-export const deckRestrictionsLastUpdated = '2026/12/2'
+export const deckRestrictionsLastUpdated = '2026/12/16'
 
 export const wsDeckRestrictions = {
   'dc': {
@@ -30,20 +30,13 @@ export const wsDeckRestrictions = {
   'persona': {
     banned: [{ cardName: '神木 秋成', cardId: ['P3/S01-014', 'P3/SC01-014'], prefix: 'p3-s01' }],
   },
-  'kc': {
-    choice: [
-      [
-        {
-          cardName: '陽炎型駆逐艦7番艦 初風',
-          cardId: ['KC/S25-006', 'KC/S42-105'],
-          prefix: 'kc-s25',
-        },
-        { cardName: '暁型駆逐艦2番艦 響', cardId: ['KC/S25-056'], prefix: 'kc-s25' },
-      ],
-    ],
-  },
   'bd': {
     banned: [
+      {
+        cardName: '“囚われのお姫様”松原花音',
+        cardId: ['BD/W54-013'],
+        prefix: 'bd-w54',
+      },
       {
         cardName: 'ミッシェルシール',
         cardId: ['BD/W54-021'],
@@ -55,7 +48,7 @@ export const wsDeckRestrictions = {
       {
         cardName: 'キラキラを求めて 香澄',
         cardId: ['BD/W47-P28', 'BD/W47-P28S'],
-        limit: 1,
+        limit: 2,
         prefix: 'bd-w47-pr',
       },
     ],
@@ -78,23 +71,6 @@ export const wsDeckRestrictions = {
   'hll': {
     limited: [
       { cardName: '見守る者 学園長', cardId: ['HLL/WE29-11'], limit: 1, prefix: 'hll-we29' },
-    ],
-  },
-  'fate': {
-    choice: [
-      [
-        {
-          cardName: '銀糸錬金 天使の詩 イリヤ',
-          cardId: ['FS/S34-078', 'FS/S34-078S', 'FS/S77-079', 'FS/S77-079S'],
-          prefix: 'fs-s34',
-        },
-        { cardName: '“闇夜の巡回”凛＆アーチャー', cardId: ['FS/S36-P03'], prefix: 'fs-s36-pr' },
-        {
-          cardName: 'HEROIC 凛＆アーチャー',
-          cardId: ['FS/S64-063', 'FS/S64-063S'],
-          prefix: 'fs-s64',
-        },
-      ],
     ],
   },
   'dal': {
@@ -126,13 +102,29 @@ export const wsDeckRestrictions = {
     ],
   },
   'all': {
-    limited: [
-      {
-        cardName: '“その笑顔を守るために”叶星',
-        cardId: ['ALL/S90-008', 'ALL/S90-008SP'],
-        limit: 3,
-        prefix: 'all-s90',
-      },
+    choice: [
+      [
+        {
+          cardName: '“アイアンサイド”来夢',
+          cardId: ['ALL/S127-005', 'ALL/S127-005S'],
+          prefix: 'all-s127',
+        },
+        {
+          cardName: '圧倒的な実力 藤乃',
+          cardId: ['ALL/S127-011', 'ALL/S127-011S'],
+          prefix: 'all-s127',
+        },
+        {
+          cardName: '“守護天使の契り”鶴紗＆梅',
+          cardId: ['ALL/S127-037', 'ALL/S127-037S'],
+          prefix: 'all-s127',
+        },
+        {
+          cardName: '突き進むリリィ 梨璃',
+          cardId: ['ALL/S127-055', 'ALL/S127-055S'],
+          prefix: 'all-s127',
+        },
+      ],
     ],
   },
   '5hy': {
@@ -176,7 +168,7 @@ export const wsDeckRestrictions = {
       {
         cardName: '未来へと踏み出す一歩 がうる・ぐら',
         cardId: ['HOL/W104-113', 'HOL/W104-113S', 'HOL/W104-113SP'],
-        limit: 2,
+        limit: 3,
         prefix: 'hol-w104',
       },
     ],
@@ -212,11 +204,6 @@ export const wsDeckRestrictions = {
     ],
     choice: [
       [
-        {
-          cardName: '最高のアイドル ありや',
-          cardId: ['DCT/S86-002', 'DCT/S86-002SP'],
-          prefix: 'dct-s86',
-        },
         {
           cardName: '気付いた感情 える',
           cardId: ['DCT/S86-076', 'DCT/S86-076SP'],
@@ -518,6 +505,54 @@ export const wsDeckRestrictions = {
           prefix: 'gim-w124',
         },
       ],
+    ],
+  },
+  'imc': {
+    choice: [
+      [
+        {
+          cardName: 'ホラー大好き 小梅',
+          cardId: ['IMC/W43-086', 'IMC/W43-086PR'],
+          prefix: 'imc-w43',
+        },
+        {
+          cardName: 'ホワイトスノードール 白坂小梅',
+          cardId: ['IMC/W115-T31', 'IMC/W115-T31Co'],
+          prefix: 'imc-w115-td',
+        },
+        {
+          cardName: '私とあなたの楽園 緒方智絵里',
+          cardId: ['IMC/W115-059', 'IMC/W115-059SP'],
+          prefix: 'imc-w115',
+        },
+        {
+          cardName: 'フォーリン・パラダイス 島村卯月',
+          cardId: ['IMC/WE51-42', 'IMC/WE51-42M@P', 'IMC/WE51-42SSP'],
+          prefix: 'imc-we51',
+        },
+      ],
+    ],
+  },
+  'smp': {
+    choice: [
+      [
+        { cardName: 'ひげ猫団 鴎', cardId: ['Ksm/W102-037', 'Ksm/W102-037S'], prefix: 'ksm-w102' },
+        {
+          cardName: '“夏休みをもう一度”うみ',
+          cardId: ['SMP/W137-040', 'SMP/W137-040S', 'SMP/W137-040SP', 'SMP/W137-120S'],
+          prefix: 'smp-w137',
+        },
+      ],
+    ],
+  },
+  'sfn': {
+    limited: [
+      {
+        cardName: '旅の日常 アイゼン',
+        cardId: ['SFN/S136-006', 'SFN/S136-006S', 'SFN/S136-006SP'],
+        limit: 1,
+        prefix: 'sfn-s136',
+      },
     ],
   },
 }
