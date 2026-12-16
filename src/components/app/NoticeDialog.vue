@@ -200,9 +200,7 @@ import { ref, computed } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useNoticeStore } from '@/stores/notice'
 import { useAuthStore } from '@/stores/auth'
-import { useUIStore } from '@/stores/ui'
 
-const uiStore = useUIStore()
 const noticeStore = useNoticeStore()
 const authStore = useAuthStore()
 const { smAndUp } = useDisplay()
@@ -215,7 +213,6 @@ const loading = ref(false)
 const isRefreshing = ref(false)
 
 const isAdmin = computed(() => authStore.userRole === 2)
-const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
 
 const newNotice = ref({
   title: '',
