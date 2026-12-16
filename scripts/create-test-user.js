@@ -41,12 +41,12 @@ async function main() {
   }
 
   const roleInput = await question(
-    '请输入账号权限 Role (0: user, 1: premium, 2: developer) [默认: 2]: '
+    '请输入账号权限 Role (0: user, 1: premium, 2: developer, 4: partner) [默认: 2]: '
   )
   const role = roleInput.trim() === '' ? 2 : parseInt(roleInput, 10)
 
-  if (isNaN(role) || ![0, 1, 2].includes(role)) {
-    console.error('❌ Role 必须是 0, 1 或 2')
+  if (isNaN(role) || ![0, 1, 2, 4].includes(role)) {
+    console.error('❌ Role 必须是 0, 1, 2 或 4')
     process.exit(1)
   }
 

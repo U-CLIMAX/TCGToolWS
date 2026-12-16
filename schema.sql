@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS users (
     hashed_password TEXT NOT NULL,
     salt TEXT NOT NULL,
     last_login_time INTEGER,
-    role INTEGER NOT NULL DEFAULT 0,  -- 0: user, 1: premium, 2: developer
+    role INTEGER NOT NULL DEFAULT 0,  -- 0: user, 1: premium, 2: developer, 4: partner
     premium_expire_time INTEGER DEFAULT NULL
 );
 

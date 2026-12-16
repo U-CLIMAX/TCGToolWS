@@ -609,7 +609,7 @@ const accountIconClass = computed(() => {
   if (role === 1) {
     return isDark ? 'premium-user-icon-dark' : 'premium-user-icon-light'
   }
-  if (role === 2) {
+  if (role === 2 || role === 4) {
     return isDark ? 'developer-user-icon-dark' : 'developer-user-icon-light'
   }
   return 'text-blue-grey-lighten-2'

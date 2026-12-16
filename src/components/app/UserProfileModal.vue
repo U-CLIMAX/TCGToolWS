@@ -250,6 +250,7 @@ const roleMap = {
   0: '一般用戶',
   1: 'Premium',
   2: '開發者',
+  4: '合作夥伴',
 }
 
 const userRoleText = computed(() => {

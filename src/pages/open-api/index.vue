@@ -591,13 +591,14 @@ const keyInfo = ref({
   isActive: false,
 })
 
+const isUnlimitedRole = authStore.userRole === 2 || authStore.userRole === 4
 const quota = ref({
   used: 0,
-  limit: authStore.userRole === 2 ? null : authStore.userRole === 1 ? 5000 : 100,
-  remaining: authStore.userRole === 2 ? null : authStore.userRole === 1 ? 5000 : 100,
-  unlimited: authStore.userRole === 2,
+  limit: isUnlimitedRole ? null : authStore.userRole === 1 ? 5000 : 100,
+  remaining: isUnlimitedRole ? null : authStore.userRole === 1 ? 5000 : 100,
+  unlimited: isUnlimitedRole,
   resetAt: 0,
-  burstLimit: authStore.userRole === 2 ? null : 60,
+  burstLimit: isUnlimitedRole ? null : 60,
 })
 
 // --- Docs & Independent Multi-Expand Playground State ---
