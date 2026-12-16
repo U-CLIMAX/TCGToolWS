@@ -34,12 +34,23 @@
               <template v-if="embedded">
                 <v-btn
                   icon
+                  color="primary"
                   :variant="smAndUp || isGallery ? 'text' : 'elevated'"
                   :density="smAndUp ? 'compact' : 'default'"
                   @click="openSaveDialog"
                   :disabled="!deck"
                 >
-                  <v-icon size="24" color="primary" icon="i-mdi:content-save-outline" />
+                  <v-icon size="24" icon="i-mdi:content-save-outline" />
+                </v-btn>
+                <v-btn
+                  icon
+                  :variant="smAndUp || isGallery ? 'text' : 'elevated'"
+                  :density="smAndUp ? 'compact' : 'default'"
+                  :disabled="!deck || !deckKey"
+                  @click="handleCopyDeckKey"
+                  v-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
+                >
+                  <v-icon size="24" icon="i-mdi:link-variant" />
                 </v-btn>
               </template>
               <template v-else-if="smAndUp">
@@ -58,6 +69,22 @@
                   :disabled="!deck"
                   @click="openExportDialog"
                   v-tooltip:bottom="{ text: '汇出卡组', disabled: isTouch }"
+                ></v-btn>
+                <v-btn
+                  icon="i-mdi:link"
+                  variant="text"
+                  density="compact"
+                  :disabled="!deck || !deckKey"
+                  @click="handleShareCard"
+                  v-tooltip:bottom="{ text: '复制分享链接', disabled: isTouch }"
+                ></v-btn>
+                <v-btn
+                  icon="i-mdi:link-variant"
+                  variant="text"
+                  density="compact"
+                  :disabled="!deck || !deckKey"
+                  @click="handleCopyDeckKey"
+                  v-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
                 ></v-btn>
                 <v-btn
                   v-if="userRole !== 0"
@@ -117,13 +144,9 @@
                   density="compact"
                   :to="deckKey ? { name: 'ShareDeckDetail', params: { key: deckKey } } : undefined"
                   :disabled="!deckKey"
-                  color="teal-lighten-1"
                   v-tooltip:bottom="{ text: '前往分享页面', disabled: isTouch }"
                 >
                   <v-icon size="24" icon="i-mdi:open-in-new" />
-                </v-btn>
-                <v-btn v-if="smAndUp" icon variant="text" density="compact" @click="$emit('close')">
-                  <v-icon size="24" icon="i-mdi:arrow-collapse-right" />
                 </v-btn>
               </template>
               <template v-else-if="smAndUp">
@@ -327,6 +350,18 @@
           </template>
           <v-list-item-title>起手模拟</v-list-item-title>
         </v-list-item>
+        <v-list-item :disabled="!deck || !deckKey" @click="handleShareFromBottomSheet">
+          <template #prepend>
+            <v-icon icon="i-mdi:link" />
+          </template>
+          <v-list-item-title>复制分享链接</v-list-item-title>
+        </v-list-item>
+        <v-list-item :disabled="!deck || !deckKey" @click="handleCopyDeckKeyFromBottomSheet">
+          <template #prepend>
+            <v-icon icon="i-mdi:link-variant" />
+          </template>
+          <v-list-item-title>复制卡组代码</v-list-item-title>
+        </v-list-item>
         <v-list-item :disabled="!deck" @click="handleExportFromBottomSheet">
           <template #prepend>
             <v-icon icon="i-mdi:export-variant" />
@@ -455,6 +490,8 @@ const { triggerSnackbar } = useSnackbar()
 const {
   exportDialog,
   generatedImageResult,
+  handleShareCard: baseHandleShareCard,
+  handleCopyDeckKey: baseHandleCopyDeckKey,
   openExportDialog: baseOpenExportDialog,
   handleGenerateDeckImage: baseHandleGenerateDeckImage,
   handleDownloadDeckPDF: baseHandleDownloadDeckPDF,
@@ -555,6 +592,9 @@ const selectGroupBy = (value) => {
   showBottomSheet.value = false
 }
 
+const handleShareCard = () => baseHandleShareCard(props.deckKey, false)
+const handleCopyDeckKey = () => baseHandleCopyDeckKey(props.deckKey, false)
+
 const openExportDialog = () => baseOpenExportDialog(props.deck)
 
 const handleGenerateDeckImage = (options) => {
@@ -592,6 +632,16 @@ const handleSimulatorFromBottomSheet = () => {
 const handleExportFromBottomSheet = () => {
   showMoreActionsBottomSheet.value = false
   openExportDialog()
+}
+
+const handleShareFromBottomSheet = () => {
+  showMoreActionsBottomSheet.value = false
+  handleShareCard()
+}
+
+const handleCopyDeckKeyFromBottomSheet = () => {
+  showMoreActionsBottomSheet.value = false
+  handleCopyDeckKey()
 }
 
 // Header Height Calculation
