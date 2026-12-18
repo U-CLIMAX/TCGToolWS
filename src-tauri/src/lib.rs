@@ -34,10 +34,8 @@ pub fn run() {
             cache_gateway::get_local_image_state,
             cache_gateway::get_cache_stats,
             cache_gateway::cache_series_offline,
-            cache_gateway::cache_global_search_offline,
             cache_gateway::cancel_offline_download,
             cache_gateway::remove_pinned_series,
-            cache_gateway::remove_offline_search,
             cache_gateway::clear_all_offline_cache,
             cache_gateway::invalidate_revised_images,
             cache_gateway::show_desktop_notification
@@ -57,10 +55,8 @@ pub fn run() {
             cache_gateway::get_local_image_state,
             cache_gateway::get_cache_stats,
             cache_gateway::cache_series_offline,
-            cache_gateway::cache_global_search_offline,
             cache_gateway::cancel_offline_download,
             cache_gateway::remove_pinned_series,
-            cache_gateway::remove_offline_search,
             cache_gateway::clear_all_offline_cache,
             cache_gateway::invalidate_revised_images
         ]);

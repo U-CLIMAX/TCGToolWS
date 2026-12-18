@@ -1,18 +1,7 @@
 <template>
   <section>
-    <!-- Section Title Row -->
-    <div class="d-flex align-center justify-space-between mb-2 px-1">
-      <span class="apple-section-label">离线储存空间</span>
-      <button
-        type="button"
-        class="apple-icon-btn"
-        :disabled="isDownloading || isLoadingStats"
-        aria-label="刷新储存空间统计"
-        @click="refreshCacheStats"
-      >
-        <v-icon icon="i-mdi:refresh" size="16" :class="{ 'apple-spin': isLoadingStats }" />
-      </button>
-    </div>
+    <!-- Section Title -->
+    <div class="apple-section-label mb-2 px-1">离线储存空间</div>
 
     <!-- 1. Apple Storage Overview Card -->
     <div class="apple-group-card pa-4">
@@ -68,74 +57,14 @@
       </div>
     </div>
 
-    <!-- 2. Global Search Offline Packages -->
-    <div class="apple-section-label mt-4 mb-2 px-1">全域搜索索引</div>
-    <div class="apple-group-card">
-      <template v-for="(row, idx) in searchGameRows" :key="row.game.id">
-        <div v-if="idx > 0" class="apple-inset-divider" />
-        <div class="apple-row">
-          <div
-            class="apple-app-badge"
-            :style="{ backgroundColor: `${row.game.color}1F`, color: row.game.color }"
-          >
-            {{ row.game.shortLabel }}
-          </div>
-
-          <div class="apple-row-body">
-            <div class="apple-row-title">{{ row.game.label }}</div>
-            <div class="apple-row-sub apple-nums">
-              <template v-if="row.record">
-                {{ row.record.cardCount.toLocaleString() }} 张 ·
-                {{ formatBytes(row.record.sizeBytes) }}
-              </template>
-              <template v-else>未离线保存</template>
-            </div>
-          </div>
-
-          <div class="apple-row-actions">
-            <template v-if="row.record">
-              <button
-                v-if="row.hasUpdate"
-                type="button"
-                class="apple-pill-btn is-warning"
-                :disabled="isDownloading"
-                @click="downloadGlobalSearchOffline(row.game.id)"
-              >
-                更新
-              </button>
-              <v-icon v-else icon="i-mdi:check-circle" size="17" class="apple-done-icon" />
-              <button
-                type="button"
-                class="apple-icon-btn is-destructive"
-                :disabled="isDownloading"
-                :aria-label="`删除 ${row.game.label} 离线搜索索引`"
-                @click="handleRemoveSearch(row.game)"
-              >
-                <v-icon icon="i-mdi:trash-can-outline" size="17" />
-              </button>
-            </template>
-            <button
-              v-else
-              type="button"
-              class="apple-pill-btn is-primary"
-              :disabled="isDownloading"
-              @click="downloadGlobalSearchOffline(row.game.id)"
-            >
-              下载
-            </button>
-          </div>
-        </div>
-      </template>
-    </div>
-
-    <!-- 3. Downloaded Offline Series -->
+    <!-- 2. Downloaded Offline Series -->
     <div class="apple-section-label mt-4 mb-2 px-1">
       已离线系列 ({{ cacheStats.pinnedSeries.length }})
     </div>
     <div class="apple-group-card">
       <template v-if="cacheStats.pinnedSeries.length > 0">
         <template v-for="(item, idx) in cacheStats.pinnedSeries" :key="item.seriesId">
-          <div v-if="idx > 0" class="apple-inset-divider is-compact" />
+          <div v-if="idx > 0" class="apple-inset-divider" />
           <div class="apple-row">
             <div class="apple-row-body">
               <div class="apple-row-title text-truncate">{{ item.seriesName }}</div>
@@ -156,7 +85,7 @@
               </button>
               <button
                 type="button"
-                class="apple-icon-btn is-destructive"
+                class="apple-icon-btn"
                 :disabled="isDownloading"
                 :aria-label="`移除 ${item.seriesName} 离线资料`"
                 @click="handleRemoveSeries(item)"
@@ -172,7 +101,7 @@
       </div>
     </div>
 
-    <!-- 4. Destructive Clear-All Grouped Button -->
+    <!-- 3. Destructive Clear-All Grouped Button -->
     <div v-if="clearableBytes > 0" class="apple-group-card mt-4">
       <button
         type="button"
@@ -192,7 +121,7 @@
         清空全部离线数据？
       </v-card-title>
       <v-card-text class="text-caption text-medium-emphasis text-center px-4 pb-3">
-        将移除所有已手动下载的系列卡表、卡图、全域搜索索引及旧版残留文件（共
+        将移除所有已手动下载的系列卡表、卡图及旧版残留文件（共
         {{ formatBytes(clearableBytes) }}），后续可随时重新下载。
       </v-card-text>
       <v-divider />
@@ -224,14 +153,12 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { OFFLINE_SEARCH_GAMES, useOfflineCache, formatBytes } from '@/composables/useOfflineCache'
+import { useOfflineCache, formatBytes } from '@/composables/useOfflineCache'
 import { useSnackbar } from '@/composables/useSnackbar'
 
 const { triggerSnackbar } = useSnackbar()
 const {
   cacheStats,
-  offlineSearchMap,
-  isLoadingStats,
   isDownloading,
   activeTargetName,
   completedCount,
@@ -240,42 +167,30 @@ const {
   downloadProgress,
   downloadError,
   hasSeriesUpdate,
-  hasSearchUpdate,
   refreshCacheStats,
   downloadSeriesOffline,
-  downloadGlobalSearchOffline,
   cancelOfflineDownload,
   removePinnedSeries,
-  removeOfflineSearch,
   clearAllOfflineCache,
 } = useOfflineCache()
 
 const isConfirmClearAllOpen = ref(false)
 const isClearingAll = ref(false)
 
-const searchGameRows = computed(() =>
-  OFFLINE_SEARCH_GAMES.map((game) => ({
-    game,
-    record: offlineSearchMap.value.get(game.id) || null,
-    hasUpdate: hasSearchUpdate(game.id),
-  }))
-)
-
 const totalUsedBytes = computed(() => {
   const s = cacheStats.value
-  return (s.seriesBytes || 0) + (s.searchBytes || 0) + (s.metaBytes || 0) + (s.legacyBytes || 0)
+  return (s.seriesBytes || 0) + (s.metaBytes || 0) + (s.legacyBytes || 0)
 })
 
 const clearableBytes = computed(() => {
   const s = cacheStats.value
-  return (s.seriesBytes || 0) + (s.searchBytes || 0) + (s.legacyBytes || 0)
+  return (s.seriesBytes || 0) + (s.legacyBytes || 0)
 })
 
 const legendItems = computed(() => {
   const s = cacheStats.value
   const items = [
     { key: 'series', label: '卡表与卡图', bytes: s.seriesBytes || 0, color: '#007AFF' },
-    { key: 'search', label: '搜索索引', bytes: s.searchBytes || 0, color: '#5856D6' },
     { key: 'meta', label: '基础资料', bytes: s.metaBytes || 0, color: '#34C759' },
   ]
   if (s.legacyBytes > 0) {
@@ -304,15 +219,6 @@ const handleRemoveSeries = async (item) => {
   try {
     await removePinnedSeries(item.seriesId)
     triggerSnackbar(`已移除「${item.seriesName}」离线资料`, 'success')
-  } catch (err) {
-    triggerSnackbar(`移除失败: ${err.message || err}`, 'error')
-  }
-}
-
-const handleRemoveSearch = async (game) => {
-  try {
-    await removeOfflineSearch(game.id)
-    triggerSnackbar(`已移除「${game.label}」离线搜索索引`, 'success')
   } catch (err) {
     triggerSnackbar(`移除失败: ${err.message || err}`, 'error')
   }
@@ -456,19 +362,6 @@ const handleClearAll = async () => {
   padding: 8px 14px;
 }
 
-.apple-app-badge {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
-}
-
 .apple-row-body {
   flex: 1 1 auto;
   min-width: 0;
@@ -496,12 +389,8 @@ const handleClearAll = async () => {
 
 .apple-inset-divider {
   height: 1px;
-  margin-left: 56px;
-  background-color: var(--apple-divider);
-}
-
-.apple-inset-divider.is-compact {
   margin-left: 14px;
+  background-color: var(--apple-divider);
 }
 
 .apple-pill-btn {
@@ -526,18 +415,9 @@ const handleClearAll = async () => {
   cursor: not-allowed;
 }
 
-.apple-pill-btn.is-primary {
-  background-color: rgba(0, 122, 255, 0.14);
-  color: var(--apple-blue);
-}
-
 .apple-pill-btn.is-warning {
   background-color: rgba(255, 149, 0, 0.16);
   color: var(--apple-amber);
-}
-
-.apple-done-icon {
-  color: var(--apple-green);
 }
 
 .apple-icon-btn {
@@ -557,10 +437,6 @@ const handleClearAll = async () => {
 }
 
 .apple-icon-btn:hover:not(:disabled) {
-  background-color: rgba(var(--v-theme-on-surface), 0.08);
-}
-
-.apple-icon-btn.is-destructive:hover:not(:disabled) {
   color: var(--apple-red);
   background-color: rgba(255, 59, 48, 0.12);
 }
@@ -607,18 +483,5 @@ const handleClearAll = async () => {
 .apple-destructive-row:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.apple-spin {
-  animation: apple-rotate 0.8s linear infinite;
-}
-
-@keyframes apple-rotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
 }
 </style>

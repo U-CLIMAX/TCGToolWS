@@ -26,9 +26,7 @@ const DEFAULT_REFERER: &str = "http://tauri.localhost/";
 const ETAGS_FILE: &str = ".etags.json";
 const IMAGE_REVS_FILE: &str = ".image_revs.json";
 const PINNED_SERIES_FILE: &str = ".pinned_series.json";
-const OFFLINE_SEARCH_FILE: &str = ".offline_search.json";
 const SERIES_DOWNLOAD_CONCURRENCY: usize = 6;
-const SEARCH_DOWNLOAD_CONCURRENCY: usize = 4;
 
 static TEMP_FILE_SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -41,17 +39,6 @@ pub struct PinnedSeriesRecord {
     pub card_count: usize,
     pub data_hash: String,
     pub revisions_hash: String,
-    pub updated_at: u64,
-    #[serde(default)]
-    pub size_bytes: u64,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct OfflineSearchRecord {
-    pub game: String,
-    pub version: String,
-    pub card_count: usize,
     pub updated_at: u64,
     #[serde(default)]
     pub size_bytes: u64,
@@ -71,9 +58,7 @@ pub struct LocalImageState {
 #[serde(rename_all = "camelCase")]
 pub struct CacheStats {
     pub pinned_series: Vec<PinnedSeriesRecord>,
-    pub offline_search: Vec<OfflineSearchRecord>,
     pub series_bytes: u64,
-    pub search_bytes: u64,
     pub meta_bytes: u64,
     pub legacy_bytes: u64,
 }
@@ -89,7 +74,6 @@ pub struct OfflineImageItem {
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct OfflineDownloadProgress {
-    pub kind: &'static str,
     pub target_id: String,
     pub completed: usize,
     pub total: usize,
@@ -107,7 +91,6 @@ pub struct CacheGateway {
     etags: RwLock<HashMap<String, String>>,
     image_revs: RwLock<HashMap<String, String>>,
     pinned: RwLock<HashMap<String, PinnedSeriesRecord>>,
-    offline_search: RwLock<HashMap<String, OfflineSearchRecord>>,
     inflight: Mutex<HashMap<String, Arc<Notify>>>,
     #[cfg(windows)]
     case_sensitive_dirs: RwLock<HashSet<PathBuf>>,
@@ -159,7 +142,6 @@ impl CacheGateway {
         let etags = read_json_map(&data_dir.join(ETAGS_FILE));
         let image_revs = read_json_map(&images_root.join(IMAGE_REVS_FILE));
         let pinned = read_json_map(&images_root.join(PINNED_SERIES_FILE));
-        let offline_search = read_json_map(&data_dir.join(OFFLINE_SEARCH_FILE));
 
         let data_origin = resolve_origin(
             "UCX_DATA_ORIGIN",
@@ -188,7 +170,6 @@ impl CacheGateway {
             etags: RwLock::new(etags),
             image_revs: RwLock::new(image_revs),
             pinned: RwLock::new(pinned),
-            offline_search: RwLock::new(offline_search),
             inflight: Mutex::new(HashMap::new()),
             #[cfg(windows)]
             case_sensitive_dirs: RwLock::new(HashSet::new()),
@@ -255,12 +236,6 @@ impl CacheGateway {
     fn save_pinned(&self) -> Result<(), String> {
         let map = self.pinned.read().map_err(|e| e.to_string())?;
         write_json_atomic(&self.images_root.join(PINNED_SERIES_FILE), &*map)
-            .map_err(|e| e.to_string())
-    }
-
-    fn save_offline_search(&self) -> Result<(), String> {
-        let map = self.offline_search.read().map_err(|e| e.to_string())?;
-        write_json_atomic(&self.data_dir.join(OFFLINE_SEARCH_FILE), &*map)
             .map_err(|e| e.to_string())
     }
 
@@ -643,8 +618,7 @@ impl CacheGateway {
             legacy_bytes += dir_size(&legacy_blur_dir);
         }
 
-        // Single-pass scan of data_dir root for search DB/index .bin vs boot metadata
-        let mut search_size_by_game: HashMap<String, u64> = HashMap::new();
+        // Scan data_dir root for boot metadata
         let mut meta_bytes = dir_size(&self.data_dir.join("series-icons"));
         if let Ok(entries) = std::fs::read_dir(&self.data_dir) {
             for entry in entries.flatten() {
@@ -653,35 +627,16 @@ impl CacheGateway {
                         continue;
                     }
                     let name = entry.file_name().to_string_lossy().to_string();
-                    if let Some(game) = extract_search_bin_game(&name) {
-                        *search_size_by_game.entry(game.to_string()).or_insert(0) += meta.len();
-                    } else if !name.starts_with('.') {
+                    if !name.starts_with('.') {
                         meta_bytes += meta.len();
                     }
                 }
             }
         }
 
-        let mut offline_search_list: Vec<OfflineSearchRecord> = self
-            .offline_search
-            .read()
-            .map(|m| {
-                let mut list: Vec<_> = m.values().cloned().collect();
-                list.sort_by(|a, b| a.game.cmp(&b.game));
-                list
-            })
-            .unwrap_or_default();
-
-        for rec in &mut offline_search_list {
-            rec.size_bytes = search_size_by_game.get(&rec.game).copied().unwrap_or(0);
-        }
-        let search_bytes: u64 = search_size_by_game.values().sum();
-
         CacheStats {
             pinned_series: pinned_list,
-            offline_search: offline_search_list,
             series_bytes,
-            search_bytes,
             meta_bytes,
             legacy_bytes,
         }
@@ -796,51 +751,17 @@ impl CacheGateway {
         Ok(())
     }
 
-    pub fn remove_offline_search(&self, game: &str) -> Result<(), String> {
-        let game_lower = game.to_lowercase();
-        if let Ok(mut map) = self.offline_search.write() {
-            map.remove(&game_lower);
-        }
-        self.save_offline_search()?;
-
-        if let Ok(entries) = std::fs::read_dir(&self.data_dir) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if !path.is_file() {
-                    continue;
-                }
-                let name = entry.file_name().to_string_lossy().to_string();
-                if extract_search_bin_game(&name) == Some(game_lower.as_str()) {
-                    let _ = std::fs::remove_file(&path);
-                }
-            }
-        }
-        Ok(())
-    }
-
     pub fn clear_all_offline_cache(&self) -> Result<(), String> {
         if self.images_root.exists() {
             remove_dir_all_robust(&self.images_root).map_err(|e| e.to_string())?;
         }
         std::fs::create_dir_all(&self.images_data_dir).map_err(|e| e.to_string())?;
 
-        // Clean downloaded card-data, series-icons, and search .bin files while keeping boot metadata
+        // Clean downloaded card-data and series-icons while keeping boot metadata
         for sub in ["card-data", "series-icons"] {
             let dir = self.data_dir.join(sub);
             if dir.exists() {
                 let _ = remove_dir_all_robust(&dir);
-            }
-        }
-        if let Ok(entries) = std::fs::read_dir(&self.data_dir) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                if !path.is_file() {
-                    continue;
-                }
-                let name = entry.file_name().to_string_lossy().to_string();
-                if extract_search_bin_game(&name).is_some() {
-                    let _ = std::fs::remove_file(&path);
-                }
             }
         }
 
@@ -850,10 +771,6 @@ impl CacheGateway {
         if let Ok(mut map) = self.image_revs.write() {
             map.clear();
         }
-        if let Ok(mut map) = self.offline_search.write() {
-            map.clear();
-        }
-        let _ = self.save_offline_search();
         #[cfg(windows)]
         if let Ok(mut dirs) = self.case_sensitive_dirs.write() {
             dirs.clear();
@@ -933,7 +850,6 @@ pub async fn cache_series_offline(
     let _ = app_handle.emit(
         "offline-download-progress",
         OfflineDownloadProgress {
-            kind: "series",
             target_id: series_id.clone(),
             completed: 0,
             total: total_pending,
@@ -986,7 +902,6 @@ pub async fn cache_series_offline(
                             let _ = app_handle.emit(
                                 "offline-download-progress",
                                 OfflineDownloadProgress {
-                                    kind: "series",
                                     target_id: series_id,
                                     completed: done,
                                     total: total_pending,
@@ -1040,138 +955,7 @@ pub async fn cache_series_offline(
     let _ = app_handle.emit(
         "offline-download-progress",
         OfflineDownloadProgress {
-            kind: "series",
             target_id: series_id,
-            completed: total_pending,
-            total: total_pending,
-            downloaded_bytes: 0,
-        },
-    );
-
-    Ok(record)
-}
-
-#[tauri::command]
-pub async fn cache_global_search_offline(
-    app_handle: AppHandle,
-    gateway: State<'_, Arc<CacheGateway>>,
-    game: String,
-    version: String,
-    card_count: usize,
-    manifest_path: String,
-    files: Vec<String>,
-) -> Result<OfflineSearchRecord, String> {
-    let gw = gateway.inner().clone();
-    gw.cancel_batch.store(false, Ordering::Relaxed);
-
-    let game_lower = game.to_lowercase();
-
-    // Ensure manifest is persisted on disk
-    if let Some(rel_path) = sanitize_rel_path(&manifest_path) {
-        gw.fetch_and_cache_data(&manifest_path, &rel_path, false)
-            .await?;
-    }
-
-    // Filter out chunks already cached on disk (sanitizing each path once)
-    let pending: Vec<(String, PathBuf)> = files
-        .into_iter()
-        .filter_map(|rel| {
-            let rel_path = sanitize_rel_path(&rel)?;
-            if gw.data_dir.join(&rel_path).exists() {
-                None
-            } else {
-                Some((rel, rel_path))
-            }
-        })
-        .collect();
-
-    let total_pending = pending.len();
-    let _ = app_handle.emit(
-        "offline-download-progress",
-        OfflineDownloadProgress {
-            kind: "search",
-            target_id: game_lower.clone(),
-            completed: 0,
-            total: total_pending,
-            downloaded_bytes: 0,
-        },
-    );
-
-    if total_pending > 0 {
-        let completed = Arc::new(AtomicU64::new(0));
-        let downloaded_bytes = Arc::new(AtomicU64::new(0));
-        let failed = Arc::new(AtomicU64::new(0));
-
-        stream::iter(pending)
-            .map(|(rel, rel_path)| {
-                let gw = gw.clone();
-                let game_id = game_lower.clone();
-                let app_handle = app_handle.clone();
-                let completed = completed.clone();
-                let downloaded_bytes = downloaded_bytes.clone();
-                let failed = failed.clone();
-
-                async move {
-                    if gw.cancel_batch.load(Ordering::Relaxed) {
-                        return;
-                    }
-                    if let Ok(bytes) = gw.fetch_and_cache_data(&rel, &rel_path, true).await {
-                        let bytes_so_far = downloaded_bytes
-                            .fetch_add(bytes.len() as u64, Ordering::Relaxed)
-                            + bytes.len() as u64;
-                        let done = completed.fetch_add(1, Ordering::Relaxed) as usize + 1;
-                        let _ = app_handle.emit(
-                            "offline-download-progress",
-                            OfflineDownloadProgress {
-                                kind: "search",
-                                target_id: game_id,
-                                completed: done,
-                                total: total_pending,
-                                downloaded_bytes: bytes_so_far,
-                            },
-                        );
-                    } else {
-                        failed.fetch_add(1, Ordering::Relaxed);
-                        completed.fetch_add(1, Ordering::Relaxed);
-                    }
-                }
-            })
-            .buffer_unordered(SEARCH_DOWNLOAD_CONCURRENCY)
-            .collect::<Vec<()>>()
-            .await;
-
-        if gw.cancel_batch.load(Ordering::Relaxed) {
-            return Err("Cancelled".to_string());
-        }
-        let fail_count = failed.load(Ordering::Relaxed);
-        if fail_count > 0 {
-            return Err(format!("{fail_count} 个索引分片下载失败，请稍后重试"));
-        }
-    }
-
-    let now_sec = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs();
-
-    let record = OfflineSearchRecord {
-        game: game_lower.clone(),
-        version,
-        card_count,
-        updated_at: now_sec,
-        size_bytes: 0,
-    };
-
-    if let Ok(mut map) = gw.offline_search.write() {
-        map.insert(game_lower.clone(), record.clone());
-    }
-    gw.save_offline_search()?;
-
-    let _ = app_handle.emit(
-        "offline-download-progress",
-        OfflineDownloadProgress {
-            kind: "search",
-            target_id: game_lower,
             completed: total_pending,
             total: total_pending,
             downloaded_bytes: 0,
@@ -1188,17 +972,6 @@ pub async fn remove_pinned_series(
 ) -> Result<(), String> {
     let gw = gateway.inner().clone();
     tauri::async_runtime::spawn_blocking(move || gw.remove_pinned_series(&series_id))
-        .await
-        .map_err(|e| e.to_string())?
-}
-
-#[tauri::command]
-pub async fn remove_offline_search(
-    gateway: State<'_, Arc<CacheGateway>>,
-    game: String,
-) -> Result<(), String> {
-    let gw = gateway.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || gw.remove_offline_search(&game))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -1263,31 +1036,11 @@ fn is_boot_metadata_path(rel: &str) -> bool {
         || rel == "card-data-manifest.json"
         || rel.starts_with("maps-bundle.")
         || rel.starts_with("image-revisions.")
-        || rel.starts_with("card-db-manifest-")
 }
 
 fn normalize_card_data_stem(stem: &str) -> String {
     stem.strip_prefix("cn_")
         .map_or_else(|| stem.to_string(), |rest| format!("[cn]{rest}"))
-}
-
-fn extract_search_bin_game(filename: &str) -> Option<&'static str> {
-    if !Path::new(filename)
-        .extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("bin"))
-    {
-        return None;
-    }
-    for (game, db_prefix, idx_prefix) in [
-        ("wsr", "wsr_cards_db.", "wsr_index_"),
-        ("wsc", "wsc_cards_db.", "wsc_index_"),
-        ("ws", "ws_cards_db.", "ws_index_"),
-    ] {
-        if filename.starts_with(db_prefix) || filename.starts_with(idx_prefix) {
-            return Some(game);
-        }
-    }
-    None
 }
 
 fn cors_preflight_response() -> Response<Vec<u8>> {
@@ -1619,7 +1372,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_parse_hashed_asset_and_game_bin() {
+    fn test_parse_hashed_asset() {
         assert_eq!(
             parse_hashed_asset("cpk.a1b2c3d4.json"),
             Some(("cpk", "a1b2c3d4"))
@@ -1629,23 +1382,10 @@ mod tests {
             Some(("ws_cards_db", "e3d9a2d4"))
         );
         assert_eq!(parse_hashed_asset("data-manifest.json"), None);
-        assert_eq!(
-            extract_search_bin_game("ws_cards_db.55070d0c.part1.bin"),
-            Some("ws")
-        );
-        assert_eq!(
-            extract_search_bin_game("wsr_index_name.1.map.dee574d3.bin"),
-            Some("wsr")
-        );
-        assert_eq!(
-            extract_search_bin_game("wsc_cards_db.93d42762.bin"),
-            Some("wsc")
-        );
-        assert_eq!(extract_search_bin_game("data-manifest.json"), None);
     }
 
     #[test]
-    fn test_manual_only_and_search_lifecycle() {
+    fn test_manual_series_offline_lifecycle() {
         let root = std::env::temp_dir().join(format!(
             "tcgtoolws_manual_test_{}",
             SystemTime::now()
@@ -1655,20 +1395,18 @@ mod tests {
         ));
         let gw = CacheGateway::new(root.clone()).unwrap();
 
-        // Simulate manually downloaded series + search + legacy folder
+        // Simulate manually downloaded series + legacy folder
         let pinned_img = gw
             .images_data_dir
             .join("cpk-w130")
             .join("CPK-W130-001.webp");
         let pinned_data = gw.data_dir.join("card-data").join("cpk.22222222.json");
-        let search_bin = gw.data_dir.join("ws_cards_db.55070d0c.part1.bin");
         let legacy_img = gw
             .images_data_dir
             .join("gbf-w100")
             .join("GBF-W100-001.webp");
         write_bytes_atomic(&pinned_img, b"1234567890").unwrap();
         write_bytes_atomic(&pinned_data, b"1234").unwrap();
-        write_bytes_atomic(&search_bin, b"12345678").unwrap();
         write_bytes_atomic(&legacy_img, b"12345").unwrap();
 
         gw.pinned.write().unwrap().insert(
@@ -1684,33 +1422,16 @@ mod tests {
                 size_bytes: 0,
             },
         );
-        gw.offline_search.write().unwrap().insert(
-            "ws".to_string(),
-            OfflineSearchRecord {
-                game: "ws".to_string(),
-                version: "v55070d0c".to_string(),
-                card_count: 67265,
-                updated_at: 1,
-                size_bytes: 0,
-            },
-        );
 
         let stats = gw.compute_cache_stats();
         assert_eq!(stats.series_bytes, 14);
-        assert_eq!(stats.search_bytes, 8);
         assert_eq!(stats.legacy_bytes, 5);
         assert_eq!(stats.pinned_series[0].size_bytes, 14);
-        assert_eq!(stats.offline_search[0].size_bytes, 8);
 
         // Removing series cleans BOTH image folder AND card-data JSON
         gw.remove_pinned_series("cpk").unwrap();
         assert!(!pinned_img.exists());
         assert!(!pinned_data.exists());
-        assert!(search_bin.exists());
-
-        // Removing offline search cleans ONLY that game's .bin files
-        gw.remove_offline_search("ws").unwrap();
-        assert!(!search_bin.exists());
 
         // Clear all cleans legacy leftovers too
         gw.clear_all_offline_cache().unwrap();

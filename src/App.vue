@@ -95,6 +95,7 @@
                     :prepend-icon="searchIcon"
                     :active="$route.name === 'GlobalSearch'"
                     :color="routeGameColor"
+                    :disabled="!authStore.isOnline"
                     slim
                     class="rounded-3md"
                   >
@@ -106,6 +107,7 @@
                   :to="{ name: 'GlobalSearch', params: { game: gameOpt.value } }"
                   :title="`Weiβ Schwarz ${gameOpt.title === 'WS' ? '' : gameOpt.title === 'WSR' ? 'Rose' : '简中'}`"
                   :color="gameOpt.color"
+                  :disabled="!authStore.isOnline"
                   slim
                   class="rounded-3md"
                 >
@@ -298,6 +300,7 @@
                   :prepend-icon="searchIcon"
                   :active="$route.name === 'GlobalSearch'"
                   :color="routeGameColor"
+                  :disabled="!authStore.isOnline"
                   slim
                   class="rounded-3md"
                 >
@@ -309,6 +312,7 @@
                 :to="{ name: 'GlobalSearch', params: { game: gameOpt.value } }"
                 :title="`Weiβ Schwarz ${gameOpt.title === 'WS' ? '' : gameOpt.title === 'WSR' ? 'Rose' : '简中'}`"
                 :color="gameOpt.color"
+                :disabled="!authStore.isOnline"
                 slim
                 class="rounded-3md"
               >
@@ -427,9 +431,7 @@
           发现离线资料更新
         </v-card-title>
         <v-card-text class="text-body-2 text-medium-emphasis">
-          您已离线的
-          {{ outdatedOfflineSeriesCount }}
-          项资料（系列卡表或全域搜索库）有更新，请前往「设定」手动更新。
+          您已离线的 {{ outdatedOfflineSeriesCount }} 个系列有更新，请前往「设定」手动更新。
         </v-card-text>
         <v-card-actions>
           <v-spacer />
@@ -840,7 +842,7 @@ const confirmLogout = () => {
   isUserProfileModalOpen.value = false
 }
 
-const OFFLINE_DISABLED_NAV = new Set(['DecksGallery', 'OpenApi', 'Releases'])
+const OFFLINE_DISABLED_NAV = new Set(['DecksGallery', 'OpenApi', 'Releases', 'GlobalSearch'])
 
 const isNavItemDisabled = (item) =>
   (item.requiresAuth && !authStore.isAuthenticated) ||

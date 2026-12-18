@@ -48,7 +48,8 @@ router.beforeEach(async (to, from) => {
   const isAuthenticated = authStore.isAuthenticated
   const isDecksRoute = to.meta.group === 'decks' || (to.path && to.path.startsWith('/decks'))
 
-  if ((to.name === 'DecksGallery' || to.name === 'OpenApi') && !authStore.isOnline) {
+  const OFFLINE_BLOCKED_ROUTES = new Set(['DecksGallery', 'OpenApi', 'Releases', 'GlobalSearch'])
+  if (OFFLINE_BLOCKED_ROUTES.has(to.name) && !authStore.isOnline) {
     return { name: 'Home' }
   }
 

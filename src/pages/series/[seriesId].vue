@@ -45,8 +45,7 @@
             </v-chip>
             <OfflineDownloadButton
               v-if="IS_TAURI_BUILD"
-              kind="series"
-              :target-id="seriesId"
+              :series-id="seriesId"
               :cards="filterStore.allCards"
             />
             <v-fade-transition>

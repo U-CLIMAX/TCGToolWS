@@ -53,12 +53,6 @@
               </template>
               {{ chipContent }}
             </v-chip>
-            <OfflineDownloadButton
-              v-if="IS_TAURI_BUILD"
-              kind="search"
-              :target-id="game"
-              :label="gameUpper"
-            />
           </div>
 
           <div
@@ -171,15 +165,7 @@
 </template>
 
 <script setup>
-import {
-  onMounted,
-  ref,
-  watch,
-  computed,
-  watchEffect,
-  onUnmounted,
-  defineAsyncComponent,
-} from 'vue'
+import { onMounted, ref, watch, computed, watchEffect, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useSeoMeta, useHead } from '@unhead/vue'
@@ -187,13 +173,10 @@ import { getWebsiteUrl } from '@/utils/api'
 import { storeToRefs } from 'pinia'
 import { useGlobalSearchStore } from '@/stores/globalSearch'
 import { useUIStore } from '@/stores/ui'
+import { useAuthStore } from '@/stores/auth'
 import { useDevice } from '@/composables/useDevice'
+import { useSnackbar } from '@/composables/useSnackbar'
 import { GAME_TYPE_OPTIONS } from '@/maps/series-map'
-import { IS_TAURI_BUILD } from '@/utils/assetUrl'
-
-const OfflineDownloadButton = IS_TAURI_BUILD
-  ? defineAsyncComponent(() => import('@/components/app/OfflineDownloadButton.vue'))
-  : null
 
 definePage({
   name: 'GlobalSearch',
@@ -203,6 +186,8 @@ definePage({
 
 const route = useRoute()
 const { isTouch } = useDevice()
+const { triggerSnackbar } = useSnackbar()
+const authStore = useAuthStore()
 
 const game = computed(() => route.params.game || 'ws')
 const gameUpper = computed(() => (game.value || 'ws').toUpperCase())
@@ -304,11 +289,16 @@ watch(
 
 onMounted(async () => {
   uiStore.cardClickMode = 'none'
+  if (!authStore.isOnline) {
+    triggerSnackbar('当前处于离线状态，卡片搜索已禁用', 'warning')
+    return
+  }
   await globalSearchStore.initialize(game.value)
 })
 
 // 监听游戏切换，重新初始化全局搜索索引与状态
 watch(game, async (newGame) => {
+  if (!authStore.isOnline) return
   await globalSearchStore.initialize(newGame)
 })
 

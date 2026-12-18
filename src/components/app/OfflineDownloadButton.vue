@@ -18,17 +18,9 @@ import { useSnackbar } from '@/composables/useSnackbar'
 import { useOfflineCache } from '@/composables/useOfflineCache'
 
 const props = defineProps({
-  kind: {
-    type: String,
-    required: true, // 'series' | 'search'
-  },
-  targetId: {
+  seriesId: {
     type: String,
     required: true,
-  },
-  label: {
-    type: String,
-    default: '',
   },
   cards: {
     type: Array,
@@ -40,28 +32,17 @@ const { isTouch } = useDevice()
 const { triggerSnackbar } = useSnackbar()
 const {
   pinnedSeriesMap,
-  offlineSearchMap,
   isDownloading,
-  activeKind,
   activeTargetId,
   downloadProgress,
   refreshCacheStats,
   downloadSeriesOffline,
-  downloadGlobalSearchOffline,
   cancelOfflineDownload,
 } = useOfflineCache()
 
-const isSeries = computed(() => props.kind === 'series')
-const isDownloaded = computed(() =>
-  isSeries.value
-    ? pinnedSeriesMap.value.has(props.targetId)
-    : offlineSearchMap.value.has(props.targetId)
-)
+const isDownloaded = computed(() => pinnedSeriesMap.value.has(props.seriesId))
 const isActiveTarget = computed(
-  () =>
-    isDownloading.value &&
-    activeKind.value === props.kind &&
-    activeTargetId.value === props.targetId
+  () => isDownloading.value && activeTargetId.value === props.seriesId
 )
 const btnIcon = computed(() =>
   isDownloaded.value ? 'i-mdi:cloud-check-outline' : 'i-mdi:cloud-download-outline'
@@ -69,15 +50,12 @@ const btnIcon = computed(() =>
 const btnColor = computed(() => (isDownloaded.value ? 'success' : undefined))
 const btnTooltip = computed(() => {
   if (isActiveTarget.value) {
-    const scope = isSeries.value ? '离线下载' : '下载离线搜索库'
-    return `正在${scope} (${downloadProgress.value}%)，点击取消`
+    return `正在离线下载 (${downloadProgress.value}%)，点击取消`
   }
   if (isDownloaded.value) {
-    return isSeries.value
-      ? '本系列已离线保存（点击重新校验）'
-      : `${props.label} 搜索库已离线保存（点击重新校验）`
+    return '本系列已离线保存（点击重新校验）'
   }
-  return isSeries.value ? '离线下载本系列卡表与卡图' : `离线下载 ${props.label} 全域搜索库`
+  return '离线下载本系列卡表与卡图'
 })
 
 const handleAction = () => {
@@ -89,18 +67,12 @@ const handleAction = () => {
     triggerSnackbar('已有其他离线任务正在下载，可前往「设定」查看下载进度', 'info')
     return
   }
-  if (isSeries.value) {
-    triggerSnackbar('开始离线下载，可前往「设定」查看下载进度', 'info')
-    downloadSeriesOffline(props.targetId, props.cards)
-  } else {
-    triggerSnackbar('开始下载离线搜索库，可前往「设定」查看下载进度', 'info')
-    downloadGlobalSearchOffline(props.targetId)
-  }
+  triggerSnackbar('开始离线下载，可前往「设定」查看下载进度', 'info')
+  downloadSeriesOffline(props.seriesId, props.cards)
 }
 
 onMounted(() => {
-  const map = isSeries.value ? pinnedSeriesMap.value : offlineSearchMap.value
-  if (map.size === 0) {
+  if (pinnedSeriesMap.value.size === 0) {
     refreshCacheStats()
   }
 })

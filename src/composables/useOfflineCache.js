@@ -13,25 +13,14 @@ import { seriesMap } from '@/maps/series-map'
 import { useUIStore } from '@/stores/ui'
 import { useSnackbar } from '@/composables/useSnackbar'
 
-export const OFFLINE_SEARCH_GAMES = Object.freeze([
-  { id: 'ws', label: 'Weiβ Schwarz', shortLabel: 'WS', color: '#007AFF' },
-  { id: 'wsr', label: 'Weiβ Schwarz Rose', shortLabel: 'WSR', color: '#FF2D55' },
-  { id: 'wsc', label: 'Weiβ Schwarz 简中', shortLabel: 'WSC', color: '#30B0C7' },
-])
-
 const cacheStats = ref({
   pinnedSeries: [],
-  offlineSearch: [],
   seriesBytes: 0,
-  searchBytes: 0,
   metaBytes: 0,
   legacyBytes: 0,
 })
 const cardDataManifestRef = ref(null)
-const searchManifestVersions = ref({})
-const isLoadingStats = ref(false)
 const isDownloading = ref(false)
-const activeKind = ref('') // 'series' | 'search'
 const activeTargetId = ref('')
 const activeTargetName = ref('')
 const completedCount = ref(0)
@@ -46,15 +35,6 @@ const pinnedSeriesMap = computed(() => {
   const list = cacheStats.value.pinnedSeries
   for (let i = 0; i < list.length; i++) {
     map.set(list[i].seriesId, list[i])
-  }
-  return map
-})
-
-const offlineSearchMap = computed(() => {
-  const map = new Map()
-  const list = cacheStats.value.offlineSearch
-  for (let i = 0; i < list.length; i++) {
-    map.set(list[i].game, list[i])
   }
   return map
 })
@@ -126,68 +106,26 @@ export const hasSeriesUpdate = (seriesId) => {
   return false
 }
 
-export const hasSearchUpdate = (game) => {
-  const rec = offlineSearchMap.value.get(game)
-  if (!rec) return false
-  const remoteVer = searchManifestVersions.value[game]
-  return Boolean(remoteVer && rec.version !== remoteVer)
-}
-
 const outdatedOfflineCount = computed(() => {
   let count = 0
   for (const item of cacheStats.value.pinnedSeries) {
     if (hasSeriesUpdate(item.seriesId)) count++
   }
-  for (const item of cacheStats.value.offlineSearch) {
-    if (hasSearchUpdate(item.game)) count++
-  }
   return count
 })
 
-const fetchSearchManifest = async (game) => {
-  const res = await fetch(resolveDataUrl(`card-db-manifest-${game}.json`))
-  if (!res.ok) throw new Error(`无法读取 ${game.toUpperCase()} 搜索索引清单 (${res.status})`)
-  return res.json()
-}
-
 export const refreshCacheStats = async () => {
   if (!isTauri) return cacheStats.value
-  isLoadingStats.value = true
   try {
     const [stats] = await Promise.all([invoke('get_cache_stats'), refreshLocalImageState()])
     cacheStats.value = stats
 
-    const tasks = []
-    let nextVersions = null
     if (stats.pinnedSeries.length > 0) {
-      tasks.push(
-        loadCardDataManifest()
-          .then((m) => {
-            if (m) cardDataManifestRef.value = m
-          })
-          .catch(() => {})
-      )
-    }
-    if (stats.offlineSearch.length > 0) {
-      nextVersions = { ...searchManifestVersions.value }
-      for (const rec of stats.offlineSearch) {
-        tasks.push(
-          fetchSearchManifest(rec.game)
-            .then((m) => {
-              if (m?.version) nextVersions[rec.game] = m.version
-            })
-            .catch(() => {})
-        )
-      }
-    }
-    if (tasks.length > 0) {
-      await Promise.all(tasks)
-      if (nextVersions) searchManifestVersions.value = nextVersions
+      const manifest = await loadCardDataManifest().catch(() => null)
+      if (manifest) cardDataManifestRef.value = manifest
     }
   } catch (err) {
     console.warn('Failed to load cache stats:', err)
-  } finally {
-    isLoadingStats.value = false
   }
   return cacheStats.value
 }
@@ -199,11 +137,11 @@ const detachProgressListener = () => {
   }
 }
 
-const attachProgressListener = async (kind, targetId) => {
+const attachProgressListener = async (targetId) => {
   detachProgressListener()
   unlistenProgress = await listen('offline-download-progress', (event) => {
     const payload = event.payload
-    if (!payload || payload.kind !== kind || payload.targetId !== targetId) return
+    if (!payload || payload.targetId !== targetId) return
     completedCount.value = payload.completed || 0
     totalCount.value = payload.total || 0
     if (payload.downloadedBytes > 0) {
@@ -269,37 +207,6 @@ const collectImagesFromPrefixFiles = async (fileNames) => {
   return items
 }
 
-const beginDownload = (kind, targetId, targetName) => {
-  isDownloading.value = true
-  activeKind.value = kind
-  activeTargetId.value = targetId
-  activeTargetName.value = targetName
-  completedCount.value = 0
-  totalCount.value = 0
-  downloadedBytes.value = 0
-  downloadError.value = ''
-  notifyAndroidStart()
-}
-
-const handleDownloadError = (err, triggerSnackbar) => {
-  const msg = err?.message || String(err || '')
-  notifyCancel()
-  if (msg.includes('Cancelled')) {
-    triggerSnackbar('已取消离线下载', 'info')
-  } else {
-    downloadError.value = msg
-    triggerSnackbar(`下载失败: ${msg}`, 'error')
-  }
-}
-
-const finishDownload = () => {
-  isDownloading.value = false
-  activeKind.value = ''
-  activeTargetId.value = ''
-  activeTargetName.value = ''
-  detachProgressListener()
-}
-
 export const downloadSeriesOffline = async (seriesId, preloadedCards = null) => {
   if (!isTauri || isDownloading.value) return false
   const series = seriesMap[seriesId]
@@ -309,7 +216,14 @@ export const downloadSeriesOffline = async (seriesId, preloadedCards = null) => 
   const uiStore = useUIStore()
   const cleanName = series.name.replace('[cn]', '')
 
-  beginDownload('series', seriesId, cleanName)
+  isDownloading.value = true
+  activeTargetId.value = seriesId
+  activeTargetName.value = cleanName
+  completedCount.value = 0
+  totalCount.value = 0
+  downloadedBytes.value = 0
+  downloadError.value = ''
+  notifyAndroidStart()
 
   try {
     const manifest = await loadCardDataManifest()
@@ -332,7 +246,7 @@ export const downloadSeriesOffline = async (seriesId, preloadedCards = null) => 
         ? collectImagesFromMemoryCards(preloadedCards)
         : await collectImagesFromPrefixFiles(prefixFiles)
 
-    await attachProgressListener('series', seriesId)
+    await attachProgressListener(seriesId)
 
     const region = uiStore.country === 'CN' ? 'cn' : 'global'
     const dataHash = computeSeriesDataHash(prefixes, manifest)
@@ -354,52 +268,20 @@ export const downloadSeriesOffline = async (seriesId, preloadedCards = null) => 
     await refreshCacheStats()
     return true
   } catch (err) {
-    handleDownloadError(err, triggerSnackbar)
-    return false
-  } finally {
-    finishDownload()
-  }
-}
-
-export const downloadGlobalSearchOffline = async (game) => {
-  if (!isTauri || isDownloading.value) return false
-  const gameId = String(game || 'ws').toLowerCase()
-  const gameMeta = OFFLINE_SEARCH_GAMES.find((g) => g.id === gameId)
-  const label = gameMeta?.label || gameId.toUpperCase()
-  const { triggerSnackbar } = useSnackbar()
-
-  beginDownload('search', gameId, `${label} 搜索库`)
-
-  try {
-    const manifest = await fetchSearchManifest(gameId)
-    const dbFiles = manifest.chunked ? manifest.chunks || [] : [manifest.fileName].filter(Boolean)
-    const indexFiles = manifest.indexFiles ? Object.values(manifest.indexFiles).flat() : []
-    const files = [...dbFiles, ...indexFiles]
-
-    await attachProgressListener('search', gameId)
-
-    await invoke('cache_global_search_offline', {
-      game: gameId,
-      version: manifest.version || '',
-      cardCount: manifest.cardCount || 0,
-      manifestPath: `card-db-manifest-${gameId}.json`,
-      files,
-    })
-
-    searchManifestVersions.value = {
-      ...searchManifestVersions.value,
-      [gameId]: manifest.version || '',
+    const msg = err?.message || String(err || '')
+    notifyCancel()
+    if (msg.includes('Cancelled')) {
+      triggerSnackbar('已取消离线下载', 'info')
+    } else {
+      downloadError.value = msg
+      triggerSnackbar(`下载失败: ${msg}`, 'error')
     }
-
-    notifyComplete('全域搜索索引已离线保存', label)
-    triggerSnackbar(`「${label}」搜索库离线保存完成`, 'success')
-    await refreshCacheStats()
-    return true
-  } catch (err) {
-    handleDownloadError(err, triggerSnackbar)
     return false
   } finally {
-    finishDownload()
+    isDownloading.value = false
+    activeTargetId.value = ''
+    activeTargetName.value = ''
+    detachProgressListener()
   }
 }
 
@@ -415,13 +297,6 @@ export const removePinnedSeries = async (seriesId) => {
   return true
 }
 
-export const removeOfflineSearch = async (game) => {
-  if (!isTauri || isDownloading.value) return false
-  await invoke('remove_offline_search', { game })
-  await refreshCacheStats()
-  return true
-}
-
 export const clearAllOfflineCache = async () => {
   if (!isTauri || isDownloading.value) return false
   await invoke('clear_all_offline_cache')
@@ -432,11 +307,8 @@ export const clearAllOfflineCache = async () => {
 export const useOfflineCache = () => ({
   cacheStats,
   pinnedSeriesMap,
-  offlineSearchMap,
   outdatedOfflineCount,
-  isLoadingStats,
   isDownloading,
-  activeKind,
   activeTargetId,
   activeTargetName,
   completedCount,
@@ -445,12 +317,9 @@ export const useOfflineCache = () => ({
   downloadProgress,
   downloadError,
   hasSeriesUpdate,
-  hasSearchUpdate,
   refreshCacheStats,
   downloadSeriesOffline,
-  downloadGlobalSearchOffline,
   cancelOfflineDownload,
   removePinnedSeries,
-  removeOfflineSearch,
   clearAllOfflineCache,
 })
