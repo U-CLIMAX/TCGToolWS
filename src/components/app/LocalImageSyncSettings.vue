@@ -112,43 +112,42 @@
         {{ isClearingAll ? '正在清空...' : `清空全部离线数据 (${formatBytes(clearableBytes)})` }}
       </button>
     </div>
+    <!-- Apple-style Confirmation Sheet Dialog -->
+    <v-dialog v-model="isConfirmClearAllOpen" max-width="340" persistent>
+      <v-card class="rounded-xl pa-2">
+        <v-card-title class="text-subtitle-1 font-weight-bold text-center pt-3 pb-1">
+          清空全部离线数据？
+        </v-card-title>
+        <v-card-text class="text-caption text-medium-emphasis text-center px-4 pb-3">
+          将移除所有已手动下载的系列卡表、卡图及旧版残留文件（共
+          {{ formatBytes(clearableBytes) }}），后续可随时重新下载。
+        </v-card-text>
+        <v-divider />
+        <div class="d-flex">
+          <v-btn
+            variant="text"
+            class="flex-1-1 rounded-0"
+            height="44"
+            :disabled="isClearingAll"
+            @click="isConfirmClearAllOpen = false"
+          >
+            取消
+          </v-btn>
+          <v-divider vertical />
+          <v-btn
+            variant="text"
+            color="error"
+            class="flex-1-1 rounded-0 font-weight-bold"
+            height="44"
+            :loading="isClearingAll"
+            @click="handleClearAll"
+          >
+            清空
+          </v-btn>
+        </div>
+      </v-card>
+    </v-dialog>
   </section>
-
-  <!-- Apple-style Confirmation Sheet Dialog -->
-  <v-dialog v-model="isConfirmClearAllOpen" max-width="340" persistent>
-    <v-card class="rounded-xl pa-2">
-      <v-card-title class="text-subtitle-1 font-weight-bold text-center pt-3 pb-1">
-        清空全部离线数据？
-      </v-card-title>
-      <v-card-text class="text-caption text-medium-emphasis text-center px-4 pb-3">
-        将移除所有已手动下载的系列卡表、卡图及旧版残留文件（共
-        {{ formatBytes(clearableBytes) }}），后续可随时重新下载。
-      </v-card-text>
-      <v-divider />
-      <div class="d-flex">
-        <v-btn
-          variant="text"
-          class="flex-1-1 rounded-0"
-          height="44"
-          :disabled="isClearingAll"
-          @click="isConfirmClearAllOpen = false"
-        >
-          取消
-        </v-btn>
-        <v-divider vertical />
-        <v-btn
-          variant="text"
-          color="error"
-          class="flex-1-1 rounded-0 font-weight-bold"
-          height="44"
-          :loading="isClearingAll"
-          @click="handleClearAll"
-        >
-          清空
-        </v-btn>
-      </div>
-    </v-card>
-  </v-dialog>
 </template>
 
 <script setup>
