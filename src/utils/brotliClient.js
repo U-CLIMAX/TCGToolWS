@@ -58,14 +58,14 @@ export const decompressBrotliTextInWorker = async (files, options = {}) => {
  * @param {Record<string, string | string[]>} fileMap
  * @returns {Promise<Record<string, Uint8Array>>}
  */
-export const decompressBrotliMapInWorker = async (fileMap) => {
+export const decompressBrotliMapInWorker = async (fileMap, options = {}) => {
   const entries = fileMap ? Object.entries(fileMap) : []
   if (entries.length === 0) return {}
 
   const decodedEntries = await Promise.all(
     entries.map(async ([key, fileOrChunks]) => [
       key,
-      await decompressBrotliBytesInWorker(fileOrChunks),
+      await decompressBrotliBytesInWorker(fileOrChunks, options),
     ])
   )
   return Object.fromEntries(decodedEntries)

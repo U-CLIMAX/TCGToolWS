@@ -23,6 +23,7 @@ import {
   fetchAndDecompressBrotliBytes,
   fetchAndDecompressBrotliText,
 } from '@/utils/brotliStream.js'
+import { resolveDataUrl, resolveDataBasePath } from '@/utils/assetUrl.js'
 
 const VISION_CACHE_NAME = 'tcg-vision-assets'
 const DETECTOR_SIZE = 384
@@ -372,7 +373,11 @@ const initializeAssets = async (game) => {
       ? Promise.resolve(ortModule)
       : withTimeout(import(/* @vite-ignore */ ortUrl), 15000, 'ORT 模块加载'),
     needDataset
-      ? withTimeout(fetch(`/${game}_vision_manifest.json`), 15000, '视觉索引清单加载')
+      ? withTimeout(
+          fetch(resolveDataUrl(`${game}_vision_manifest.json`)),
+          15000,
+          '视觉索引清单加载'
+        )
       : Promise.resolve(null),
   ])
 
@@ -499,7 +504,7 @@ const initializeAssets = async (game) => {
           },
         })
 
-      const opts = { basePath: '/vision/', fetchResource, expectedBytes }
+      const opts = { basePath: resolveDataBasePath('vision'), fetchResource, expectedBytes }
       return asText
         ? fetchAndDecompressBrotliText(list, opts)
         : fetchAndDecompressBrotliBytes(list, opts)

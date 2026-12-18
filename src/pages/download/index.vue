@@ -18,7 +18,7 @@
             获取 U-CLIMAX
           </h1>
           <p class="text-body-1 text-medium-emphasis mx-auto mb-0" style="max-width: 580px">
-            免安装且实时同步的网页应用，或内置本地资源、更省流量的原生客户端，按需自由选择
+            免安装且轻量的网页应用，或支持云端同步与按需离线的原生客户端，按需自由选择
           </p>
         </div>
 
@@ -122,7 +122,7 @@
                   rounded="pill"
                   class="font-weight-bold flex-shrink-0"
                 >
-                  省流量 · 离线
+                  按需离线 · 云同步
                 </v-chip>
               </div>
 
@@ -252,7 +252,7 @@ const PWA_HIGHLIGHTS = [
   {
     icon: 'i-mdi:lightning-bolt',
     title: '随网页端即时更新',
-    desc: '新卡表与新功能上线即可体验，无需等待客户端发版。',
+    desc: '新功能与界面优化上线即可体验，无需下载安装客户端版本。',
   },
   {
     icon: 'i-mdi:application-outline',
@@ -268,19 +268,19 @@ const PWA_HIGHLIGHTS = [
 
 const NATIVE_HIGHLIGHTS = [
   {
-    icon: 'i-mdi:database-check-outline',
-    title: '内置本地资源，大幅省流量',
-    desc: '界面与卡牌数据均内置在本地，日常打开无需重复消耗流量加载。',
+    icon: 'i-mdi:cloud-sync-outline',
+    title: '卡表云端同步',
+    desc: '新卡表、禁卡表与卡图修正均与网页端同步获取，仅新增功能或修复问题时才需更新客户端。',
   },
   {
-    icon: 'i-mdi:folder-sync-outline',
-    title: '支持离线检索与本地卡图',
-    desc: '无网络也可查卡组卡，可按需同步本地卡图包实现无延迟秒开。',
+    icon: 'i-mdi:cloud-download-outline',
+    title: '按需离线下载，无网零流量秒开',
+    desc: '可按系列手动离线保存卡表与卡图，或下载全域搜索索引；日常在线浏览不额外占用本地空间。',
   },
   {
-    icon: 'i-mdi:update',
-    title: '应用内更新检测',
-    desc: '虽更新频率较网页端稍慢，但软件与卡图包均支持应用内便捷更新。',
+    icon: 'i-mdi:harddisk',
+    title: '清晰的空间管理与变动提醒',
+    desc: '已离线系列或搜索库有资料更新时会自动提醒，可在「设定」中直观查看空间占用、按需更新或清理。',
   },
 ]
 
@@ -298,10 +298,10 @@ const INSTALL_TIPS = [
     desc: '在手机上打开安装包，若系统提示未知来源应用安装权限，前往设置允许即可继续安装。',
   },
   {
-    icon: 'i-mdi:folder-sync-outline',
+    icon: 'i-mdi:cloud-download-outline',
     color: 'light-blue-darken-1',
-    title: '卡图加载模式',
-    desc: '客户端默认在线加载卡图以节省空间；如需离线秒开，可在「设置 - 卡图来源」切换并同步本地卡图包。',
+    title: '离线下载与管理',
+    desc: '客户端默认在线加载以节省空间；如需离线使用，可在系列页或全域搜索页点击右上角下载按钮，并在「设定」中统一管理。',
   },
 ]
 

@@ -15,19 +15,25 @@ const resolveTargetPrefix = (id, prefix) => {
   return extractPrefixKey(prefix)
 }
 
-// Precomputed O(1) prefix -> seriesIds lookup table derived once from seriesMap
-const prefixToSeriesIds = new Map()
+// Lazy O(1) prefix -> seriesIds lookup table built on first access (after Tauri map hydration)
+let prefixToSeriesIds = null
 
-for (const series of Object.values(seriesMap)) {
-  const prefixes = series.prefixes
-  if (!prefixes) continue
-  const idEntry = { id: series.id }
-  for (let i = 0; i < prefixes.length; i++) {
-    const key = prefixes[i].toLowerCase()
-    let idList = prefixToSeriesIds.get(key)
-    if (!idList) prefixToSeriesIds.set(key, (idList = []))
-    idList.push(idEntry)
+const getPrefixToSeriesIds = () => {
+  if (!prefixToSeriesIds) {
+    prefixToSeriesIds = new Map()
+    for (const series of Object.values(seriesMap)) {
+      const prefixes = series.prefixes
+      if (!prefixes) continue
+      const idEntry = { id: series.id }
+      for (let i = 0; i < prefixes.length; i++) {
+        const key = prefixes[i].toLowerCase()
+        let idList = prefixToSeriesIds.get(key)
+        if (!idList) prefixToSeriesIds.set(key, (idList = []))
+        idList.push(idEntry)
+      }
+    }
   }
+  return prefixToSeriesIds
 }
 
 const MAX_CARD_CACHE = 300
@@ -128,5 +134,5 @@ export const fetchCardByIdAndPrefix = (id, prefix) => {
 }
 
 export const getCardSeriesId = (id) => {
-  return prefixToSeriesIds.get(extractPrefixKey(id)) || []
+  return getPrefixToSeriesIds().get(extractPrefixKey(id)) || []
 }

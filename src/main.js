@@ -11,6 +11,8 @@ import { piniaVersioningPlugin } from '@/plugins/pinia-versioning.js'
 import { preserveTitlePlugin } from '@/plugins/unhead-preserve-title.js'
 import { useUIStore } from '@/stores/ui'
 import { isTauri } from '@/utils/isTauri'
+import { IS_TAURI_BUILD } from '@/utils/assetUrl'
+import { initLocalRemoteData } from '@/utils/remoteData'
 import { initPwaInstallListener } from '@/composables/usePwaInstall'
 
 import 'virtual:uno.css'
@@ -43,6 +45,10 @@ const bootstrap = async () => {
         },
       })
     })
+  }
+
+  if (IS_TAURI_BUILD) {
+    await initLocalRemoteData()
   }
 
   // 1. 初始化 Vue 應用與外掛實例

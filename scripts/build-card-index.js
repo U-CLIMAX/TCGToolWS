@@ -4,6 +4,16 @@ import crypto from 'crypto'
 import { fileURLToPath } from 'url'
 import { Document } from 'flexsearch'
 import { seriesMap } from '../src/maps/series-map.js'
+import {
+  deckRestrictionsLastUpdated,
+  wsDeckRestrictions,
+  wsrDeckRestrictions,
+  wscDeckRestrictions,
+} from '../src/maps/deck-restrictions.js'
+import {
+  PRODUCT_CATEGORY_MAP,
+  PRODUCT_PREFIX_CATEGORY_OVERRIDES,
+} from '../src/maps/product-category-map.js'
 import { normalizeSearchText } from '../src/utils/searchNormalize.js'
 import { writeBrotliChunkedAsset } from './lib/brotliChunkedAsset.js'
 
@@ -11,9 +21,11 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const CARD_DATA_DIR = path.join(__dirname, '../data/card-data')
+const IMAGE_REVISIONS_SOURCE = path.join(__dirname, '../data/image-revisions.json')
 const OUTPUT_DIR = path.join(__dirname, '../public')
 const PREFIX_DATA_DIR = path.join(OUTPUT_DIR, 'card-data')
 const PREFIX_MANIFEST_FILE = path.join(OUTPUT_DIR, 'card-data-manifest.json')
+const DATA_MANIFEST_FILE = path.join(OUTPUT_DIR, 'data-manifest.json')
 
 // 腳本邏輯版本
 const BUILD_LOGIC_VERSION = 'v9'
@@ -569,11 +581,84 @@ const processGameData = async (game, rawFiles) => {
   })
 }
 
+/**
+ * Write a content-hashed JSON asset into OUTPUT_DIR and remove stale siblings.
+ * @param {string} baseName
+ * @param {unknown} payload
+ * @returns {string} generated filename
+ */
+const writeHashedJsonAsset = (baseName, payload) => {
+  const jsonStr = JSON.stringify(payload)
+  const hash = crypto.createHash('sha256').update(jsonStr).digest('hex').slice(0, 8)
+  const fileName = `${baseName}.${hash}.json`
+  const filePath = path.join(OUTPUT_DIR, fileName)
+
+  if (!fs.existsSync(filePath)) {
+    fs.writeFileSync(filePath, jsonStr)
+  }
+
+  const prefix = `${baseName}.`
+  for (const existing of fs.readdirSync(OUTPUT_DIR)) {
+    if (existing.startsWith(prefix) && existing.endsWith('.json') && existing !== fileName) {
+      fs.unlinkSync(path.join(OUTPUT_DIR, existing))
+    }
+  }
+
+  return fileName
+}
+
+const buildUnifiedDataManifest = () => {
+  const mapsBundleFile = writeHashedJsonAsset('maps-bundle', {
+    seriesMap,
+    deckRestrictionsLastUpdated,
+    wsDeckRestrictions,
+    wsrDeckRestrictions,
+    wscDeckRestrictions,
+    productCategoryMap: PRODUCT_CATEGORY_MAP,
+    productPrefixCategoryOverrides: PRODUCT_PREFIX_CATEGORY_OVERRIDES,
+  })
+
+  let imageRevisions = {}
+  if (fs.existsSync(IMAGE_REVISIONS_SOURCE)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(IMAGE_REVISIONS_SOURCE, 'utf-8'))
+      imageRevisions =
+        parsed?.revisions && typeof parsed.revisions === 'object' ? parsed.revisions : {}
+    } catch {
+      imageRevisions = {}
+    }
+  }
+  const imageRevisionsFile = writeHashedJsonAsset('image-revisions', imageRevisions)
+
+  const nextManifest = {
+    mapsBundle: mapsBundleFile,
+    imageRevisions: imageRevisionsFile,
+    cardDataManifest: 'card-data-manifest.json',
+    cardDbManifests: {
+      ws: 'card-db-manifest-ws.json',
+      wsr: 'card-db-manifest-wsr.json',
+      wsc: 'card-db-manifest-wsc.json',
+    },
+  }
+
+  const nextJson = JSON.stringify(nextManifest, null, 2)
+  const prevJson = fs.existsSync(DATA_MANIFEST_FILE)
+    ? fs.readFileSync(DATA_MANIFEST_FILE, 'utf-8')
+    : ''
+  if (nextJson !== prevJson) {
+    fs.writeFileSync(DATA_MANIFEST_FILE, nextJson)
+    console.log(`📋 Data manifest updated: ${mapsBundleFile}, ${imageRevisionsFile}`)
+  } else {
+    console.log(`⏭️ Data manifest unchanged (${mapsBundleFile}), skip...`)
+  }
+}
+
 ;(async () => {
   await processGameData('ws', rawFilesByGame.ws)
   await processGameData('wsr', rawFilesByGame.wsr)
   await processGameData('wsc', rawFilesByGame.wsc)
   buildPrefixDataBundles()
+  buildUnifiedDataManifest()
 
   console.log('✨ Done!')
 })()

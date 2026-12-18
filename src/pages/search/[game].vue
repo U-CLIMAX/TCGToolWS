@@ -53,6 +53,12 @@
               </template>
               {{ chipContent }}
             </v-chip>
+            <OfflineDownloadButton
+              v-if="IS_TAURI_BUILD"
+              kind="search"
+              :target-id="game"
+              :label="gameUpper"
+            />
           </div>
 
           <div
@@ -165,7 +171,15 @@
 </template>
 
 <script setup>
-import { onMounted, ref, watch, computed, watchEffect, onUnmounted } from 'vue'
+import {
+  onMounted,
+  ref,
+  watch,
+  computed,
+  watchEffect,
+  onUnmounted,
+  defineAsyncComponent,
+} from 'vue'
 import { useRoute } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useSeoMeta, useHead } from '@unhead/vue'
@@ -175,6 +189,11 @@ import { useGlobalSearchStore } from '@/stores/globalSearch'
 import { useUIStore } from '@/stores/ui'
 import { useDevice } from '@/composables/useDevice'
 import { GAME_TYPE_OPTIONS } from '@/maps/series-map'
+import { IS_TAURI_BUILD } from '@/utils/assetUrl'
+
+const OfflineDownloadButton = IS_TAURI_BUILD
+  ? defineAsyncComponent(() => import('@/components/app/OfflineDownloadButton.vue'))
+  : null
 
 definePage({
   name: 'GlobalSearch',
@@ -184,6 +203,7 @@ definePage({
 
 const route = useRoute()
 const { isTouch } = useDevice()
+
 const game = computed(() => route.params.game || 'ws')
 const gameUpper = computed(() => (game.value || 'ws').toUpperCase())
 const siteUrl = getWebsiteUrl()

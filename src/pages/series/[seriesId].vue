@@ -43,6 +43,12 @@
             >
               {{ filterStore.filteredCards.length }}
             </v-chip>
+            <OfflineDownloadButton
+              v-if="IS_TAURI_BUILD"
+              kind="series"
+              :target-id="seriesId"
+              :cards="filterStore.allCards"
+            />
             <v-fade-transition>
               <div v-if="priceStore.isLoading" class="ml-2 d-flex align-center flex-shrink-0">
                 <v-progress-circular
@@ -196,7 +202,15 @@
 </template>
 
 <script setup>
-import { ref, computed, watchEffect, onMounted, onUnmounted, watch } from 'vue'
+import {
+  ref,
+  computed,
+  watchEffect,
+  onMounted,
+  onUnmounted,
+  watch,
+  defineAsyncComponent,
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useSeoMeta, useHead } from '@unhead/vue'
@@ -212,6 +226,11 @@ import { usePriceStore } from '@/stores/price'
 import { useDevice } from '@/composables/useDevice'
 import { useSnackbar } from '@/composables/useSnackbar'
 import { getCardSeriesId } from '@/utils/card'
+import { IS_TAURI_BUILD } from '@/utils/assetUrl'
+
+const OfflineDownloadButton = IS_TAURI_BUILD
+  ? defineAsyncComponent(() => import('@/components/app/OfflineDownloadButton.vue'))
+  : null
 
 definePage({
   name: 'SeriesDetail',

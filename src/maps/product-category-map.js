@@ -8,7 +8,7 @@ export const PRODUCT_CATEGORIES = Object.freeze({
 })
 
 // Default mapping: product_name -> [categoryId | null, releaseDate ("YYYY-MM-DD" | "")]
-export const PRODUCT_CATEGORY_MAP = Object.freeze({
+export const PRODUCT_CATEGORY_MAP = {
   // --- WS ---
   '超かぐや姫！': [6, '2026-12-18'],
   '[TD]魔法少女ノ魔女裁判': [3, '2026-12-11'],
@@ -656,11 +656,11 @@ export const PRODUCT_CATEGORY_MAP = Object.freeze({
   'Love Live! 虹咲学园学园偶像同好会 feat. 学园偶像季：群星闪耀 积分兑换PR': [5, '2024-05-01'],
   'Love Live! 虹咲学园学园偶像同好会 feat. 学园偶像季：群星闪耀 预构筑卡组': [3, '2024-01-26'],
   'PR卡': [5, ''],
-})
+}
 
 // Composite overrides only for product_names that span multiple categories:
 // "${product_name}|${cardIdPrefix}" -> [categoryId, releaseDate ("YYYY-MM-DD" | "")]
-export const PRODUCT_PREFIX_CATEGORY_OVERRIDES = Object.freeze({
+export const PRODUCT_PREFIX_CATEGORY_OVERRIDES = {
   '涼宮ハルヒの憂鬱|sy-w08': [1, '2009-12-19'],
   '涼宮ハルヒの憂鬱|sy-we09': [2, '2011-01-29'],
   'BanG Dream! [夢限大みゅーたいぷ]|bdy-w135': [1, '2026-11-13'],
@@ -685,7 +685,7 @@ export const PRODUCT_PREFIX_CATEGORY_OVERRIDES = Object.freeze({
   'ラブライブ！サンシャイン!!|lss-w45-pr': [1, '2016-11-25'],
   'ラブライブ！サンシャイン!!|lss-we27': [2, '2017-06-10'],
   'ラブライブ！サンシャイン!!|lss-we27-pr': [2, '2017-06-10'],
-})
+}
 
 const EMPTY_META = Object.freeze([null, ''])
 
@@ -740,4 +740,25 @@ export const buildProductOptions = (items) => {
     }
   }
   return [...optionsMap.values()].sort(compareProductOptions)
+}
+
+const replaceRecord = (target, source) => {
+  for (const key of Object.keys(target)) {
+    if (!(key in source)) delete target[key]
+  }
+  Object.assign(target, source)
+}
+
+/**
+ * In-place hydration for remote product-category updates.
+ * @param {object} payload
+ */
+export const applyProductCategoryData = (payload) => {
+  if (!payload || typeof payload !== 'object') return
+  if (payload.productCategoryMap) {
+    replaceRecord(PRODUCT_CATEGORY_MAP, payload.productCategoryMap)
+  }
+  if (payload.productPrefixCategoryOverrides) {
+    replaceRecord(PRODUCT_PREFIX_CATEGORY_OVERRIDES, payload.productPrefixCategoryOverrides)
+  }
 }

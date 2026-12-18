@@ -25,11 +25,17 @@
 /card-data/*
   Cache-Control: public, max-age=31536000, immutable
 
-/card-data-manifest.json
+/maps-bundle.*.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/image-revisions.*.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/data-manifest.json
   Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
-/card-images-manifest.json
-  Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
+/card-data-manifest.json
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
 /card-db-manifest-*.json
   Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600

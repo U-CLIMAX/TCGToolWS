@@ -1,4 +1,4 @@
-export const deckRestrictionsLastUpdated = '2026/12/16'
+export let deckRestrictionsLastUpdated = '2026/12/16'
 
 export const wsDeckRestrictions = {
   'dc': {
@@ -641,4 +641,39 @@ export const deckRestrictions = {
   ...Object.fromEntries(
     Object.entries(wscDeckRestrictions).map(([id, v]) => [id, { ...v, game: 'wsc' }])
   ),
+}
+
+const replaceRecord = (target, source) => {
+  for (const key of Object.keys(target)) {
+    if (!(key in source)) delete target[key]
+  }
+  Object.assign(target, source)
+}
+
+/**
+ * In-place hydration for remote deck-restrictions updates.
+ * @param {object} payload
+ */
+export const applyDeckRestrictionsData = (payload) => {
+  if (!payload || typeof payload !== 'object') return
+
+  if (typeof payload.deckRestrictionsLastUpdated === 'string') {
+    deckRestrictionsLastUpdated = payload.deckRestrictionsLastUpdated
+  }
+  if (payload.wsDeckRestrictions) replaceRecord(wsDeckRestrictions, payload.wsDeckRestrictions)
+  if (payload.wsrDeckRestrictions) replaceRecord(wsrDeckRestrictions, payload.wsrDeckRestrictions)
+  if (payload.wscDeckRestrictions) replaceRecord(wscDeckRestrictions, payload.wscDeckRestrictions)
+
+  for (const key of Object.keys(deckRestrictions)) {
+    delete deckRestrictions[key]
+  }
+  for (const [id, v] of Object.entries(wsDeckRestrictions)) {
+    deckRestrictions[id] = { ...v, game: 'ws' }
+  }
+  for (const [id, v] of Object.entries(wsrDeckRestrictions)) {
+    deckRestrictions[id] = { ...v, game: 'wsr' }
+  }
+  for (const [id, v] of Object.entries(wscDeckRestrictions)) {
+    deckRestrictions[id] = { ...v, game: 'wsc' }
+  }
 }

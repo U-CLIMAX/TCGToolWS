@@ -36,6 +36,8 @@
 - [快速开始](#快速开始)
   - [环境变量配置](#环境变量配置)
   - [安装与运行](#安装与运行)
+  - [客户端本地测试 (Tauri / Android)](#客户端本地测试-tauri--android)
+  - [卡图修订表维护](#卡图修订表维护)
   - [本地数据库初始化](#本地数据库初始化)
 - [开发规范](#开发规范)
 - [Credits](#credits)
@@ -118,6 +120,60 @@ VITE_BLUR_IMAGE_BASE_URL=ws-blur-image-data
    ```bash
    npm run dev
    ```
+
+### 客户端本地测试 (Tauri / Android)
+
+Tauri 客户端在 Debug 模式下支持将 `ucx://` 缓存网关的回源地址覆盖为本地模拟 OSS 服务（`scripts/local-oss-mock.js`，默认监听 `127.0.0.1:8788` 提供 `public/` 数据、`127.0.0.1:8789` 提供 `E:/CF_R2/ws-image-data` 卡图，支持 Brotli/Gzip 与 ETag 304）。Release 正式构建会忽略所有本地覆盖变量。
+
+#### Windows 桌面端一键本地测试
+
+```bash
+# 直接启动模拟 OSS 服务并运行本地 Debug 客户端（首次或代码有改动时加 -- --build）
+npm run tauri:test:local
+npm run tauri:test:local -- --build
+```
+
+可通过环境变量自定义模拟目录或端口：`MOCK_DATA_PORT`、`MOCK_IMG_PORT`、`MOCK_DATA_DIR`、`MOCK_IMG_DIR`。
+
+#### Android 实机本地测试（USB 调试 + `adb reverse`）
+
+1. **启动本地模拟 OSS 服务**（保持运行）：
+
+   ```bash
+   node scripts/local-oss-mock.js
+   ```
+
+2. **配置端口转发**（手机开启 USB 调试并授权电脑后执行）：
+
+   ```bash
+   adb reverse tcp:8788 tcp:8788
+   adb reverse tcp:8789 tcp:8789
+   ```
+
+3. **编译并安装 Debug APK**（PowerShell 示例，注入本地回源地址仅对 Debug 生效）：
+
+   ```powershell
+   $env:UCX_DATA_ORIGIN='http://127.0.0.1:8788'
+   $env:UCX_IMG_CN_ORIGIN='http://127.0.0.1:8789'
+   $env:UCX_IMG_GLOBAL_ORIGIN='http://127.0.0.1:8789'
+   npx tauri android build --apk --debug --target aarch64
+   adb install -r src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+   ```
+
+   _提示：测试纯离线模式时需拔掉 USB 数据线或执行 `adb reverse --remove-all`（仅开启飞行模式不会断开 USB 端口转发）。_
+
+### 卡图修订表维护
+
+当在卡图 Git 仓库中覆盖修正了已有卡图文件（而非新增卡图）时，运行以下命令更新 `data/image-revisions.json`：
+
+```bash
+# 默认读取 E:/CF_R2/ws-image-data（可通过 WS_IMAGE_DATA_DIR 或 --source 指定，--since 可手动指定起始 commit）
+npm run update:image-revisions
+```
+
+- 直接基于卡图仓库的 Git 提交历史（`git diff --diff-filter=M`）追踪覆盖修改，不依赖本地 `.cache`，换电脑 clone 后即可无缝续用。
+- 在 `sync_images.ps1` 提交之前或之后运行均可生效；新增卡图（`A`）自动忽略，仅将覆盖修正（`M`）写入 `data/image-revisions.json`（同时推进 `baseCommit` 游标）。
+- 执行 `npm run build:index` / `npm run build:oss` 时会自动提取纯修订表生成带哈希的 `public/image-revisions.<hash>.json` 并写入 `public/data-manifest.json`，客户端联网后将自动通过 `?v=<hash>` 刷新对应修图。
 
 ### 本地数据库初始化
 

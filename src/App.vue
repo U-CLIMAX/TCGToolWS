@@ -409,8 +409,68 @@
     </v-dialog>
 
     <ClientUpdateDialog v-if="isTauri" />
-    <CardImageUpdatePromptModal v-if="isTauri" />
     <NoticeDialog v-if="isNoticeDialogMounted" ref="NoticeDialogRef" />
+    <SettingsModal
+      v-if="IS_TAURI_BUILD && isOfflineSettingsMounted"
+      v-model="isOfflineSettingsOpen"
+    />
+
+    <v-dialog
+      v-if="IS_TAURI_BUILD"
+      v-model="showOfflineSeriesUpdateDialog"
+      max-width="400"
+      persistent
+    >
+      <v-card class="rounded-xl pa-2">
+        <v-card-title class="d-flex align-center text-h6">
+          <v-icon icon="i-mdi:cloud-refresh-variant" color="warning" class="mr-2" />
+          发现离线资料更新
+        </v-card-title>
+        <v-card-text class="text-body-2 text-medium-emphasis">
+          您已离线的
+          {{ outdatedOfflineSeriesCount }}
+          项资料（系列卡表或全域搜索库）有更新，请前往「设定」手动更新。
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" class="rounded-lg" @click="dismissOfflineUpdateDialog">
+            稍后再说
+          </v-btn>
+          <v-btn
+            color="primary"
+            variant="flat"
+            class="rounded-lg"
+            @click="openOfflineUpdateSettings"
+          >
+            前往设定
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <v-snackbar
+      v-if="IS_TAURI_BUILD"
+      v-model="hasMapsUpdate"
+      :timeout="-1"
+      location="bottom"
+      color="surface-variant"
+      rounded="pill"
+      elevation="6"
+    >
+      <span class="text-body-2">已下载最新卡表与禁卡表资料</span>
+      <template #actions>
+        <v-btn variant="text" size="small" @click="dismissMapsUpdatePrompt">稍后</v-btn>
+        <v-btn
+          color="primary"
+          variant="flat"
+          size="small"
+          rounded="pill"
+          @click="applyPendingMapsUpdate"
+        >
+          立即刷新
+        </v-btn>
+      </template>
+    </v-snackbar>
 
     <!-- Global Page Loading Overlay (stays inside v-app below floating navbars so users can switch routes) -->
     <v-overlay
@@ -467,6 +527,8 @@ import {
   defineAsyncComponent,
 } from 'vue'
 import { isTauri } from '@/utils/isTauri'
+import { IS_TAURI_BUILD } from '@/utils/assetUrl'
+import { checkRemoteDataUpdates, useRemoteDataStatus } from '@/utils/remoteData'
 import { useTheme, useDisplay } from 'vuetify'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
@@ -496,9 +558,9 @@ const NoticeDialog = defineAsyncComponent(() => import('@/components/app/NoticeD
 const ClientUpdateDialog = defineAsyncComponent(
   () => import('@/components/app/ClientUpdateDialog.vue')
 )
-const CardImageUpdatePromptModal = defineAsyncComponent(
-  () => import('@/components/app/CardImageUpdatePromptModal.vue')
-)
+const SettingsModal = IS_TAURI_BUILD
+  ? defineAsyncComponent(() => import('@/components/app/SettingsModal.vue'))
+  : null
 
 usePerformanceManager()
 
@@ -508,37 +570,27 @@ const { userRole } = storeToRefs(authStore)
 const vuetifyTheme = useTheme()
 const uiStore = useUIStore()
 const { smAndUp, mdAndUp } = useDisplay()
+const { hasMapsUpdate, applyPendingMapsUpdate, dismissMapsUpdatePrompt } = useRemoteDataStatus()
+const showOfflineSeriesUpdateDialog = ref(false)
+const outdatedOfflineSeriesCount = ref(0)
+const isOfflineSettingsMounted = ref(false)
+const isOfflineSettingsOpen = ref(false)
 
-const performStartupCardImageCheck = async (clientUpdate, cardImageSync) => {
-  if (!isTauri || !cardImageSync || !clientUpdate) return
-  if (uiStore.imageSource !== 'local') return
-  if (cardImageSync.isPromptDismissedThisSession.value) return
+const OFFLINE_UPDATE_DISMISSED_KEY = 'tcgtoolws_offline_series_update_dismissed'
 
+const dismissOfflineUpdateDialog = () => {
+  showOfflineSeriesUpdateDialog.value = false
   try {
-    const { packagesToSync } = await cardImageSync.checkSyncStatus()
-    if (packagesToSync.length > 0 && !cardImageSync.isPromptDismissedThisSession.value) {
-      if (clientUpdate.showClientUpdateDialog.value) {
-        const unwatch = watch(
-          () => clientUpdate.showClientUpdateDialog.value,
-          (isOpen) => {
-            if (!isOpen) {
-              unwatch()
-              if (
-                !cardImageSync.isPromptDismissedThisSession.value &&
-                cardImageSync.hasPendingSync.value
-              ) {
-                cardImageSync.showUpdatePromptModal.value = true
-              }
-            }
-          }
-        )
-      } else {
-        cardImageSync.showUpdatePromptModal.value = true
-      }
-    }
-  } catch (err) {
-    console.warn('Startup card image check error:', err)
+    sessionStorage.setItem(OFFLINE_UPDATE_DISMISSED_KEY, 'true')
+  } catch {
+    // ignore
   }
+}
+
+const openOfflineUpdateSettings = () => {
+  dismissOfflineUpdateDialog()
+  isOfflineSettingsMounted.value = true
+  isOfflineSettingsOpen.value = true
 }
 
 onBeforeMount(async () => {
@@ -561,14 +613,23 @@ onMounted(async () => {
   }
   if (isTauri) {
     try {
-      const [{ resolveDefaultImageDir, useCardImageSync }, { useClientUpdate }] = await Promise.all(
-        [import('@/composables/useCardImageSync'), import('@/composables/useClientUpdate')]
-      )
-      await resolveDefaultImageDir()
+      const { useClientUpdate } = await import('@/composables/useClientUpdate')
       const clientUpdate = useClientUpdate()
-      const cardImageSync = useCardImageSync()
       await clientUpdate.checkClientUpdate()
-      await performStartupCardImageCheck(clientUpdate, cardImageSync)
+
+      if (IS_TAURI_BUILD) {
+        await checkRemoteDataUpdates()
+        const isDismissed = sessionStorage.getItem(OFFLINE_UPDATE_DISMISSED_KEY) === 'true'
+        if (!isDismissed && !clientUpdate.showClientUpdateDialog.value) {
+          const { useOfflineCache } = await import('@/composables/useOfflineCache')
+          const { refreshCacheStats, outdatedOfflineCount } = useOfflineCache()
+          await refreshCacheStats()
+          if (outdatedOfflineCount.value > 0) {
+            outdatedOfflineSeriesCount.value = outdatedOfflineCount.value
+            showOfflineSeriesUpdateDialog.value = true
+          }
+        }
+      }
     } catch (err) {
       console.warn('Tauri startup update check error:', err)
     }
@@ -779,9 +840,11 @@ const confirmLogout = () => {
   isUserProfileModalOpen.value = false
 }
 
+const OFFLINE_DISABLED_NAV = new Set(['DecksGallery', 'OpenApi', 'Releases'])
+
 const isNavItemDisabled = (item) =>
   (item.requiresAuth && !authStore.isAuthenticated) ||
-  ((item.name === 'DecksGallery' || item.name === 'OpenApi') && !authStore.isOnline)
+  (OFFLINE_DISABLED_NAV.has(item.name) && !authStore.isOnline)
 
 const navItems = [
   { text: '首页', name: 'Home', requiresAuth: false, icon: HomeIcon },

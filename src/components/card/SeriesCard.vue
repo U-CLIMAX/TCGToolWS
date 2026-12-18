@@ -9,8 +9,12 @@
       :class="isCompact ? 'mb-1 rounded-2lg' : 'mb-2 rounded-xl'"
     >
       <CardImage
-        :src="`/series-icons/original/${encodeURIComponent(seriesData.id)}.webp`"
-        :blur="`/series-icons/blur/${encodeURIComponent(seriesData.id)}.webp`"
+        :src="resolveDataUrl(`series-icons/original/${encodeURIComponent(seriesData.id)}.webp`)"
+        :blur="
+          IS_TAURI_BUILD
+            ? ''
+            : resolveDataUrl(`series-icons/blur/${encodeURIComponent(seriesData.id)}.webp`)
+        "
         aspect-ratio="1"
         :rounded="isCompact ? '2lg' : 'xl'"
         class="series-image preload-img"
@@ -65,6 +69,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useUIStore } from '@/stores/ui'
+import { IS_TAURI_BUILD, resolveDataUrl } from '@/utils/assetUrl'
 
 defineProps({
   seriesName: {

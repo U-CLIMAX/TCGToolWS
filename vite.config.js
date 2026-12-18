@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
-import { readFileSync, rmSync } from 'node:fs'
+import { readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { defineConfig } from 'vite'
@@ -48,7 +48,7 @@ const htmlInjectUmami = () => {
 const TAURI_SINGLE_FONT_REGEX =
   /^(?:@\/assets\/styles\/|\.\/)fonts\/(ChillRoundGothic_(?:Light|Regular|Medium|Bold|Heavy)|LXGWWenKaiLite)\/fonts\.css$/
 
-const TAURI_PRUNE_FILES = [
+const TAURI_PRUNE_PATHS = [
   '_headers',
   'og-image.png',
   'sitemap.xml',
@@ -56,7 +56,15 @@ const TAURI_PRUNE_FILES = [
   'uclimax.ico',
   'icons/icon-512x512.png',
   'icons/apple-touch-icon.png',
+  'card-data',
+  'vision',
+  'series-icons',
+  'card-data-manifest.json',
+  'data-manifest.json',
 ]
+
+const TAURI_PRUNE_FILE_REGEX =
+  /^(?:card-db-manifest-.+\.json|.+_vision_manifest\.json|maps-bundle\..+\.json|image-revisions\..+\.json|(?:ws|wsr|wsc)_(?:cards_db|index_).+\.bin)$/
 
 const pruneTauriDist = () => {
   let outDir = 'dist/client'
@@ -67,8 +75,13 @@ const pruneTauriDist = () => {
       outDir = config.build.outDir
     },
     closeBundle() {
-      for (const rel of TAURI_PRUNE_FILES) {
-        rmSync(join(outDir, rel), { force: true })
+      for (const rel of TAURI_PRUNE_PATHS) {
+        rmSync(join(outDir, rel), { recursive: true, force: true })
+      }
+      for (const entry of readdirSync(outDir)) {
+        if (TAURI_PRUNE_FILE_REGEX.test(entry)) {
+          rmSync(join(outDir, entry), { force: true })
+        }
       }
     },
   }

@@ -3,6 +3,7 @@ import { expose } from 'comlink'
 import { normalizeSearchText } from '@/utils/searchNormalize.js'
 import { openDB, saveData, loadData } from '@/utils/db.js'
 import {
+  applyProductCategoryData,
   buildProductOptions,
   compareProductOptions,
   getProductCategory,
@@ -10,6 +11,28 @@ import {
   makeProductOptionValue,
   parseProductOptionValue,
 } from '@/maps/product-category-map.js'
+import { IS_TAURI_BUILD, resolveDataUrl } from '@/utils/assetUrl.js'
+
+let workerMapsHydratedPromise = null
+const ensureWorkerMapsHydrated = () => {
+  if (!IS_TAURI_BUILD) return Promise.resolve()
+  if (!workerMapsHydratedPromise) {
+    workerMapsHydratedPromise = (async () => {
+      try {
+        const mRes = await fetch(`${resolveDataUrl('data-manifest.json')}?mode=local`)
+        if (!mRes.ok) return
+        const manifest = await mRes.json()
+        if (!manifest?.mapsBundle) return
+        const bRes = await fetch(`${resolveDataUrl(manifest.mapsBundle)}?mode=local`)
+        if (!bRes.ok) return
+        applyProductCategoryData(await bRes.json())
+      } catch {
+        // Fallback silently to bundled snapshot
+      }
+    })()
+  }
+  return workerMapsHydratedPromise
+}
 
 const toZero = (val) => (val === '-' ? 0 : +val)
 const EMPTY_ARRAY = []
@@ -126,6 +149,7 @@ const finalizeGlobalInit = async (
   filterOptions,
   { version, game, prebuiltIndexBuffers }
 ) => {
+  await ensureWorkerMapsHydrated()
   const productNames = buildProductOptions(cards)
   const usedPrebuilt = await CardFilterService.init(cards, {
     version,
@@ -142,6 +166,7 @@ const CardFilterService = {
    * @returns {Promise<Object>} The processed cards and filter options
    */
   processRawData: async (rawFiles) => {
+    await ensureWorkerMapsHydrated()
     const fetchedCards = []
     const productOptionsMap = new Map()
     const traitsSet = new Set()

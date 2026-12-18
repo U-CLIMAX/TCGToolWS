@@ -63,6 +63,9 @@ public/card-db-manifest-wsr.json
 public/card-db-manifest-wsc.json
 public/card-data/
 public/card-data-manifest.json
+public/data-manifest.json
+public/maps-bundle.*.json
+public/image-revisions.*.json
 public/sitemap.xml
 public/robots.txt
 docs/superpowers/

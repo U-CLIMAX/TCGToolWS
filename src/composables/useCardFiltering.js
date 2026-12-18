@@ -2,6 +2,7 @@ import { ref, computed, watch, shallowRef, toRaw } from 'vue'
 import { wrap, transfer } from 'comlink'
 import FilterWorker from '@/workers/filter.worker.js?worker'
 import { decompressBrotliMapInWorker } from '@/utils/brotliClient.js'
+import { resolveDataBasePath } from '@/utils/assetUrl.js'
 import { debounceRef } from '@/composables/useDebounceRef'
 
 export const useCardFiltering = ({ requireActiveFilter = false, maxResults = Infinity } = {}) => {
@@ -120,7 +121,9 @@ export const useCardFiltering = ({ requireActiveFilter = false, maxResults = Inf
   const preloadIndexBuffers = async (indexFiles) => {
     if (!indexFiles || Object.keys(indexFiles).length === 0) return null
     try {
-      return await decompressBrotliMapInWorker(indexFiles)
+      return await decompressBrotliMapInWorker(indexFiles, {
+        basePath: resolveDataBasePath(''),
+      })
     } catch (e) {
       console.error('❌ Error loading pre-built indexes, falling back to client-side indexing:', e)
       return null

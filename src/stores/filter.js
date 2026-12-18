@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 import { useCardFiltering } from '@/composables/useCardFiltering.js'
+import { resolveDataUrl } from '@/utils/assetUrl.js'
 
 const EMPTY_RESULT = Object.freeze({
   allCards: [],
@@ -22,10 +23,10 @@ let manifestPromise = null
  * Fetches and caches the prefix -> hashed bundle filename manifest once.
  * @returns {Promise<Record<string, string>>}
  */
-const loadCardDataManifest = () => {
+export const loadCardDataManifest = () => {
   if (manifestCache) return Promise.resolve(manifestCache)
   if (!manifestPromise) {
-    manifestPromise = fetch('/card-data-manifest.json')
+    manifestPromise = fetch(resolveDataUrl('card-data-manifest.json'))
       .then((res) => {
         if (!res.ok) throw new Error(`Failed to fetch card-data manifest (${res.status})`)
         return res.json()
@@ -89,7 +90,7 @@ export const useFilterStore = defineStore('filter', () => {
     const inFlight = activeFetchPromises.get(prefix)
     if (inFlight) return inFlight
 
-    const promise = fetch(`/card-data/${fileName}`)
+    const promise = fetch(resolveDataUrl(`card-data/${fileName}`))
       .then((res) => {
         if (!res.ok) throw new Error(`Failed to fetch /card-data/${fileName}`)
         return res.json()

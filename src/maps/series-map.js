@@ -1247,12 +1247,37 @@ export const seriesMap = {
   ),
 }
 
+const EXCLUDED_OPTION_IDS = new Set(['ws', 'wsr', 'wsc'])
+
 export const ALL_SERIES_OPTIONS = Object.entries(seriesMap)
-  .filter(([id]) => !['ws', 'wsr', 'wsc'].includes(id))
+  .filter(([id]) => !EXCLUDED_OPTION_IDS.has(id))
   .map(([id, info]) => ({
     title: info.name.replace('[cn]', ''),
     value: id,
     game: info.game,
   }))
+
+/**
+ * In-place hydration for remote maps-bundle updates in Tauri builds.
+ * @param {Record<string, Object>} nextSeriesMap
+ */
+export const applySeriesMapData = (nextSeriesMap) => {
+  if (!nextSeriesMap || typeof nextSeriesMap !== 'object') return
+
+  for (const key of Object.keys(seriesMap)) {
+    if (!(key in nextSeriesMap)) delete seriesMap[key]
+  }
+  Object.assign(seriesMap, nextSeriesMap)
+
+  ALL_SERIES_OPTIONS.length = 0
+  for (const [id, info] of Object.entries(seriesMap)) {
+    if (EXCLUDED_OPTION_IDS.has(id)) continue
+    ALL_SERIES_OPTIONS.push({
+      title: info.name.replace('[cn]', ''),
+      value: id,
+      game: info.game,
+    })
+  }
+}
 
 export { GAME_TYPE_OPTIONS } from './game-types.js'

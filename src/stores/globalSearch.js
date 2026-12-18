@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed, nextTick, shallowRef } from 'vue'
 import { useCardFiltering } from '@/composables/useCardFiltering.js'
 import { decompressBrotliBytesInWorker } from '@/utils/brotliClient.js'
+import { resolveDataUrl, resolveDataBasePath } from '@/utils/assetUrl.js'
 
 const dbName = 'CardDataDB'
 const storeName = 'cardStore'
@@ -92,7 +93,9 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
         console.log(`📥 Streaming ${chunks.length} chunks...`)
       }
 
-      const rawBytes = await decompressBrotliBytesInWorker(targetFiles)
+      const rawBytes = await decompressBrotliBytesInWorker(targetFiles, {
+        basePath: resolveDataBasePath(''),
+      })
       if (initToken !== currentInitToken) return false
 
       const meta = await initializeWorkerFromGlobalSource(
@@ -175,7 +178,7 @@ export const useGlobalSearchStore = defineStore('globalSearch', () => {
     error.value = null
 
     try {
-      const manifestResponse = await fetch(`/card-db-manifest-${targetGame}.json`)
+      const manifestResponse = await fetch(resolveDataUrl(`card-db-manifest-${targetGame}.json`))
       if (!manifestResponse.ok) throw new Error('Failed to load manifest file')
 
       const manifest = await manifestResponse.json()
