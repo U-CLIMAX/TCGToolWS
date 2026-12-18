@@ -118,7 +118,8 @@ export default defineConfig(({ mode }) => {
       UnoCSS(),
       VueRouter({
         routesFolder: 'src/pages',
-        dts: 'src/types/route-map.d.ts',
+        dts: isTauriBuild ? false : 'src/types/route-map.d.ts',
+        exclude: isTauriBuild ? ['**/open-api/**'] : [],
       }),
       vue(),
       vuetify({

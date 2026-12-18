@@ -887,13 +887,17 @@ const toolboxItems = [
     requiresAuth: false,
     group: 'toolbox',
   },
-  {
-    text: '开发平台',
-    name: 'OpenApi',
-    icon: apiIcon,
-    requiresAuth: true,
-    group: 'toolbox',
-  },
+  ...(!IS_TAURI_BUILD && !isTauri
+    ? [
+        {
+          text: '开发平台',
+          name: 'OpenApi',
+          icon: apiIcon,
+          requiresAuth: true,
+          group: 'toolbox',
+        },
+      ]
+    : []),
   {
     text: '卡片搜索',
     name: 'GlobalSearch',
