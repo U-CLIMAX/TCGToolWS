@@ -86,12 +86,14 @@ const handleAction = () => {
     return
   }
   if (isDownloading.value) {
-    triggerSnackbar('已有其他离线任务正在下载，请稍候', 'info')
+    triggerSnackbar('已有其他离线任务正在下载，可前往「设定」查看下载进度', 'info')
     return
   }
   if (isSeries.value) {
+    triggerSnackbar('开始离线下载，可前往「设定」查看下载进度', 'info')
     downloadSeriesOffline(props.targetId, props.cards)
   } else {
+    triggerSnackbar('开始下载离线搜索库，可前往「设定」查看下载进度', 'info')
     downloadGlobalSearchOffline(props.targetId)
   }
 }

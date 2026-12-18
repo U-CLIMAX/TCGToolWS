@@ -168,7 +168,7 @@
         </template>
       </template>
       <div v-else class="apple-empty-state">
-        前往任意系列卡表页点击右上角下载按钮，即可将该系列的卡表与卡图离线保存。
+        前往任意系列卡表页点击系列名称右侧的下载按钮，即可将该系列的卡表与卡图离线保存。
       </div>
     </div>
 
