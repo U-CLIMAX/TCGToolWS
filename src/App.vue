@@ -147,27 +147,16 @@
         </template>
         <template v-else>
           <v-btn
-            v-if="authStore.isAuthenticated"
-            @click="openUserProfile"
+            @click="authStore.isAuthenticated ? openUserProfile() : handleLogin()"
             :ripple="false"
-            :class="accountIconClass"
+            :class="authStore.isAuthenticated ? accountIconClass : undefined"
+            :color="authStore.isAuthenticated ? undefined : 'green-lighten-2'"
             size="x-small"
             icon
           >
             <v-badge :model-value="noticeStore.hasNew" color="error" dot offset-x="0" offset-y="2">
               <v-icon icon="i-mdi:account-circle" size="24" />
             </v-badge>
-          </v-btn>
-
-          <v-btn
-            v-if="!authStore.isAuthenticated"
-            @click="handleLogin"
-            :ripple="false"
-            color="green-lighten-2"
-            size="x-small"
-            icon
-          >
-            <v-icon icon="i-mdi:account-circle" size="24" />
           </v-btn>
         </template>
       </div>
@@ -397,7 +386,7 @@
       </div>
     </v-snackbar>
 
-    <AuthDialog v-if="isAuthDialogMounted" ref="authDialog" />
+    <AuthDialog v-if="isAuthDialogMounted" ref="authDialog" @open-notices="openNoticeDialog" />
     <UserProfileModal
       v-if="isUserProfileMounted"
       v-model="isUserProfileModalOpen"
@@ -559,7 +548,9 @@ onMounted(async () => {
   const mainEl = mainRef.value?.$el
   mainEl?.addEventListener('scroll', handleMainScroll, { capture: true, passive: true })
   mainEl?.addEventListener('click', handleMainClick, { capture: true, passive: true })
-  noticeStore.fetchNotices()
+  noticeStore.fetchNotices().then(() => {
+    if (noticeStore.hasNew) openNoticeDialog()
+  })
   if (authStore.isAuthenticated) {
     try {
       await authStore.refreshSession()
@@ -636,7 +627,6 @@ const isUserProfileModalOpen = ref(false)
 const isAuthDialogMounted = ref(false)
 const isNoticeDialogMounted = ref(false)
 let pendingAuthOpen = false
-let pendingNoticeOpen = false
 
 const openUserProfile = () => {
   isUserProfileMounted.value = true
@@ -647,7 +637,6 @@ const openNoticeDialog = () => {
   if (NoticeDialogRef.value) {
     NoticeDialogRef.value.open()
   } else {
-    pendingNoticeOpen = true
     isNoticeDialogMounted.value = true
   }
 }
@@ -660,13 +649,14 @@ watch(authDialog, (instance) => {
   }
 })
 
-// Open async NoticeDialog as soon as its chunk mounts if user clicked notifications
-watch(NoticeDialogRef, (instance) => {
-  if (instance && pendingNoticeOpen) {
-    pendingNoticeOpen = false
-    instance.open()
-  }
-})
+// Open async NoticeDialog once its lazy chunk finishes mounting
+watch(
+  NoticeDialogRef,
+  (instance) => {
+    instance?.open()
+  },
+  { once: true }
+)
 const isHomeRoute = computed(() => route.name === 'Home')
 const mainRef = ref(null)
 const isBottomNavHidden = ref(false)

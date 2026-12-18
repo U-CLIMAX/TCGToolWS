@@ -20,13 +20,32 @@
             </div>
           </template>
           <template #append>
-            <v-btn
-              v-if="isLoginMode"
-              icon="i-mdi:cog"
-              variant="text"
-              @click="handleSettingsClick"
-              :disabled="loading"
-            ></v-btn>
+            <template v-if="isLoginMode">
+              <v-btn
+                icon="i-mdi:cog"
+                variant="text"
+                @click="handleSettingsClick"
+                :disabled="loading"
+              ></v-btn>
+              <v-btn
+                v-if="smAndUp"
+                icon
+                variant="text"
+                @click="handleNoticesClick"
+                :disabled="loading"
+                title="最近公告"
+              >
+                <v-badge
+                  :model-value="noticeStore.hasNew"
+                  color="error"
+                  dot
+                  offset-x="2"
+                  offset-y="2"
+                >
+                  <v-icon icon="i-mdi:bell" />
+                </v-badge>
+              </v-btn>
+            </template>
             <v-btn
               icon="i-mdi:close"
               variant="text"
@@ -190,12 +209,18 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useDisplay } from 'vuetify'
 import { isTauri } from '@/utils/isTauri'
 import { useAuthStore } from '@/stores/auth'
+import { useNoticeStore } from '@/stores/notice'
 import { useSnackbar } from '@/composables/useSnackbar'
 import { useCooldown } from '@/composables/useCooldown'
 
+const emit = defineEmits(['open-notices'])
+
 const authStore = useAuthStore()
+const noticeStore = useNoticeStore()
+const { smAndUp } = useDisplay()
 const { triggerSnackbar } = useSnackbar()
 
 // 为不同按钮的冷却逻辑创建独立的实例
@@ -350,6 +375,11 @@ const handleResendCode = async () => {
 const handleSettingsClick = () => {
   dialog.value = false
   isSettingsModalOpen.value = true
+}
+
+const handleNoticesClick = () => {
+  dialog.value = false
+  emit('open-notices')
 }
 
 // --- Helper Functions ---
