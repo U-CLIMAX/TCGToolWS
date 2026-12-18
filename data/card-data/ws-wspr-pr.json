@@ -678,5 +678,62 @@
         "rarity": "PR"
       }
     ]
+  },
+  "WS/WSPR-P28": {
+    "name": "人間五十年夢幻のごとく",
+    "product_name": "PRカード【WSサイド】",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "soul": "-",
+    "trigger_soul_count": 0,
+    "trait": "-",
+    "color": "红色",
+    "effect": "【永】你全部的角色战斗力＋1000，灵魂值＋1。<br>（<img src=\"/effect-icons/salvage.webp\">:此卡被触发时，你可以从自己的休息室选择1张角色卡返回手牌）",
+    "all_cards": [
+      {
+        "id": "WS/WSPR-P28",
+        "rarity": "PR"
+      }
+    ]
+  },
+  "WS/WSPR-P30": {
+    "name": "レッツ！ヴァイスシュヴァルツ!! 仲町あられ",
+    "product_name": "PRカード【WSサイド】",
+    "type": "角色卡",
+    "level": 0,
+    "power": 3000,
+    "cost": 0,
+    "soul": 1,
+    "trigger_soul_count": 0,
+    "trait": ["夢限大みゅーたいぷ", "カードゲーム"],
+    "color": "黄色",
+    "effect": "",
+    "all_cards": [
+      {
+        "id": "WS/WSPR-P30",
+        "rarity": "PR"
+      }
+    ]
+  },
+  "WS/WSPR-P31": {
+    "name": "レッツ！ヴァイスシュヴァルツ!! 宮永ののか",
+    "product_name": "PRカード【WSサイド】",
+    "type": "角色卡",
+    "level": 0,
+    "power": 3000,
+    "cost": 0,
+    "soul": 1,
+    "trigger_soul_count": 0,
+    "trait": ["夢限大みゅーたいぷ", "カードゲーム"],
+    "color": "红色",
+    "effect": "",
+    "all_cards": [
+      {
+        "id": "WS/WSPR-P31",
+        "rarity": "PR"
+      }
+    ]
   }
 }

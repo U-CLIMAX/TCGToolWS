@@ -993,7 +993,7 @@ const wsSeriesMap = {
   },
   'ws': {
     name: '其他',
-    prefixes: ['WS', 'NSO', 'CJ', 'VG'],
+    prefixes: ['WS', 'NSO', 'CJ', 'VG', 'AG', 'BF'],
     latestReleaseDate: '-',
   },
 }

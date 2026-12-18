@@ -3,6 +3,7 @@
  * @type {Record<string, string>}
  */
 export const seriesYytMap = {
+  'cpk': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=cpk&rare=&type=&kizu=0',
   'mjs': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=mjs&rare=&type=&kizu=0',
   'gup': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=gup&rare=&type=&kizu=0',
   'sts': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=sts&rare=&type=&kizu=0',
@@ -222,6 +223,7 @@ export const seriesYytMap = {
   'kj8': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=kj8&rare=&type=&kizu=0',
   'kms': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=kms&rare=&type=&kizu=0',
   'ws': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=promo&rare=&type=&kizu=0',
+  'os14': 'https://yuyu-tei.jp/sell/wsr/s/search?search_word=&vers[]=os14&rare=&type=&kizu=0',
   'os13': 'https://yuyu-tei.jp/sell/wsr/s/search?search_word=&vers[]=os13&rare=&type=&kizu=0',
   'os12': 'https://yuyu-tei.jp/sell/wsr/s/search?search_word=&vers[]=os12&rare=&type=&kizu=0',
   'os11': 'https://yuyu-tei.jp/sell/wsr/s/search?search_word=&vers[]=os11&rare=&type=&kizu=0',

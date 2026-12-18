@@ -1,0 +1,21 @@
+{
+  "AG/SPR-P01": {
+    "name": "あくのぐんだん！ ドン様",
+    "product_name": "PRカード【Sサイド】",
+    "type": "角色卡",
+    "level": 2,
+    "power": 9500,
+    "cost": 2,
+    "soul": 2,
+    "trigger_soul_count": 1,
+    "trait": ["宇宙人"],
+    "color": "黄色",
+    "effect": "【永】此卡不能直接攻击。",
+    "all_cards": [
+      {
+        "id": "AG/SPR-P01",
+        "rarity": "PR"
+      }
+    ]
+  }
+}
