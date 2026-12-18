@@ -31,6 +31,7 @@ export const getCardUrls = (prefix, id) => {
   if (!id || !prefix) return { base: null, blur: null }
 
   const filename = id.replace(/\//g, '-')
+  const encodedPath = `${encodeURIComponent(prefix)}/${encodeURIComponent(filename)}.webp`
   const isCN = getUIStore()?.country === 'CN'
 
   if (IS_TAURI_BUILD) {
@@ -39,13 +40,13 @@ export const getCardUrls = (prefix, id) => {
     if (hasLocalImageFolder(prefix)) {
       const region = isCN ? 'cn' : 'global'
       return {
-        base: `${UCX_IMG_BASE}/${region}/${encodeURIComponent(prefix)}/${encodeURIComponent(filename)}.webp${qs}`,
+        base: `${UCX_IMG_BASE}/${region}/${encodedPath}${qs}`,
         blur: '',
       }
     }
     const origin = getTauriImageOrigin(isCN) || (isCN ? CN_BASE_URL : GLOBAL_BASE_URL)
     return {
-      base: `${origin}/${prefix}/${filename}.webp${qs}`,
+      base: `${origin}/${encodedPath}${qs}`,
       blur: '',
     }
   }
@@ -54,7 +55,7 @@ export const getCardUrls = (prefix, id) => {
   const imageBlurUrl = isCN ? CN_BLUR_URL : GLOBAL_BLUR_URL
 
   return {
-    base: `${imageBaseUrl}/${prefix}/${filename}.webp`,
-    blur: `${imageBlurUrl}/${prefix}/${filename}.webp`,
+    base: `${imageBaseUrl}/${encodedPath}`,
+    blur: `${imageBlurUrl}/${encodedPath}`,
   }
 }
