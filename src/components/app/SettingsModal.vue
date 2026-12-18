@@ -189,46 +189,7 @@
           </div>
         </section>
 
-        <!-- 2. 性能 -->
-        <section class="mt-5">
-          <div class="apple-section-label mb-2 px-1">性能</div>
-          <div class="apple-group-card">
-            <div class="apple-row pb-1">
-              <div
-                class="apple-squircle-icon"
-                style="background-color: rgba(255, 149, 0, 0.16); color: #ff9500"
-              >
-                <v-icon icon="i-mdi:lightning-bolt" size="17" />
-              </div>
-              <div class="apple-row-body">
-                <div class="apple-row-title">性能模式启动门槛</div>
-              </div>
-              <span class="apple-row-sub apple-nums">{{ currentThresholdLabel }}</span>
-            </div>
-
-            <div class="apple-perf-segment-wrap">
-              <div class="apple-segmented" role="radiogroup" aria-label="性能模式启动门槛">
-                <button
-                  v-for="opt in PERF_THRESHOLD_OPTIONS"
-                  :key="opt.value"
-                  type="button"
-                  role="radio"
-                  :aria-checked="uiStore.performanceThreshold === opt.value"
-                  class="apple-segmented-item"
-                  :class="{ 'is-active': uiStore.performanceThreshold === opt.value }"
-                  @click="uiStore.performanceThreshold = opt.value"
-                >
-                  {{ opt.label }}
-                </button>
-              </div>
-            </div>
-          </div>
-          <p class="apple-footnote mt-2 px-1">
-            列表卡片数量超过门槛时将简化动画与过渡效果；门槛越低越容易启用流畅模式。
-          </p>
-        </section>
-
-        <!-- 3. 离线储存空间（仅 Tauri 客户端） -->
+        <!-- 2. 离线储存空间（仅 Tauri 客户端） -->
         <LocalImageSyncSettings v-if="IS_TAURI_BUILD" class="mt-5" />
       </v-card-text>
     </v-card>
@@ -255,13 +216,6 @@ const LocalImageSyncSettings = IS_TAURI_BUILD
   ? defineAsyncComponent(() => import('./LocalImageSyncSettings.vue'))
   : null
 
-const PERF_THRESHOLD_OPTIONS = Object.freeze([
-  { value: 0, label: '永久开启', desc: '始终启用' },
-  { value: 300, label: '低', desc: '300 张' },
-  { value: 600, label: '中', desc: '600 张' },
-  { value: 1000, label: '高', desc: '1000 张' },
-])
-
 const BG_SIZE_OPTIONS = Object.freeze([
   { value: 'cover', label: '等比填满' },
   { value: '100% 100%', label: '拉伸' },
@@ -285,11 +239,6 @@ defineProps({
 })
 
 defineEmits(['update:modelValue'])
-
-const currentThresholdLabel = computed(() => {
-  const matched = PERF_THRESHOLD_OPTIONS.find((opt) => opt.value === uiStore.performanceThreshold)
-  return matched ? matched.desc : `${uiStore.performanceThreshold} 张`
-})
 
 const previewAspectRatio = computed(() => {
   const bg = uiStore.backgroundImage
@@ -339,7 +288,6 @@ const handleUploadClick = () => {
   --apple-blue: #007aff;
   --apple-amber: #ff9500;
   --apple-red: #ff3b30;
-  --apple-green: #34c759;
   transition: opacity 0.2s ease-in-out;
 }
 
@@ -508,10 +456,6 @@ const handleUploadClick = () => {
   padding: 4px 14px 12px;
 }
 
-.apple-perf-segment-wrap {
-  padding: 4px 14px 14px;
-}
-
 .apple-bg-preview {
   display: block;
   width: 100%;
@@ -559,12 +503,5 @@ const handleUploadClick = () => {
   color: rgb(var(--v-theme-on-surface));
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
-}
-
-.apple-footnote {
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--apple-secondary);
-  margin-bottom: 0;
 }
 </style>

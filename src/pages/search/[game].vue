@@ -78,11 +78,7 @@
         </div>
       </div>
 
-      <div
-        class="d-flex flex-row overflow-hidden fill-height"
-        style="position: relative"
-        :class="{ 'performance-mode': isPerformanceMode.sideBarAnimSimp }"
-      >
+      <div class="d-flex flex-row overflow-hidden fill-height" style="position: relative">
         <template v-if="smAndUp">
           <div
             class="sidebar-container left-sidebar"
@@ -221,7 +217,7 @@ const globalSearchStore = useGlobalSearchStore()
 const uiStore = useUIStore()
 const cardListRef = ref(null)
 const headerRef = ref(null)
-const { isFilterOpen, isTableModeActive, isPerformanceMode } = storeToRefs(uiStore)
+const { isFilterOpen, isTableModeActive } = storeToRefs(uiStore)
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
 const { searchCountDetails, hasActiveFilters, searchResults } = storeToRefs(globalSearchStore)
 const rawHeaderHeight = ref(0)
@@ -334,28 +330,6 @@ onUnmounted(() => {
   width: var(--sidebar-width);
   min-width: var(--sidebar-width);
   max-width: var(--sidebar-width);
-}
-
-.performance-mode > .sidebar-container {
-  opacity: 0;
-  pointer-events: none;
-  /*
-    On CLOSE: Animate opacity over 0.2s.
-    Delay the width change until after the opacity animation is finished.
-  */
-  transition:
-    opacity 0.2s ease-in-out,
-    width 0s ease-in-out 0.2s;
-}
-
-.performance-mode > .sidebar-container.left-sidebar-open {
-  opacity: 1;
-  pointer-events: auto;
-  /*
-    ON OPEN: Animate opacity over 0.2s.
-    Make the width change instant by removing the delay.
-  */
-  transition: opacity 0.2s ease-in-out;
 }
 
 .fab-bottom-left-container {

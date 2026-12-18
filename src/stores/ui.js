@@ -30,12 +30,6 @@ export const useUIStore = defineStore(
     let visibleSince = 0
     let pendingMode = null
     const isTableModeActive = ref(false)
-    const performanceThreshold = ref(600)
-    const isPerformanceMode = shallowRef({
-      sideBarAnimSimp: false,
-      infScrollResetOpti: false,
-    })
-    const renderedCardsCount = ref(0)
     const useAdaptiveColor = ref(true)
     const showStatsDashboard = ref(true)
     const showCardPrices = ref(true)
@@ -187,26 +181,6 @@ export const useUIStore = defineStore(
     }
 
     /**
-     * Updates the count of rendered cards (for performance monitoring)
-     * @param {number} count
-     */
-    const setRenderedCardsCount = (count) => {
-      renderedCardsCount.value = count
-    }
-
-    /**
-     * Updates performance optimization flags
-     * @param {object} updates
-     */
-    const setPerformanceMode = (updates) => {
-      if (typeof updates === 'object' && updates !== null) {
-        isPerformanceMode.value = { ...isPerformanceMode.value, ...updates }
-      } else {
-        console.warn('setPerformanceMode expects an object with performance flags.')
-      }
-    }
-
-    /**
      * Sets a new background image from a canvas element
      * @param {object} options
      * @param {HTMLCanvasElement} options.canvas
@@ -289,11 +263,6 @@ export const useUIStore = defineStore(
       completeLoadingFinish,
       clearPageLoading,
       isTableModeActive,
-      performanceThreshold,
-      isPerformanceMode,
-      setPerformanceMode,
-      renderedCardsCount,
-      setRenderedCardsCount,
       useAdaptiveColor,
       showStatsDashboard,
       showCardPrices,

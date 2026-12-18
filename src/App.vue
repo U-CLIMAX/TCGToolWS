@@ -538,7 +538,6 @@ import { useUIStore } from '@/stores/ui'
 import { useAuthStore } from '@/stores/auth'
 import { useNoticeStore } from '@/stores/notice'
 import { useSnackbar } from '@/composables/useSnackbar'
-import { usePerformanceManager } from '@/composables/usePerformanceManager'
 import { GAME_TYPE_OPTIONS } from '@/maps/game-types'
 import { runIPGeolocation } from '@/utils/ipGeolocation'
 import titleDefaultImg from '@/assets/ui/title-default.webp'
@@ -563,8 +562,6 @@ const ClientUpdateDialog = defineAsyncComponent(
 const SettingsModal = IS_TAURI_BUILD
   ? defineAsyncComponent(() => import('@/components/app/SettingsModal.vue'))
   : null
-
-usePerformanceManager()
 
 const authStore = useAuthStore()
 const noticeStore = useNoticeStore()

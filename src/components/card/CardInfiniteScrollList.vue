@@ -22,56 +22,54 @@
     :margin="margin"
     :="$attrs"
   >
-    <div v-if="isListVisible">
-      <TransitionGroup
-        :name="isTransitionActive ? 'card-transition' : ''"
-        :css="isTransitionActive"
-        tag="div"
-        class="card-grid-container"
-        :class="{
-          'freeze-layout': isLayoutFrozen,
-          'table-mode-grid': isTableMode,
-        }"
-        :style="{
-          paddingTop: `${headerOffsetHeight + 1}px`,
-          gridTemplateColumns: frozenColumns,
-        }"
+    <TransitionGroup
+      :name="isTransitionActive ? 'card-transition' : ''"
+      :css="isTransitionActive"
+      tag="div"
+      class="card-grid-container"
+      :class="{
+        'freeze-layout': isLayoutFrozen,
+        'table-mode-grid': isTableMode,
+      }"
+      :style="{
+        paddingTop: `${headerOffsetHeight + 1}px`,
+        gridTemplateColumns: frozenColumns,
+      }"
+    >
+      <div
+        v-for="card in displayedCards"
+        :key="card.id"
+        v-memo="[
+          card.id,
+          cardCounts[card.id] || 0,
+          cardPrices[card.id] || null,
+          isTableMode,
+          isDeckFull,
+          uiStore.cardClickMode,
+          hasBackgroundImage,
+          isTouch,
+          smAndDown,
+        ]"
+        class="d-flex justify-center"
+        :data-card-id="card.id"
       >
-        <div
-          v-for="card in displayedCards"
-          :key="card.id"
-          v-memo="[
-            card.id,
-            cardCounts[card.id] || 0,
-            cardPrices[card.id] || null,
-            isTableMode,
-            isDeckFull,
-            uiStore.cardClickMode,
-            hasBackgroundImage,
-            isTouch,
-            smAndDown,
-          ]"
-          class="d-flex justify-center"
-          :data-card-id="card.id"
-        >
-          <CardTemplate
-            :card="card"
-            :is-table-mode="isTableMode"
-            :card-count="cardCounts[card.id] || 0"
-            :card-price="cardPrices[card.id] || null"
-            :is-deck-full="isDeckFull"
-            :card-click-mode="uiStore.cardClickMode"
-            :has-background-image="hasBackgroundImage"
-            :is-touch="isTouch"
-            :sm-and-down="smAndDown"
-            @show-details="onShowDetails"
-            @add-card="deckStore.addCard"
-            @remove-card="deckStore.removeCard"
-            @deck-full="uiStore.cardClickMode = 'none'"
-          />
-        </div>
-      </TransitionGroup>
-    </div>
+        <CardTemplate
+          :card="card"
+          :is-table-mode="isTableMode"
+          :card-count="cardCounts[card.id] || 0"
+          :card-price="cardPrices[card.id] || null"
+          :is-deck-full="isDeckFull"
+          :card-click-mode="uiStore.cardClickMode"
+          :has-background-image="hasBackgroundImage"
+          :is-touch="isTouch"
+          :sm-and-down="smAndDown"
+          @show-details="onShowDetails"
+          @add-card="deckStore.addCard"
+          @remove-card="deckStore.removeCard"
+          @deck-full="uiStore.cardClickMode = 'none'"
+        />
+      </div>
+    </TransitionGroup>
   </v-infinite-scroll>
 
   <v-dialog
@@ -152,7 +150,6 @@ const deckStore = useDeckStore()
 const authStore = useAuthStore()
 const { userRole } = storeToRefs(authStore)
 const { isTouch } = useDevice()
-const { isPerformanceMode } = storeToRefs(uiStore)
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
 
 const cardCounts = computed(() => {
@@ -194,8 +191,6 @@ watch(
   }
 )
 
-const isListVisible = ref(true)
-
 const page = ref(1)
 const displayedCards = computed(() => props.cards.slice(0, page.value * props.itemsPerLoad))
 const selectedCard = computed(() => selectedCardData.value?.card)
@@ -209,14 +204,6 @@ const cardPrices = computed(() => {
   }
   return prices
 })
-
-watch(
-  () => displayedCards.value.length,
-  (newLength) => {
-    uiStore.setRenderedCardsCount(newLength)
-  },
-  { immediate: true }
-)
 
 const { selectedCardIndex, getPrevCard, getNextCard } = useCardNavigation(
   displayedCards,
@@ -320,20 +307,10 @@ const load = async ({ done }) => {
 }
 
 const reset = async () => {
-  if (isPerformanceMode.value.infScrollResetOpti && page.value > 1) {
-    isListVisible.value = false // Unmount the list container
-    await nextTick() // Wait for the DOM to be updated (container removed)
-    page.value = 1 // Now that the DOM is clean, reset the page. This won't trigger a large DOM operation because the v-for is not in the DOM.
-    isListVisible.value = true // Re-mount the container. It will now render only the first page.
-  } else {
-    page.value = 1 // For normal mode or if already on page 1, just reset the page.
-  }
+  page.value = 1
 
-  // Finally, reset the infinite scroller component itself.
   if (infiniteScrollRef.value) {
-    // Wait for the list to be re-mounted and visible
     await nextTick()
-    // Check the ref's existence after awaiting, as it may have become null.
     if (infiniteScrollRef.value) {
       infiniteScrollRef.value.reset()
       await nextTick()
@@ -385,17 +362,7 @@ const freezeLayout = () => {
 
 // Watch sidebar states from UI store
 watch([() => uiStore.isFilterOpen, () => uiStore.isCardDeckOpen], () => {
-  if (!isPerformanceMode.value.sideBarAnimSimp) freezeLayout()
-})
-
-watch(isListVisible, (isVisible) => {
-  if (isVisible) {
-    nextTick(() => {
-      if (infiniteScrollRef.value?.$el) {
-        gridElement.value = infiniteScrollRef.value.$el.querySelector('.card-grid-container')
-      }
-    })
-  }
+  freezeLayout()
 })
 
 // Watch infiniteScrollRef to ensure gridElement is set when the component becomes available
@@ -408,7 +375,6 @@ watch(infiniteScrollRef, (newValue) => {
 })
 
 onUnmounted(() => {
-  uiStore.setRenderedCardsCount(0)
   if (freezeTimeout) {
     clearTimeout(freezeTimeout)
   }
