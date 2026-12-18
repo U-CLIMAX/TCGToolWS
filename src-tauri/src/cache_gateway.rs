@@ -9,9 +9,18 @@ use tauri::http::{header, Method, Request, Response, StatusCode};
 use tauri::{AppHandle, Emitter, State, UriSchemeResponder};
 use tokio::sync::Notify;
 
-const DATA_ORIGIN: &str = "https://www.uclimax.top";
-const IMG_CN_ORIGIN: &str = "https://img.uclimax.top";
-const IMG_GLOBAL_ORIGIN: &str = "https://img.uclimax.cn";
+const DATA_ORIGIN: &str = match option_env!("VITE_WEBSITE_URL") {
+    Some(v) => v,
+    None => "https://www.uclimax.top",
+};
+const IMG_CN_ORIGIN: &str = match option_env!("VITE_IMAGE_BASE_URL") {
+    Some(v) => v,
+    None => "https://img.uclimax.top",
+};
+const IMG_GLOBAL_ORIGIN: &str = match option_env!("VITE_IMAGE_GLOBAL_URL") {
+    Some(v) => v,
+    None => "https://img.uclimax.cn",
+};
 const DEFAULT_REFERER: &str = "http://tauri.localhost/";
 
 const ETAGS_FILE: &str = ".etags.json";
@@ -1246,7 +1255,7 @@ fn resolve_origin(env_key: &str, compile_env: Option<&str>, default_origin: &str
     }
     #[cfg(not(debug_assertions))]
     let _ = (env_key, compile_env);
-    default_origin.to_string()
+    default_origin.trim_end_matches('/').to_string()
 }
 
 fn is_boot_metadata_path(rel: &str) -> bool {

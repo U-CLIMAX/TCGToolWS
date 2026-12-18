@@ -23,7 +23,12 @@ export const hasLocalImageFolder = (prefix) => localImageFolders.has(prefix.toLo
 
 export const hasLocalSeriesIcon = (seriesId) => localSeriesIcons.has(seriesId.toLowerCase())
 
-export const getTauriDataOrigin = () => runtimeDataOrigin || 'https://www.uclimax.top'
+const DEFAULT_DATA_ORIGIN = (import.meta.env.VITE_WEBSITE_URL || 'https://www.uclimax.top').replace(
+  /\/$/,
+  ''
+)
+
+export const getTauriDataOrigin = () => runtimeDataOrigin || DEFAULT_DATA_ORIGIN
 
 export const getTauriImageOrigin = (isCN) => (isCN ? runtimeImgCnOrigin : runtimeImgGlobalOrigin)
 
