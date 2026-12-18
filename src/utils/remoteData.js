@@ -13,6 +13,36 @@ let prefixRevisionDigests = Object.create(null)
 let activeMapsBundle = ''
 let activeRevisionsFile = ''
 let checkUpdatesPromise = null
+let localImageFolders = new Set()
+let localSeriesIcons = new Set()
+let runtimeDataOrigin = ''
+let runtimeImgCnOrigin = ''
+let runtimeImgGlobalOrigin = ''
+
+export const hasLocalImageFolder = (prefix) => localImageFolders.has(prefix.toLowerCase())
+
+export const hasLocalSeriesIcon = (seriesId) => localSeriesIcons.has(seriesId.toLowerCase())
+
+export const getTauriDataOrigin = () => runtimeDataOrigin || 'https://www.uclimax.top'
+
+export const getTauriImageOrigin = (isCN) => (isCN ? runtimeImgCnOrigin : runtimeImgGlobalOrigin)
+
+export const refreshLocalImageState = async () => {
+  if (!IS_TAURI_BUILD) return
+  try {
+    const { invoke } = await import('@tauri-apps/api/core')
+    const state = await invoke('get_local_image_state')
+    if (state) {
+      localImageFolders = new Set(state.folders || [])
+      localSeriesIcons = new Set(state.seriesIcons || [])
+      runtimeDataOrigin = state.dataOrigin || ''
+      runtimeImgCnOrigin = state.imgCnOrigin || ''
+      runtimeImgGlobalOrigin = state.imgGlobalOrigin || ''
+    }
+  } catch {
+    // Fallback silently to default CDN origins
+  }
+}
 
 export const getImageRevision = (prefix, filenameWithoutExt) =>
   imageRevisions[`${prefix}/${filenameWithoutExt}`] || ''
@@ -83,7 +113,10 @@ const fetchJsonOrNull = async (url) => {
 export const initLocalRemoteData = async () => {
   if (!IS_TAURI_BUILD) return
 
-  const manifest = await fetchJsonOrNull(`${resolveDataUrl('data-manifest.json')}?mode=local`)
+  const [manifest] = await Promise.all([
+    fetchJsonOrNull(`${resolveDataUrl('data-manifest.json')}?mode=local`),
+    refreshLocalImageState(),
+  ])
   if (!manifest) return
 
   const [bundle, revisions] = await Promise.all([

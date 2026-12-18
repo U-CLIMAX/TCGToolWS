@@ -50,6 +50,16 @@ pub struct OfflineSearchRecord {
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct LocalImageState {
+    pub folders: Vec<String>,
+    pub series_icons: Vec<String>,
+    pub data_origin: String,
+    pub img_cn_origin: String,
+    pub img_global_origin: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CacheStats {
     pub pinned_series: Vec<PinnedSeriesRecord>,
     pub offline_search: Vec<OfflineSearchRecord>,
@@ -132,6 +142,8 @@ impl CacheGateway {
             .timeout(Duration::from_secs(45))
             .tcp_keepalive(Some(Duration::from_secs(15)))
             .pool_idle_timeout(Some(Duration::from_secs(60)))
+            .pool_max_idle_per_host(16)
+            .http2_adaptive_window(true)
             .build()
             .map_err(|e| e.to_string())?;
 
@@ -516,6 +528,36 @@ impl CacheGateway {
         Ok(len)
     }
 
+    pub fn local_image_state(&self) -> LocalImageState {
+        let mut folders = Vec::new();
+        if let Ok(entries) = std::fs::read_dir(&self.images_data_dir) {
+            for entry in entries.flatten() {
+                if entry.file_type().is_ok_and(|ft| ft.is_dir()) {
+                    folders.push(entry.file_name().to_string_lossy().to_lowercase());
+                }
+            }
+        }
+        let mut series_icons = Vec::new();
+        let icons_dir = self.data_dir.join("series-icons").join("original");
+        if let Ok(entries) = std::fs::read_dir(&icons_dir) {
+            for entry in entries.flatten() {
+                if entry.file_type().is_ok_and(|ft| ft.is_file()) {
+                    let name = entry.file_name().to_string_lossy().to_lowercase();
+                    if let Some(stem) = name.strip_suffix(".webp") {
+                        series_icons.push(stem.to_string());
+                    }
+                }
+            }
+        }
+        LocalImageState {
+            folders,
+            series_icons,
+            data_origin: self.data_origin.clone(),
+            img_cn_origin: self.img_cn_origin.clone(),
+            img_global_origin: self.img_global_origin.clone(),
+        }
+    }
+
     pub fn compute_cache_stats(&self) -> CacheStats {
         let mut pinned_list: Vec<PinnedSeriesRecord> = self
             .pinned
@@ -700,6 +742,15 @@ impl CacheGateway {
                 .filter(|p| !remaining_prefixes.contains(p))
                 .collect();
 
+            if is_safe_segment(series_id) {
+                let icon_path = self
+                    .data_dir
+                    .join("series-icons")
+                    .join("original")
+                    .join(format!("{series_id}.webp"));
+                let _ = std::fs::remove_file(&icon_path);
+            }
+
             if !target_prefixes.is_empty() {
                 // Remove exclusive image folders
                 if let Ok(entries) = std::fs::read_dir(&self.images_data_dir) {
@@ -803,6 +854,11 @@ impl CacheGateway {
 }
 
 // --- Tauri Commands ---
+
+#[tauri::command]
+pub fn get_local_image_state(gateway: State<'_, Arc<CacheGateway>>) -> LocalImageState {
+    gateway.local_image_state()
+}
 
 #[tauri::command]
 pub async fn get_cache_stats(gateway: State<'_, Arc<CacheGateway>>) -> Result<CacheStats, String> {
@@ -1199,7 +1255,6 @@ fn is_boot_metadata_path(rel: &str) -> bool {
         || rel.starts_with("maps-bundle.")
         || rel.starts_with("image-revisions.")
         || rel.starts_with("card-db-manifest-")
-        || rel.starts_with("series-icons/")
 }
 
 fn normalize_card_data_stem(stem: &str) -> String {

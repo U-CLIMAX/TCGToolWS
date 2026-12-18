@@ -9,12 +9,8 @@
       :class="isCompact ? 'mb-1 rounded-2lg' : 'mb-2 rounded-xl'"
     >
       <CardImage
-        :src="resolveDataUrl(`series-icons/original/${encodeURIComponent(seriesData.id)}.webp`)"
-        :blur="
-          IS_TAURI_BUILD
-            ? ''
-            : resolveDataUrl(`series-icons/blur/${encodeURIComponent(seriesData.id)}.webp`)
-        "
+        :src="seriesIconUrl"
+        :blur="IS_TAURI_BUILD ? '' : `/series-icons/blur/${encodeURIComponent(seriesData.id)}.webp`"
         aspect-ratio="1"
         :rounded="isCompact ? '2lg' : 'xl'"
         class="series-image preload-img"
@@ -70,8 +66,9 @@
 import { computed } from 'vue'
 import { useUIStore } from '@/stores/ui'
 import { IS_TAURI_BUILD, resolveDataUrl } from '@/utils/assetUrl'
+import { getTauriDataOrigin, hasLocalSeriesIcon } from '@/utils/remoteData'
 
-defineProps({
+const props = defineProps({
   seriesName: {
     type: String,
     required: true,
@@ -88,6 +85,15 @@ defineProps({
 
 const uiStore = useUIStore()
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
+
+const seriesIconUrl = computed(() => {
+  const encoded = encodeURIComponent(props.seriesData.id)
+  if (!IS_TAURI_BUILD) return `/series-icons/original/${encoded}.webp`
+  if (hasLocalSeriesIcon(props.seriesData.id)) {
+    return resolveDataUrl(`series-icons/original/${encoded}.webp`)
+  }
+  return `${getTauriDataOrigin()}/series-icons/original/${encoded}.webp`
+})
 </script>
 
 <style scoped>

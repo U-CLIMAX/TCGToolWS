@@ -3,7 +3,11 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { isTauri } from '@/utils/isTauri'
 import { resolveDataUrl } from '@/utils/assetUrl'
-import { getImageRevision, getSeriesRevisionsDigest } from '@/utils/remoteData'
+import {
+  getImageRevision,
+  getSeriesRevisionsDigest,
+  refreshLocalImageState,
+} from '@/utils/remoteData'
 import { loadCardDataManifest } from '@/stores/filter'
 import { seriesMap } from '@/maps/series-map'
 import { useUIStore } from '@/stores/ui'
@@ -150,7 +154,7 @@ export const refreshCacheStats = async () => {
   if (!isTauri) return cacheStats.value
   isLoadingStats.value = true
   try {
-    const stats = await invoke('get_cache_stats')
+    const [stats] = await Promise.all([invoke('get_cache_stats'), refreshLocalImageState()])
     cacheStats.value = stats
 
     const tasks = []

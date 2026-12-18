@@ -31,6 +31,7 @@ pub fn run() {
             updater::download_and_install_update,
             updater::cancel_client_update,
             updater::reset_client_update_cancel,
+            cache_gateway::get_local_image_state,
             cache_gateway::get_cache_stats,
             cache_gateway::cache_series_offline,
             cache_gateway::cache_global_search_offline,
@@ -53,6 +54,7 @@ pub fn run() {
     let builder = builder
         .plugin(tauri_plugin_webview_upgrade::init())
         .invoke_handler(tauri::generate_handler![
+            cache_gateway::get_local_image_state,
             cache_gateway::get_cache_stats,
             cache_gateway::cache_series_offline,
             cache_gateway::cache_global_search_offline,
