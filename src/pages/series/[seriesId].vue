@@ -123,7 +123,6 @@
           :header-offset-height="headerOffsetHeight"
           :is-table-mode-active="isTableModeActive"
           :is-external-modal-visible="isDeckModalVisible"
-          margin="300"
           class="flex-grow-1 themed-scrollbar px-4"
           :style="{ '--sb-margin-top': `${headerOffsetHeight + 20}px` }"
         />

@@ -88,8 +88,6 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import CardImage from '@/components/card/CardImage.vue'
 
 const props = defineProps({
@@ -102,12 +100,10 @@ const props = defineProps({
   hasBackgroundImage: { type: Boolean, default: false },
   isTouch: { type: Boolean, default: false },
   smAndDown: { type: Boolean, default: false },
+  isGlobalSearch: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['show-details', 'add-card', 'remove-card', 'deck-full'])
-
-const route = useRoute()
-const isGlobalSearch = computed(() => route?.name === 'GlobalSearch')
 
 const handleCardClick = () => {
   if (!props.card) return
@@ -131,8 +127,7 @@ const handleCardClick = () => {
 
 <style scoped>
 .detail-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 380px;
+  contain: layout style;
   position: relative;
   color: rgb(var(--v-theme-on-surface));
   transition:

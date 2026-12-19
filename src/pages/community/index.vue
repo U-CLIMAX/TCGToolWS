@@ -1,275 +1,239 @@
 <template>
   <v-container fluid class="community-view h-100 pa-0 d-flex flex-column">
-    <v-infinite-scroll
-      ref="infiniteScrollRef"
+    <VirtualGrid
+      ref="virtualGridRef"
+      :items="gridItems"
+      item-key="id"
+      :resolve-grid="resolveCommunityGrid"
+      :estimate-row-height="estimateCommunityRowHeight"
+      content-class="v-container pt-4 px-3"
+      :grid-class="{ 'filtering-fade': isFiltering }"
       class="h-100 themed-scrollbar py-4"
       :style="{ '--sb-margin-top': '27px' }"
-      :onLoad="loadMore"
-      :empty-text="''"
     >
-      <!-- Header Area -->
-      <v-container class="pa-0 flex-grow-0" :class="{ 'mt-4': smAndUp }">
-        <div class="d-flex justify-center px-3">
-          <v-row class="w-100">
-            <v-col cols="12">
-              <div
-                class="header-section d-flex align-center mb-8"
-                :class="smAndUp ? 'ga-4' : 'ga-3 mb-4'"
-              >
-                <v-avatar
-                  color="light-blue-accent-3"
-                  :size="smAndUp ? 77 : 56"
-                  class="rounded-circle shadow-sm pa-2"
+      <template #before>
+        <!-- Header Area -->
+        <v-container class="pa-0 flex-grow-0" :class="{ 'mt-4': smAndUp }">
+          <div class="d-flex justify-center px-3">
+            <v-row class="w-100">
+              <v-col cols="12">
+                <div
+                  class="header-section d-flex align-center mb-8"
+                  :class="smAndUp ? 'ga-4' : 'ga-3 mb-4'"
                 >
-                  <v-icon :icon="crowdIcon" class="w-100 h-100" />
-                </v-avatar>
-                <div>
-                  <h1 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-weight-bold mb-1">
-                    WS 玩家社群查询
-                  </h1>
-                  <p :class="smAndUp ? 'text-subtitle-1' : 'text-body-2'">
-                    查看 ws 玩家与店家交流群信息
-                  </p>
-                  <div class="text-caption text-medium-emphasis mt-n1" style="opacity: 0.8">
-                    数据来源：银龙的TCG上位搬运
+                  <v-avatar
+                    color="light-blue-accent-3"
+                    :size="smAndUp ? 77 : 56"
+                    class="rounded-circle shadow-sm pa-2"
+                  >
+                    <v-icon :icon="crowdIcon" class="w-100 h-100" />
+                  </v-avatar>
+                  <div>
+                    <h1 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-weight-bold mb-1">
+                      WS 玩家社群查询
+                    </h1>
+                    <p :class="smAndUp ? 'text-subtitle-1' : 'text-body-2'">
+                      查看 ws 玩家与店家交流群信息
+                    </p>
+                    <div class="text-caption text-medium-emphasis mt-n1" style="opacity: 0.8">
+                      数据来源：银龙的TCG上位搬运
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <!-- Search & Filter -->
-              <div class="w-100 py-4">
-                <!-- Text Search -->
-                <v-row class="mb-4">
-                  <v-col cols="12" sm="6" xl="3">
-                    <v-text-field
-                      v-model="filters.search"
-                      placeholder="搜索群聊名称"
-                      variant="outlined"
-                      flat
-                      rounded="pill"
-                      color="primary"
-                      hide-details
-                      clearable
-                      @update:model-value="handleSearch"
-                    >
-                      <template #prepend-inner>
-                        <v-icon color="primary" icon="i-mdi:magnify" />
-                      </template>
-                    </v-text-field>
-                  </v-col>
-                </v-row>
+                <!-- Search & Filter -->
+                <div class="w-100 py-4">
+                  <v-row class="mb-4">
+                    <v-col cols="12" sm="6" xl="3">
+                      <v-text-field
+                        v-model="filters.search"
+                        placeholder="搜索群聊名称"
+                        variant="outlined"
+                        flat
+                        rounded="pill"
+                        color="primary"
+                        hide-details
+                        clearable
+                        @update:model-value="handleSearch"
+                      >
+                        <template #prepend-inner>
+                          <v-icon color="primary" icon="i-mdi:magnify" />
+                        </template>
+                      </v-text-field>
+                    </v-col>
+                  </v-row>
 
-                <v-row dense class="align-center ga-2">
-                  <v-col cols="12" sm="5" md="3" xl="2">
-                    <div
-                      class="d-flex align-center pa-1 border-md border-primary rounded-pill pa-2"
-                    >
-                      <div class="d-flex align-center px-6 flex-shrink-0 ga-2">
-                        <v-icon icon="i-mdi:map-marker-outline" class="text-medium-emphasis" />
-                        <span class="text-body-1 text-medium-emphasis">省市</span>
+                  <v-row dense class="align-center ga-2">
+                    <v-col cols="12" sm="5" md="3" xl="2">
+                      <div
+                        class="d-flex align-center pa-1 border-md border-primary rounded-pill pa-2"
+                      >
+                        <div class="d-flex align-center px-6 flex-shrink-0 ga-2">
+                          <v-icon icon="i-mdi:map-marker-outline" class="text-medium-emphasis" />
+                          <span class="text-body-1 text-medium-emphasis">省市</span>
+                        </div>
+
+                        <v-autocomplete
+                          v-model="filters.province"
+                          :items="provinces"
+                          label="全国"
+                          variant="solo"
+                          flat
+                          rounded="pill"
+                          density="compact"
+                          hide-details
+                          clearable
+                          bg-color="primary"
+                          :menu-props="uiStore.menuProps"
+                          @update:model-value="handleProvinceChange"
+                        />
                       </div>
+                    </v-col>
 
+                    <v-col cols="12" sm="3" md="2" xl="1">
                       <v-autocomplete
-                        v-model="filters.province"
-                        :items="provinces"
-                        label="全国"
-                        variant="solo"
+                        v-model="filters.city"
+                        :items="cities"
+                        label="城市"
+                        variant="solo-filled"
                         flat
                         rounded="pill"
                         density="compact"
                         hide-details
                         clearable
-                        bg-color="primary"
+                        :bg-color="isDark ? 'grey-lighten-2' : 'grey-lighten-3'"
+                        :disabled="!filters.province || cities.length === 0"
                         :menu-props="uiStore.menuProps"
-                        @update:model-value="handleProvinceChange"
+                        @update:model-value="handleCityChange"
                       />
-                    </div>
-                  </v-col>
+                    </v-col>
 
-                  <!-- City Filter -->
-                  <v-col cols="12" sm="3" md="2" xl="1">
-                    <v-autocomplete
-                      v-model="filters.city"
-                      :items="cities"
-                      label="城市"
-                      variant="solo-filled"
-                      flat
-                      rounded="pill"
-                      density="compact"
-                      hide-details
-                      clearable
-                      :bg-color="
-                        theme.global.current.value.dark ? 'grey-lighten-2' : 'grey-lighten-3'
-                      "
-                      :disabled="!filters.province || cities.length === 0"
-                      :menu-props="uiStore.menuProps"
-                      @update:model-value="handleCityChange"
-                    />
-                  </v-col>
-
-                  <!-- District Filter -->
-                  <v-col cols="12" sm="3" md="2" xl="1" class="flex-grow-1">
-                    <v-autocomplete
-                      v-model="filters.district"
-                      :items="districts"
-                      label="区域"
-                      variant="solo-filled"
-                      flat
-                      rounded="pill"
-                      density="compact"
-                      hide-details
-                      clearable
-                      :bg-color="
-                        theme.global.current.value.dark ? 'grey-lighten-4' : 'grey-lighten-3'
-                      "
-                      :disabled="
-                        !filters.province ||
-                        (cities.length > 0 && !filters.city) ||
-                        districts.length === 0
-                      "
-                      :menu-props="uiStore.menuProps"
-                      @update:model-value="handleSearch"
-                    />
-                  </v-col>
-                </v-row>
-              </div>
-            </v-col>
-          </v-row>
-        </div>
-      </v-container>
-
-      <!-- Content Area -->
-      <v-container class="pt-4 px-3">
-        <v-row class="position-relative">
-          <!-- ===== 问卷调查卡片 (始终在最前，不参与任何过滤与过渡动画，避免高度跳动) ===== -->
-          <v-col
-            cols="12"
-            sm="6"
-            md="4"
-            lg="3"
-            xl="2"
-            :class="smAndDown ? 'py-1' : 'py-3'"
-            class="d-flex"
-          >
-            <v-card
-              height="160"
-              class="position-relative overflow-hidden survey-card w-100"
-              rounded="xl"
-              elevation="0"
-            >
-              <v-card-text class="pa-5 d-flex flex-column h-100 position-relative z-1">
-                <!-- Top row -->
-                <div class="d-flex justify-space-between align-start mb-1">
-                  <div>
-                    <div class="text-h6 font-weight-bold text-white mb-1">填写问卷</div>
-                    <div class="text-white">用于上传群组信息</div>
-                  </div>
-                  <v-icon color="white" size="13" class="pt-3" icon="i-mdi:arrow-collapse-up" />
+                    <v-col cols="12" sm="3" md="2" xl="1" class="flex-grow-1">
+                      <v-autocomplete
+                        v-model="filters.district"
+                        :items="districts"
+                        label="区域"
+                        variant="solo-filled"
+                        flat
+                        rounded="pill"
+                        density="compact"
+                        hide-details
+                        clearable
+                        :bg-color="isDark ? 'grey-lighten-4' : 'grey-lighten-3'"
+                        :disabled="
+                          !filters.province ||
+                          (cities.length > 0 && !filters.city) ||
+                          districts.length === 0
+                        "
+                        :menu-props="uiStore.menuProps"
+                        @update:model-value="handleSearch"
+                      />
+                    </v-col>
+                  </v-row>
                 </div>
-
-                <!-- Bottom row -->
-                <div class="mt-auto d-flex justify-space-between align-end">
-                  <div class="text-caption text-white pr-3 my-auto">
-                    各地区TCG社群团体联系方式收集表
-                  </div>
-                  <v-btn
-                    elevation="2"
-                    rounded="pill"
-                    color="white"
-                    slim
-                    @click.prevent="openSurvey"
-                  >
-                    <v-icon color="primary" size="32" icon="i-mdi:arrow-right-thin" />
-                  </v-btn>
-                </div>
-              </v-card-text>
-            </v-card>
-          </v-col>
-
-          <!-- ===== 其它社区卡片 (使用平滑淡入淡出切換) ===== -->
-          <div :class="{ 'filtering-fade': isFiltering }" class="cards-grid-container">
-            <v-col
-              v-for="item in displayItems"
-              :key="item.id"
-              cols="12"
-              sm="6"
-              md="4"
-              lg="3"
-              xl="2"
-              :class="smAndDown ? 'py-1' : 'py-3'"
-              class="d-flex"
-            >
-              <div
-                class="community-card bg-surface position-relative overflow-hidden w-100 rounded-xl"
-                :class="{ 'glass-card': hasBackgroundImage }"
-                style="height: 160px"
-              >
-                <i
-                  :class="[
-                    getContactIcon(item.contactType),
-                    'bg-watermark-icon',
-                    theme.global.current.value.dark ? 'text-grey-darken-1' : 'text-grey-lighten-1',
-                  ]"
-                  aria-hidden="true"
-                />
-
-                <div class="pa-4 d-flex flex-column h-100 position-relative z-1">
-                  <div class="d-flex ga-2 mb-2">
-                    <span class="community-chip">{{ item.province }}</span>
-                    <span v-if="item.district" class="community-chip">{{ item.district }}</span>
-                  </div>
-
-                  <div class="mb-6">
-                    <div
-                      class="text-subtitle-1 font-weight-bold text-medium-emphasis pr-4"
-                      style="line-height: 1.2"
-                    >
-                      {{ item.name }}
-                    </div>
-                  </div>
-
-                  <div
-                    class="rounded-lg pa-2 mt-auto d-flex align-center position-relative community-contact-bar"
-                  >
-                    <div class="flex-grow-1 overflow-hidden px-1">
-                      <div
-                        class="text-caption text-medium-emphasis"
-                        style="font-size: 10px !important"
-                      >
-                        {{ getContactLabel(item.contactType) }}
-                      </div>
-                      <div class="text-h6 text-truncate text-medium-emphasis font-DINCond">
-                        {{ item.contactInfo }}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      class="community-copy-btn"
-                      title="复制联系方式"
-                      aria-label="复制联系方式"
-                      @click="copyContact(item.contactInfo)"
-                    >
-                      <i class="i-mdi:content-copy" style="font-size: 16px" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </v-col>
+              </v-col>
+            </v-row>
           </div>
-        </v-row>
+        </v-container>
+      </template>
 
-        <div v-if="displayItems.length === 0" class="text-center text-medium-emphasis mt-10">
+      <template #default="{ item }">
+        <!-- 问卷调查卡片 (始终在首位) -->
+        <v-card
+          v-if="item.__isSurvey"
+          height="160"
+          class="position-relative overflow-hidden survey-card w-100"
+          rounded="xl"
+          elevation="0"
+        >
+          <v-card-text class="pa-5 d-flex flex-column h-100 position-relative z-1">
+            <div class="d-flex justify-space-between align-start mb-1">
+              <div>
+                <div class="text-h6 font-weight-bold text-white mb-1">填写问卷</div>
+                <div class="text-white">用于上传群组信息</div>
+              </div>
+              <v-icon color="white" size="13" class="pt-3" icon="i-mdi:arrow-collapse-up" />
+            </div>
+
+            <div class="mt-auto d-flex justify-space-between align-end">
+              <div class="text-caption text-white pr-3 my-auto">
+                各地区TCG社群团体联系方式收集表
+              </div>
+              <v-btn elevation="2" rounded="pill" color="white" slim @click.prevent="openSurvey">
+                <v-icon color="primary" size="32" icon="i-mdi:arrow-right-thin" />
+              </v-btn>
+            </div>
+          </v-card-text>
+        </v-card>
+
+        <!-- 社区卡片 -->
+        <div
+          v-else
+          class="community-card bg-surface position-relative overflow-hidden w-100 rounded-xl"
+          :class="{ 'glass-card': hasBackgroundImage }"
+        >
+          <i
+            :class="[
+              item.contactIcon,
+              'bg-watermark-icon',
+              isDark ? 'text-grey-darken-1' : 'text-grey-lighten-1',
+            ]"
+            aria-hidden="true"
+          />
+
+          <div class="pa-4 d-flex flex-column h-100 position-relative z-1">
+            <div class="d-flex ga-2 mb-2">
+              <span class="community-chip">{{ item.province }}</span>
+              <span v-if="item.district" class="community-chip">{{ item.district }}</span>
+            </div>
+
+            <div class="mb-6">
+              <div
+                class="text-subtitle-1 font-weight-bold text-medium-emphasis pr-4"
+                style="line-height: 1.2"
+              >
+                {{ item.name }}
+              </div>
+            </div>
+
+            <div
+              class="rounded-lg pa-2 mt-auto d-flex align-center position-relative community-contact-bar"
+            >
+              <div class="flex-grow-1 overflow-hidden px-1">
+                <div class="text-caption text-medium-emphasis" style="font-size: 10px !important">
+                  {{ item.contactLabel }}
+                </div>
+                <div class="text-h6 text-truncate text-medium-emphasis font-DINCond">
+                  {{ item.contactInfo }}
+                </div>
+              </div>
+              <button
+                type="button"
+                class="community-copy-btn"
+                title="复制联系方式"
+                aria-label="复制联系方式"
+                @click="copyContact(item.contactInfo)"
+              >
+                <i class="i-mdi:content-copy" style="font-size: 16px" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <template #after>
+        <div v-if="filteredAllItems.length === 0" class="text-center text-medium-emphasis mt-10">
           暂无符合条件的社区信息
         </div>
-      </v-container>
-    </v-infinite-scroll>
+      </template>
+    </VirtualGrid>
 
     <BackToTopButton :scroll-container="scrollContainer" />
   </v-container>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onUnmounted } from 'vue'
 import { useDisplay, useTheme } from 'vuetify'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
@@ -298,33 +262,21 @@ useHead({
   link: [{ rel: 'canonical', href: `${siteUrl}/community` }],
 })
 
-const uiStore = useUIStore()
-const theme = useTheme()
-const { smAndUp, smAndDown } = useDisplay()
-const { triggerSnackbar } = useSnackbar()
-
-// 问卷
 const SURVEY_URL = 'https://docs.qq.com/form/page/DYUtZZ0V0dU9mcWtB'
+const SURVEY_ITEM = Object.freeze({ __isSurvey: true, id: '__survey__' })
 
-const openSurvey = () => {
-  window.open(SURVEY_URL, '_blank', 'noopener,noreferrer')
+const getContactIcon = (type) => {
+  if (type.includes('QQ')) return 'i-mdi:qqchat'
+  if (type.includes('微信')) return 'i-mdi:wechat'
+  return 'i-mdi:account-box-outline'
 }
 
-const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
+const getContactLabel = (type) => {
+  if (type.includes('QQ')) return 'QQ 群号'
+  if (type.includes('微信')) return '微信群号'
+  return type
+}
 
-const infiniteScrollRef = ref(null)
-const scrollContainer = ref(null)
-const page = ref(1)
-const pageSize = 20
-
-const filters = ref({
-  province: null,
-  city: null,
-  district: null,
-  search: '',
-})
-
-// Parse CSV
 const parseCSV = () => {
   const lines = rawCSV.split('\n')
   const items = []
@@ -333,82 +285,105 @@ const parseCSV = () => {
     if (!line) continue
     const values = line.split(',')
     if (values.length < 6) continue
+    const contactType = values[4]
     items.push({
       id: `${values[3]}-${values[5]}-${i}`,
       province: values[0],
       city: values[1],
       district: values[2],
       name: values[3],
-      contactType: values[4],
+      _nameLower: values[3].toLowerCase(),
+      contactIcon: getContactIcon(contactType),
+      contactLabel: getContactLabel(contactType),
       contactInfo: values[5],
     })
   }
   return items
 }
 
-const initialItems = parseCSV()
-const allItems = ref(initialItems)
-const displayItems = ref(initialItems.slice(0, pageSize))
+// Parse CSV once at module load (static data never mutates)
+const allItems = parseCSV()
+const provinces = Array.from(new Set(allItems.map((i) => i.province).filter(Boolean))).sort()
 
-const provinces = computed(() => {
-  const set = new Set(allItems.value.map((item) => item.province).filter(Boolean))
-  return Array.from(set).sort()
+const uiStore = useUIStore()
+const theme = useTheme()
+const { smAndUp } = useDisplay()
+const { triggerSnackbar } = useSnackbar()
+
+const isDark = computed(() => theme.global.current.value.dark)
+const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
+
+const virtualGridRef = ref(null)
+const scrollContainer = computed(() => virtualGridRef.value?.scrollEl || null)
+
+const filters = ref({
+  province: null,
+  city: null,
+  district: null,
+  search: '',
 })
 
 const cities = computed(() => {
-  if (!filters.value.province) return []
-  const set = new Set(
-    allItems.value
-      .filter((item) => item.province === filters.value.province)
-      .map((item) => item.city)
-      .filter(Boolean)
-  )
+  const prov = filters.value.province
+  if (!prov) return []
+  const set = new Set()
+  for (let i = 0; i < allItems.length; i++) {
+    const item = allItems[i]
+    if (item.province === prov && item.city) set.add(item.city)
+  }
   return Array.from(set).sort()
 })
 
 const districts = computed(() => {
-  if (!filters.value.province) return []
-  // 如果当前省份有城市列表，则必须选择城市
-  if (cities.value.length > 0 && !filters.value.city) return []
-
-  const set = new Set(
-    allItems.value
-      .filter((item) => {
-        const provinceMatch = item.province === filters.value.province
-        const cityMatch = cities.value.length > 0 ? item.city === filters.value.city : true
-        return provinceMatch && cityMatch
-      })
-      .map((item) => item.district)
-      .filter(Boolean)
-  )
+  const prov = filters.value.province
+  if (!prov) return []
+  const hasCities = cities.value.length > 0
+  const city = filters.value.city
+  if (hasCities && !city) return []
+  const set = new Set()
+  for (let i = 0; i < allItems.length; i++) {
+    const item = allItems[i]
+    if (item.province === prov && (!hasCities || item.city === city) && item.district) {
+      set.add(item.district)
+    }
+  }
   return Array.from(set).sort()
 })
 
 const filteredAllItems = computed(() => {
-  return allItems.value.filter((item) => {
-    if (filters.value.province && item.province !== filters.value.province) return false
-    if (filters.value.city && item.city !== filters.value.city) return false
-    if (filters.value.district && item.district !== filters.value.district) return false
-    if (filters.value.search) {
-      const searchLower = filters.value.search.toLowerCase()
-      if (!item.name.toLowerCase().includes(searchLower)) return false
-    }
+  const { province, city, district, search } = filters.value
+  const searchLower = search ? search.toLowerCase() : ''
+  return allItems.filter((item) => {
+    if (province && item.province !== province) return false
+    if (city && item.city !== city) return false
+    if (district && item.district !== district) return false
+    if (searchLower && !item._nameLower.includes(searchLower)) return false
     return true
   })
 })
 
+const gridItems = computed(() => [SURVEY_ITEM, ...filteredAllItems.value])
+
+const resolveCommunityGrid = (_containerWidth, viewportWidth) => {
+  if (viewportWidth >= 1920) return { cols: 6, gap: 24 }
+  if (viewportWidth >= 1280) return { cols: 4, gap: 24 }
+  if (viewportWidth >= 960) return { cols: 3, gap: 24 }
+  if (viewportWidth >= 600) return { cols: 2, gap: 8 }
+  return { cols: 1, gap: 8 }
+}
+
+const estimateCommunityRowHeight = () => 160
+
 const isFiltering = ref(false)
+let filterTimer = null
 
 const handleSearch = () => {
   isFiltering.value = true
-  setTimeout(() => {
-    page.value = 1
-    displayItems.value = filteredAllItems.value.slice(0, pageSize)
-    nextTick(() => {
-      infiniteScrollRef.value?.reset()
-      infiniteScrollRef.value?.$el.scrollTo({ top: 0, behavior: 'instant' })
-      isFiltering.value = false
-    })
+  if (filterTimer) clearTimeout(filterTimer)
+  filterTimer = setTimeout(() => {
+    virtualGridRef.value?.reset()
+    isFiltering.value = false
+    filterTimer = null
   }, 120)
 }
 
@@ -423,32 +398,8 @@ const handleCityChange = () => {
   handleSearch()
 }
 
-const loadMore = async ({ done }) => {
-  if (displayItems.value.length < filteredAllItems.value.length) {
-    const start = page.value * pageSize
-    const end = start + pageSize
-    const nextBatch = filteredAllItems.value.slice(start, end)
-    await new Promise((resolve) => setTimeout(resolve, 100))
-    displayItems.value.push(...nextBatch)
-    page.value++
-    done('ok')
-  } else {
-    done('empty')
-  }
-}
-
-// ✅ 使用 getContactIcon() 根据联系类型返回对应图标
-const getContactIcon = (type) => {
-  if (type.includes('QQ')) return 'i-mdi:qqchat'
-  if (type.includes('微信')) return 'i-mdi:wechat'
-  return 'i-mdi:account-box-outline'
-}
-
-// ✅ 根据联系类型返回友好标签
-const getContactLabel = (type) => {
-  if (type.includes('QQ')) return 'QQ 群号'
-  if (type.includes('微信')) return '微信群号'
-  return type
+const openSurvey = () => {
+  window.open(SURVEY_URL, '_blank', 'noopener,noreferrer')
 }
 
 const copyContact = async (info) => {
@@ -461,10 +412,8 @@ const copyContact = async (info) => {
   }
 }
 
-onMounted(() => {
-  nextTick(() => {
-    scrollContainer.value = infiniteScrollRef.value?.$el
-  })
+onUnmounted(() => {
+  if (filterTimer) clearTimeout(filterTimer)
 })
 </script>
 
@@ -495,7 +444,6 @@ onMounted(() => {
   transform: scaleX(0.85);
 }
 
-/* ── 问卷卡片样式 ── */
 .survey-card {
   background: linear-gradient(90deg, #1a0455 0%, #010645 100%) !important;
   cursor: pointer;
@@ -506,21 +454,9 @@ onMounted(() => {
     0 1px 4px rgba(0, 0, 0, 0.2) !important;
 }
 
-.cards-grid-container {
-  display: contents;
-}
-
-.cards-grid-container > * {
-  transition:
-    opacity 0.2s cubic-bezier(0.25, 0.8, 0.25, 1),
-    transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .community-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 160px;
+  height: 160px;
+  contain: layout style;
 }
 
 .community-chip {
@@ -569,9 +505,12 @@ onMounted(() => {
   transform: scale(0.92);
 }
 
-.filtering-fade > * {
-  opacity: 0 !important;
-  transform: translateY(8px) !important;
+.filtering-fade :deep(.virtual-grid-item:not([data-vg-key='__survey__'])) {
+  opacity: 0;
+  transform: translateY(8px);
   pointer-events: none;
+  transition:
+    opacity 0.2s cubic-bezier(0.25, 0.8, 0.25, 1),
+    transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 </style>

@@ -110,7 +110,6 @@
           :is-table-mode-active="isTableModeActive"
           :empty-text="currentEmptyText"
           key="global-search-list"
-          margin=" 300"
           class="flex-grow-1 themed-scrollbar pl-4 pr-4"
           :style="{ '--sb-margin-top': `${headerOffsetHeight + 20}px` }"
         />

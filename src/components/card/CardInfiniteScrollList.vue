@@ -9,68 +9,40 @@
     </div>
   </v-container>
 
-  <v-infinite-scroll
+  <VirtualGrid
     v-else
-    ref="infiniteScrollRef"
-    class="overflow-x-hidden py-4"
+    ref="virtualGridRef"
+    :items="cards"
+    item-key="id"
+    :resolve-grid="resolveGrid"
+    :estimate-row-height="estimateRowHeight"
+    :top-offset="headerOffsetHeight + 1"
+    item-class="d-flex justify-center"
+    class="py-4"
     :class="{
-      'hide-loader': shouldHideLoader,
       'gallery-content--hidden': isTauri && !smAndUp && (isModalVisible || isExternalModalVisible),
     }"
-    @load="load"
-    empty-text=""
-    :margin="margin"
     :="$attrs"
   >
-    <TransitionGroup
-      :name="isTransitionActive ? 'card-transition' : ''"
-      :css="isTransitionActive"
-      tag="div"
-      class="card-grid-container"
-      :class="{
-        'freeze-layout': isLayoutFrozen,
-        'table-mode-grid': isTableMode,
-      }"
-      :style="{
-        paddingTop: `${headerOffsetHeight + 1}px`,
-        gridTemplateColumns: frozenColumns,
-      }"
-    >
-      <div
-        v-for="card in displayedCards"
-        :key="card.id"
-        v-memo="[
-          card.id,
-          cardCounts[card.id] || 0,
-          cardPrices[card.id] || null,
-          isTableMode,
-          isDeckFull,
-          uiStore.cardClickMode,
-          hasBackgroundImage,
-          isTouch,
-          smAndDown,
-        ]"
-        class="d-flex justify-center"
-        :data-card-id="card.id"
-      >
-        <CardTemplate
-          :card="card"
-          :is-table-mode="isTableMode"
-          :card-count="cardCounts[card.id] || 0"
-          :card-price="cardPrices[card.id] || null"
-          :is-deck-full="isDeckFull"
-          :card-click-mode="uiStore.cardClickMode"
-          :has-background-image="hasBackgroundImage"
-          :is-touch="isTouch"
-          :sm-and-down="smAndDown"
-          @show-details="onShowDetails"
-          @add-card="deckStore.addCard"
-          @remove-card="deckStore.removeCard"
-          @deck-full="uiStore.cardClickMode = 'none'"
-        />
-      </div>
-    </TransitionGroup>
-  </v-infinite-scroll>
+    <template #default="{ item: card }">
+      <CardTemplate
+        :card="card"
+        :is-table-mode="isTableMode"
+        :card-count="deckStore.cardsInDeck[card.id]?.quantity || 0"
+        :card-price="getPrice(card)"
+        :is-deck-full="isDeckFull"
+        :card-click-mode="uiStore.cardClickMode"
+        :has-background-image="hasBackgroundImage"
+        :is-touch="isTouch"
+        :sm-and-down="smAndDown"
+        :is-global-search="isGlobalSearch"
+        @show-details="onShowDetails"
+        @add-card="deckStore.addCard"
+        @remove-card="deckStore.removeCard"
+        @deck-full="onDeckFull"
+      />
+    </template>
+  </VirtualGrid>
 
   <v-dialog
     v-model="isModalVisible"
@@ -85,13 +57,12 @@
       :card="selectedCardData?.card || {}"
       :price="selectedCardData?.price || null"
       :price-update-times="selectedCardData?.priceUpdateTimes || null"
-      :showActions="$route.name === 'GlobalSearch' ? false : true"
+      :showActions="!isGlobalSearch"
       :card-index="selectedCardIndex"
-      :total-cards="displayedCards.length"
+      :total-cards="cards.length"
       @close="isModalVisible = false"
       @show-new-card="onShowNewCard"
       @prev-card="onPrevCard"
-      @load-more="load({ done: () => {} })"
       @next-card="onNextCard"
     />
   </v-dialog>
@@ -100,8 +71,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onUnmounted, nextTick, watch } from 'vue'
+import { ref, computed, toRef, nextTick, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useDisplay } from 'vuetify'
+import { storeToRefs } from 'pinia'
 import { getCardSeriesId } from '@/utils/card'
 import { useCardNavigation } from '@/composables/useCardNavigation.js'
 import { useUIStore } from '@/stores/ui'
@@ -110,118 +83,58 @@ import { useDeckStore } from '@/stores/deck'
 import { useAuthStore } from '@/stores/auth'
 import { useDevice } from '@/composables/useDevice'
 import { isTauri } from '@/utils/isTauri'
-import { storeToRefs } from 'pinia'
 
 const props = defineProps({
-  cards: {
-    type: Array,
-    required: true,
-  },
-  itemsPerLoad: {
-    type: Number,
-    default: 24,
-  },
-  emptyText: {
-    type: String,
-    default: '~没有更多卡片~',
-  },
-  margin: {
-    type: [String, Number],
-    default: 300,
-  },
-  headerOffsetHeight: {
-    type: Number,
-    default: 0,
-  },
-  isTableModeActive: {
-    type: Boolean,
-    default: false,
-  },
-  isExternalModalVisible: {
-    type: Boolean,
-    default: false,
-  },
+  cards: { type: Array, required: true },
+  emptyText: { type: String, default: '~没有更多卡片~' },
+  headerOffsetHeight: { type: Number, default: 0 },
+  isTableModeActive: { type: Boolean, default: false },
+  isExternalModalVisible: { type: Boolean, default: false },
 })
 
-const { smAndUp, smAndDown, xs } = useDisplay()
+const route = useRoute()
+const isGlobalSearch = computed(() => route?.name === 'GlobalSearch')
+const { smAndUp, smAndDown } = useDisplay()
 const uiStore = useUIStore()
 const priceStore = usePriceStore()
 const deckStore = useDeckStore()
 const authStore = useAuthStore()
 const { userRole } = storeToRefs(authStore)
 const { isTouch } = useDevice()
+
+const virtualGridRef = ref(null)
+const scrollContainer = computed(() => virtualGridRef.value?.scrollEl || null)
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
+const isTableMode = computed(() => props.isTableModeActive || !smAndUp.value)
+const isDeckFull = computed(() => deckStore.totalCardCount >= 50 && userRole.value === 0)
 
-const cardCounts = computed(() => {
-  const counts = {}
-  for (const id in deckStore.cardsInDeck) {
-    counts[id] = deckStore.cardsInDeck[id].quantity
+const resolveGrid = (containerWidth, viewportWidth) => {
+  if (viewportWidth <= 740) {
+    return { cols: isTableMode.value ? 3 : 2, gap: 8 }
   }
-  return counts
-})
+  return {
+    cols: Math.max(1, Math.floor((containerWidth + 16) / 196)),
+    gap: 16,
+  }
+}
 
-const isDeckFull = computed(() => {
-  return deckStore.totalCardCount >= 50 && userRole.value === 0
-})
-
-// Handle edge case: In xs layout, when the infinite scroll content is less than or equal to one row,
-// the load function won't be triggered automatically. Therefore, v-progress-circular must be manually hidden.
-const shouldHideLoader = computed(() => xs.value && props.cards.length <= 3)
+const estimateRowHeight = (colWidth) => {
+  const imgHeight = Math.max(0, colWidth - 8) * (559 / 400)
+  if (isTableMode.value && smAndDown.value) return Math.round(imgHeight + 8)
+  if (isTableMode.value) return Math.round(imgHeight + 66)
+  return Math.round(imgHeight + 162)
+}
 
 const isModalVisible = ref(false)
 const selectedCardData = ref(null)
-const isTransitionDisabled = ref(false)
-let tableModeTimeout = null
-
-// 当处于移动端 (!smAndUp) 或表格模式切换时禁用过渡动效，避免高频 FLIP 布局重排与缩放动画开销
-const isTransitionActive = computed(() => smAndUp.value && !isTransitionDisabled.value)
-
-// 当表格模式切换时临时禁用过渡动效，防止网格列重构导致的大规模卡片错位动画
-watch(
-  () => props.isTableModeActive,
-  () => {
-    isTransitionDisabled.value = true
-    if (tableModeTimeout) clearTimeout(tableModeTimeout)
-    nextTick(() => {
-      tableModeTimeout = setTimeout(() => {
-        isTransitionDisabled.value = false
-        tableModeTimeout = null
-      }, 350)
-    })
-  }
-)
-
-const page = ref(1)
-const displayedCards = computed(() => props.cards.slice(0, page.value * props.itemsPerLoad))
 const selectedCard = computed(() => selectedCardData.value?.card)
-
-const cardPrices = computed(() => {
-  const prices = {}
-  const activeCards = displayedCards.value
-  for (let i = 0; i < activeCards.length; i++) {
-    const card = activeCards[i]
-    prices[card.id] = getPrice(card)
-  }
-  return prices
-})
-
-const { selectedCardIndex, getPrevCard, getNextCard } = useCardNavigation(
-  displayedCards,
-  selectedCard
-)
-
-const isTableMode = computed(() => props.isTableModeActive || !smAndUp.value)
 
 const getPrice = (card) => {
   const infos = getCardSeriesId(card.cardIdPrefix)
-
   if (!infos || infos.length === 0) return null
-
-  for (const info of infos) {
-    const price = priceStore.getPrice(info.id, card.id)
-    if (price) {
-      return price.toLocaleString()
-    }
+  for (let i = 0; i < infos.length; i++) {
+    const price = priceStore.getPrice(infos[i].id, card.id)
+    if (price) return price.toLocaleString()
   }
   return null
 }
@@ -229,233 +142,67 @@ const getPrice = (card) => {
 const getPriceUpdateTimes = (card) => {
   const infos = getCardSeriesId(card.cardIdPrefix)
   if (!infos || infos.length === 0) return null
-
-  for (const info of infos) {
-    const price = priceStore.getPrice(info.id, card.id)
-    if (price) {
-      const times = priceStore.getPriceUpdateTime(info.id)
-      return times
+  for (let i = 0; i < infos.length; i++) {
+    if (priceStore.getPrice(infos[i].id, card.id)) {
+      return priceStore.getPriceUpdateTime(infos[i].id)
     }
   }
   return null
 }
 
-const onPrevCard = () => {
-  const prevCard = getPrevCard()
-  if (prevCard) {
-    const updateTimes = getPriceUpdateTimes(prevCard)
-    onShowDetails({
-      card: prevCard,
-      price: getPrice(prevCard),
-      priceUpdateTimes: updateTimes,
-    })
-  }
+const { selectedCardIndex, getPrevCard, getNextCard } = useCardNavigation(
+  toRef(props, 'cards'),
+  selectedCard
+)
+
+const onDeckFull = () => {
+  uiStore.cardClickMode = 'none'
 }
 
-const onNextCard = () => {
-  const nextCard = getNextCard()
-  if (nextCard) {
-    const updateTimes = getPriceUpdateTimes(nextCard)
-    onShowDetails({
-      card: nextCard,
-      price: getPrice(nextCard),
-      priceUpdateTimes: updateTimes,
-    })
-  }
-}
-
-/**
- * 响应卡牌卡片点击事件，唤起卡牌详情弹窗。
- * 仅同步传递基础卡牌元数据与价格；重度的关联卡与平行卡数据由 CardDetailModal 在弹窗进场动效结束后自主获取。
- * @param {object} payload 包含 card、imageUrl、blurUrl、price 与 priceUpdateTimes 的数据载荷
- */
 const onShowDetails = (payload) => {
-  const updateTimes = getPriceUpdateTimes(payload.card)
   selectedCardData.value = {
     ...payload,
-    priceUpdateTimes: updateTimes,
+    priceUpdateTimes: getPriceUpdateTimes(payload.card),
   }
-
   if (isModalVisible.value) return
-
   nextTick(() => {
     isModalVisible.value = true
   })
 }
 
-/**
- * 响应弹窗内部切换展示卡牌（如在详情弹窗内点击关联卡/平行卡）时的更新回调。
- * @param {object} payload 目标卡牌数据载荷
- */
 const onShowNewCard = (payload) => {
-  const updateTimes = getPriceUpdateTimes(payload.card)
   selectedCardData.value = {
     ...payload,
-    priceUpdateTimes: updateTimes,
+    priceUpdateTimes: getPriceUpdateTimes(payload.card),
   }
 }
 
-const infiniteScrollRef = ref(null)
-
-const load = async ({ done }) => {
-  if (displayedCards.value.length >= props.cards.length) {
-    return done('empty')
-  }
-  await new Promise((resolve) => setTimeout(resolve, 150))
-  page.value++
-  done('ok')
-}
-
-const reset = async () => {
-  page.value = 1
-
-  if (infiniteScrollRef.value) {
-    await nextTick()
-    if (infiniteScrollRef.value) {
-      infiniteScrollRef.value.reset()
-      await nextTick()
-      if (infiniteScrollRef.value?.$el) {
-        infiniteScrollRef.value.$el.scrollTop = 0
-      }
-    }
-  }
-}
-
-defineExpose({
-  reset,
-})
-
-const scrollContainer = computed(() => infiniteScrollRef.value?.$el || null)
-
-// Layout freeze logic for smooth sidebar transitions
-const isLayoutFrozen = ref(false)
-const frozenColumns = ref(null)
-const gridElement = ref(null)
-let freezeTimeout = null
-
-const captureCurrentColumns = () => {
-  if (!gridElement.value) return null
-
-  const computedStyle = window.getComputedStyle(gridElement.value)
-  return computedStyle.gridTemplateColumns
-}
-
-const freezeLayout = () => {
-  // Capture current column layout before sidebar animation
-  frozenColumns.value = captureCurrentColumns()
-  isLayoutFrozen.value = true
-
-  // Clear any existing timeout
-  if (freezeTimeout) {
-    clearTimeout(freezeTimeout)
-  }
-
-  // Unfreeze after sidebar animation completes (0.4s) + small buffer
-  freezeTimeout = setTimeout(() => {
-    isLayoutFrozen.value = false
-    // Wait one more frame before clearing frozen columns to allow smooth transition
-    requestAnimationFrame(() => {
-      frozenColumns.value = null
+const showCardByGetter = (getter) => {
+  const target = getter()
+  if (target) {
+    onShowDetails({
+      card: target,
+      price: getPrice(target),
     })
-  }, 450)
+  }
 }
 
-// Watch sidebar states from UI store
+const onPrevCard = () => showCardByGetter(getPrevCard)
+const onNextCard = () => showCardByGetter(getNextCard)
+
+const reset = () => virtualGridRef.value?.reset()
+
+defineExpose({ reset })
+
+// 监听桌面端侧边栏展开/收起，冻结列宽后执行批次 FLIP 归位动画
 watch([() => uiStore.isFilterOpen, () => uiStore.isCardDeckOpen], () => {
-  freezeLayout()
-})
-
-// Watch infiniteScrollRef to ensure gridElement is set when the component becomes available
-watch(infiniteScrollRef, (newValue) => {
-  if (newValue) {
-    nextTick(() => {
-      gridElement.value = newValue.$el?.querySelector('.card-grid-container')
-    })
+  if (smAndUp.value) {
+    virtualGridRef.value?.freezeLayout(430)
   }
 })
 
-onUnmounted(() => {
-  if (freezeTimeout) {
-    clearTimeout(freezeTimeout)
-  }
-  if (tableModeTimeout) {
-    clearTimeout(tableModeTimeout)
-  }
+// 监听紧凑模式切换，锁定可视卡片锚点以在高度过渡期间保持阅读位置稳定
+watch(isTableMode, () => {
+  virtualGridRef.value?.captureAnchor(450)
 })
 </script>
-
-<style scoped>
-.card-grid-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 16px;
-  width: 100%;
-}
-
-.card-grid-container.table-mode-grid {
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-}
-
-/* When layout is frozen, use the captured column layout */
-.card-grid-container.freeze-layout {
-  transition: none;
-}
-
-/*
- * Enter Animation: Pop-up effect for new cards.
- * When a new card is added to the DOM, it scales up from a transparent,
- * smaller state.
- */
-.card-transition-enter-from {
-  opacity: 0;
-  transform: scale(0);
-}
-.card-transition-enter-active {
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-}
-.card-transition-enter-to {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/*
- * Leave Animation: Its main purpose is to allow time for the move animation
- * and to hide rendering artifacts. `position: absolute` takes the element out
- * of the document flow, so the move animation can play. `opacity: 0` hides
- * potential visual glitches where the element might "jump" before being removed.
- */
-.card-transition-leave-active {
-  transition: opacity 0.3s ease;
-  position: absolute;
-}
-
-.card-transition-leave-to {
-  opacity: 0;
-}
-
-/*
- * Move Animation: Allows remaining cards to move smoothly to their new
- * positions after filtering. This is triggered by the FLIP mechanism.
- */
-.card-transition-move {
-  transition: transform 0.5s ease;
-}
-
-/* 740 is a mysterious number, a chosen number woven from human effort, blood, and tears. */
-@media (max-width: 740px) {
-  .card-grid-container {
-    gap: 8px;
-    grid-template-columns: repeat(auto-fill, minmax(46%, 1fr));
-  }
-
-  .card-grid-container.table-mode-grid {
-    grid-template-columns: repeat(auto-fill, minmax(30%, 1fr)); /* 3 cards in xs for table mode */
-  }
-}
-
-.v-infinite-scroll.hide-loader :deep(.v-infinite-scroll__side .v-progress-circular) {
-  display: none;
-}
-</style>

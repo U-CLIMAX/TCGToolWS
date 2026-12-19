@@ -438,8 +438,7 @@ const handleActionMenuDelete = () => {
 .deck-card {
   position: relative;
   cursor: pointer;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 240px;
+  contain: layout style;
   transition: transform 0.2s ease-in-out;
   overflow: hidden;
   -webkit-touch-callout: none;

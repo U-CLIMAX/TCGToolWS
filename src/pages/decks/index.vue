@@ -1,204 +1,164 @@
 <template>
   <v-container fluid class="h-100 pa-0 d-flex flex-column">
-    <v-infinite-scroll
-      ref="infiniteScrollRef"
+    <VirtualGrid
+      ref="virtualGridRef"
+      :items="displayedDecks"
+      item-key="key"
+      :resolve-grid="resolveDeckGrid"
+      :estimate-row-height="estimateDeckRowHeight"
+      content-class="v-container deck-grid-wrap"
+      :has-more="!isLocalMode && initialLoadingComplete && deckStore.pagination.hasMore"
+      :loading="!isLocalMode && deckStore.isLoading"
       class="h-100 themed-scrollbar py-4"
       :style="{ '--sb-margin-top': '27px' }"
-      :onLoad="loadMore"
-      :empty-text="''"
+      @load-more="loadMore"
     >
-      <!-- Header Area (Search & Filters) -->
-      <v-container class="pa-0" :class="{ 'mt-3': smAndUp }">
-        <div class="d-flex justify-center px-3">
-          <v-sheet
-            class="search-container w-100 pa-4 pa-sm-5"
-            :class="{ 'glass-sheet': hasBackgroundImage }"
-            rounded="xl"
-            elevation="2"
-          >
-            <!-- 標題區域 -->
-            <div
-              class="d-flex flex-column flex-sm-row justify-space-between align-start align-sm-center mb-4 ga-3"
+      <template #before>
+        <!-- Header Area (Search & Filters) -->
+        <v-container class="pa-0" :class="{ 'mt-3': smAndUp }">
+          <div class="d-flex justify-center px-3">
+            <v-sheet
+              class="search-container w-100 pa-4 pa-sm-5"
+              :class="{ 'glass-sheet': hasBackgroundImage }"
+              rounded="xl"
+              elevation="2"
             >
-              <div class="d-flex align-center ga-3">
-                <v-icon :icon="DeckIcon" color="primary" size="32" />
-                <div>
-                  <div class="d-flex align-center ga-2" style="line-height: 1.2">
-                    <span class="text-h6 font-weight-bold">
-                      我的卡组
-                      <span
-                        v-if="!authStore.isAuthenticated || !authStore.isOnline"
-                        class="text-subtitle-1 font-weight-medium text-medium-emphasis"
-                      >
-                        （本地卡组）
+              <!-- 標題區域 -->
+              <div
+                class="d-flex flex-column flex-sm-row justify-space-between align-start align-sm-center mb-4 ga-3"
+              >
+                <div class="d-flex align-center ga-3">
+                  <v-icon :icon="DeckIcon" color="primary" size="32" />
+                  <div>
+                    <div class="d-flex align-center ga-2" style="line-height: 1.2">
+                      <span class="text-h6 font-weight-bold">
+                        我的卡组
+                        <span
+                          v-if="!authStore.isAuthenticated || !authStore.isOnline"
+                          class="text-subtitle-1 font-weight-medium text-medium-emphasis"
+                        >
+                          （本地卡组）
+                        </span>
                       </span>
-                    </span>
-                    <v-chip
-                      v-if="!authStore.isOnline"
-                      size="x-small"
-                      color="warning"
-                      variant="tonal"
-                      label
-                      prepend-icon="i-mdi:cloud-off-outline"
-                      class="font-weight-medium rounded-pill"
-                    >
-                      离线模式
-                    </v-chip>
+                      <v-chip
+                        v-if="!authStore.isOnline"
+                        size="x-small"
+                        color="warning"
+                        variant="tonal"
+                        label
+                        prepend-icon="i-mdi:cloud-off-outline"
+                        class="font-weight-medium rounded-pill"
+                      >
+                        离线模式
+                      </v-chip>
+                    </div>
+                    <div class="text-caption font-weight-light">管理并搜索您收藏的卡组</div>
                   </div>
-                  <div class="text-caption font-weight-light">管理并搜索您收藏的卡组</div>
+                </div>
+
+                <!-- 卡組來源切換 (在線且已登入時提供切換) -->
+                <div
+                  v-if="authStore.isAuthenticated && authStore.isOnline"
+                  class="d-flex ga-2 align-center flex-sm-grow-0 flex-grow-1 w-100 w-sm-auto"
+                >
+                  <InsetTabs v-model="deckSourceMode" :options="deckSourceOptions">
+                    <template #tab-item="{ option }">
+                      <v-icon
+                        :icon="
+                          option.value === 'cloud' ? 'i-mdi:cloud-outline' : 'i-mdi:folder-outline'
+                        "
+                        start
+                      />
+                      {{ option.title }}
+                    </template>
+                  </InsetTabs>
                 </div>
               </div>
 
-              <!-- 卡組來源切換 (在線且已登入時提供切換) -->
-              <div
-                v-if="authStore.isAuthenticated && authStore.isOnline"
-                class="d-flex ga-2 align-center flex-sm-grow-0 flex-grow-1 w-100 w-sm-auto"
+              <!-- 搜尋與篩選區域 -->
+              <v-row dense>
+                <v-col cols="12">
+                  <InsetTabs
+                    v-model="selectedGameType"
+                    :options="GAME_TYPE_OPTIONS"
+                    :color="selectedGameColor"
+                    @update:model-value="onGameTypeChange"
+                  />
+                </v-col>
+              </v-row>
+
+              <v-row dense>
+                <v-col cols="12" sm="7">
+                  <v-text-field
+                    v-model="deckNameSearchTerm"
+                    label="搜索卡组名称"
+                    variant="solo-filled"
+                    flat
+                    rounded="pill"
+                    density="comfortable"
+                    append-inner-icon="i-mdi:magnify"
+                    hide-details
+                  />
+                </v-col>
+                <v-col cols="12" sm="5">
+                  <v-autocomplete
+                    v-model="selectedSeries"
+                    :items="availableSeriesOptions"
+                    item-title="title"
+                    item-value="value"
+                    label="筛选系列"
+                    variant="solo-filled"
+                    flat
+                    rounded="pill"
+                    density="comfortable"
+                    hide-details
+                    clearable
+                    :menu-props="uiStore.menuProps"
+                    @update:model-value="handleSearch"
+                  />
+                </v-col>
+              </v-row>
+
+              <v-row dense class="mb-2">
+                <v-col cols="12">
+                  <v-autocomplete
+                    v-model="selectedTags"
+                    :items="allAvailableTags"
+                    label="筛选标签"
+                    multiple
+                    chips
+                    closable-chips
+                    variant="solo-filled"
+                    flat
+                    rounded="pill"
+                    density="comfortable"
+                    hide-details
+                    clearable
+                    :menu-props="uiStore.menuProps"
+                    @update:model-value="handleSearch"
+                  />
+                </v-col>
+              </v-row>
+
+              <v-btn
+                v-if="authStore.isOnline"
+                block
+                variant="flat"
+                rounded="pill"
+                color="primary"
+                prepend-icon="i-mdi:import"
+                height="44"
+                class="mt-2"
+                @click="showDeckCodeDialog = true"
               >
-                <InsetTabs v-model="deckSourceMode" :options="deckSourceOptions">
-                  <template #tab-item="{ option }">
-                    <v-icon
-                      :icon="
-                        option.value === 'cloud' ? 'i-mdi:cloud-outline' : 'i-mdi:folder-outline'
-                      "
-                      start
-                    />
-                    {{ option.title }}
-                  </template>
-                </InsetTabs>
-              </div>
-            </div>
+                通过卡组代码查看
+              </v-btn>
+            </v-sheet>
+          </div>
+        </v-container>
 
-            <!-- 搜尋與篩選區域 -->
-            <v-row dense>
-              <!-- 0. 遊戲種類選擇 -->
-              <v-col cols="12">
-                <InsetTabs
-                  v-model="selectedGameType"
-                  :options="GAME_TYPE_OPTIONS"
-                  :color="GAME_TYPE_OPTIONS.find((o) => o.value === selectedGameType)?.color"
-                  @update:model-value="onGameTypeChange"
-                />
-              </v-col>
-            </v-row>
-
-            <v-row dense>
-              <v-col cols="12" sm="7">
-                <v-text-field
-                  v-model="deckNameSearchTerm"
-                  label="搜索卡组名称"
-                  variant="solo-filled"
-                  flat
-                  rounded="pill"
-                  density="comfortable"
-                  append-inner-icon="i-mdi:magnify"
-                  hide-details
-                />
-              </v-col>
-              <v-col cols="12" sm="5">
-                <v-autocomplete
-                  v-model="selectedSeries"
-                  :items="availableSeriesOptions"
-                  item-title="title"
-                  item-value="value"
-                  label="筛选系列"
-                  variant="solo-filled"
-                  flat
-                  rounded="pill"
-                  density="comfortable"
-                  hide-details
-                  clearable
-                  :menu-props="uiStore.menuProps"
-                  @update:model-value="handleSearch"
-                />
-              </v-col>
-            </v-row>
-
-            <v-row dense class="mb-2">
-              <v-col cols="12">
-                <v-autocomplete
-                  v-model="selectedTags"
-                  :items="allAvailableTags"
-                  label="筛选标签"
-                  multiple
-                  chips
-                  closable-chips
-                  variant="solo-filled"
-                  flat
-                  rounded="pill"
-                  density="comfortable"
-                  hide-details
-                  clearable
-                  :menu-props="uiStore.menuProps"
-                  @update:model-value="handleSearch"
-                />
-              </v-col>
-            </v-row>
-
-            <v-btn
-              v-if="authStore.isOnline"
-              block
-              variant="flat"
-              rounded="pill"
-              color="primary"
-              prepend-icon="i-mdi:import"
-              height="44"
-              class="mt-2"
-              @click="showDeckCodeDialog = true"
-            >
-              通过卡组代码查看
-            </v-btn>
-          </v-sheet>
-        </div>
-      </v-container>
-
-      <!-- Code Dialog -->
-      <v-dialog v-model="showDeckCodeDialog" max-width="600px">
-        <v-card class="rounded-2lg pa-2">
-          <v-card-title>输入卡组代码</v-card-title>
-          <v-card-text>
-            <v-row dense>
-              <v-col cols="12" sm="6">
-                <v-select
-                  v-model="deckCodeSource"
-                  :items="sourceOptions"
-                  item-title="title"
-                  item-value="value"
-                  label="代码来源"
-                  variant="outlined"
-                  density="compact"
-                  hide-details
-                />
-              </v-col>
-              <v-col cols="12" sm="6">
-                <v-text-field
-                  v-model="deckCode"
-                  label="卡组代码"
-                  variant="outlined"
-                  density="compact"
-                  hide-details
-                  autofocus
-                  @keydown.enter="navigateToSharedDeck"
-                />
-              </v-col>
-            </v-row>
-          </v-card-text>
-          <v-card-actions class="pr-5">
-            <v-spacer />
-            <v-btn variant="text" @click="showDeckCodeDialog = false">取消</v-btn>
-            <v-btn
-              color="primary"
-              variant="tonal"
-              :disabled="!deckCode"
-              @click="navigateToSharedDeck"
-              >确定</v-btn
-            >
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-
-      <!-- Decks Grid List Area -->
-      <v-container class="pa-0">
-        <div v-if="initialLoadingComplete || isLocalMode">
+        <!-- Group Header -->
+        <v-container v-if="initialLoadingComplete || isLocalMode" class="pa-0">
           <div class="group-header">
             <div class="d-flex align-center ga-4 flex-wrap">
               <div class="d-flex align-center ga-2">
@@ -229,48 +189,80 @@
             <v-icon icon="i-mdi:gesture-tap-hold" size="14" />
             <span>提示：长按卡组可开启管理功能</span>
           </div>
-          <div v-if="displayedDecks.length > 0" class="deck-cards-grid">
-            <DeckCard
-              v-for="item in displayedDecks"
-              :key="item.key"
-              v-memo="[
-                item.key,
-                item.isEditing,
-                item.deck.name,
-                item.deck.cards,
-                item.deck.tags,
-                item.deck.isLocal,
-                item.deck.coverCardId,
-                isTouch,
-                smAndDown,
-              ]"
-              :deck="item.deck"
-              :deckKey="item.key"
-              :is-editing="item.isEditing"
-              :is-touch="isTouch"
-              :sm-and-down="smAndDown"
-              :all-existing-tags="allAvailableTags"
-              :on-delete="handleDeleteDeck"
-              :on-save-tags="handleSaveTags"
-              :on-upload-cloud="handleUploadCloud"
-            />
-          </div>
-          <div v-else-if="!deckStore.isLoading" class="text-center text-medium-emphasis mt-10">
-            暂无卡组
-          </div>
-        </div>
-      </v-container>
-      <template #loading>
-        <v-progress-circular v-if="displayedDecks.length > 0" indeterminate color="primary" />
+        </v-container>
       </template>
-    </v-infinite-scroll>
+
+      <template #default="{ item }">
+        <DeckCard
+          :deck="item.deck"
+          :deckKey="item.key"
+          :is-editing="item.isEditing"
+          :is-touch="isTouch"
+          :sm-and-down="smAndDown"
+          :all-existing-tags="allAvailableTags"
+          :on-delete="handleDeleteDeck"
+          :on-save-tags="handleSaveTags"
+          :on-upload-cloud="handleUploadCloud"
+        />
+      </template>
+
+      <template #empty>
+        <div
+          v-if="(initialLoadingComplete || isLocalMode) && !deckStore.isLoading"
+          class="text-center text-medium-emphasis mt-10"
+        >
+          暂无卡组
+        </div>
+      </template>
+    </VirtualGrid>
+
+    <!-- Code Dialog -->
+    <v-dialog v-model="showDeckCodeDialog" max-width="600px">
+      <v-card class="rounded-2lg pa-2">
+        <v-card-title>输入卡组代码</v-card-title>
+        <v-card-text>
+          <v-row dense>
+            <v-col cols="12" sm="6">
+              <v-select
+                v-model="deckCodeSource"
+                :items="SOURCE_OPTIONS"
+                item-title="title"
+                item-value="value"
+                label="代码来源"
+                variant="outlined"
+                density="compact"
+                hide-details
+              />
+            </v-col>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                v-model="deckCode"
+                label="卡组代码"
+                variant="outlined"
+                density="compact"
+                hide-details
+                autofocus
+                @keydown.enter="navigateToSharedDeck"
+              />
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <v-card-actions class="pr-5">
+          <v-spacer />
+          <v-btn variant="text" @click="showDeckCodeDialog = false">取消</v-btn>
+          <v-btn color="primary" variant="tonal" :disabled="!deckCode" @click="navigateToSharedDeck"
+            >确定</v-btn
+          >
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <BackToTopButton :scroll-container="scrollContainer" />
   </v-container>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useRouter } from 'vue-router'
 import { useSeoMeta, useHead } from '@unhead/vue'
@@ -303,6 +295,11 @@ useHead({
   link: [{ rel: 'canonical', href: `${siteUrl}/decks` }],
 })
 
+const SOURCE_OPTIONS = Object.freeze([
+  { title: 'U CLIMAX', value: 'uclimax', routeName: 'ShareDeckDetail' },
+  { title: 'DeckLog JP', value: 'decklog', routeName: 'DeckLog' },
+])
+
 const router = useRouter()
 const deckStore = useDeckStore()
 const authStore = useAuthStore()
@@ -311,22 +308,15 @@ const { triggerSnackbar } = useSnackbar()
 const { smAndUp, smAndDown } = useDisplay()
 const { isTouch } = useDevice()
 
-const infiniteScrollRef = ref(null)
-const scrollContainer = ref(null)
+const virtualGridRef = ref(null)
+const scrollContainer = computed(() => virtualGridRef.value?.scrollEl || null)
 
-const localBatchLimit = ref(24)
 const deckSourceMode = ref(authStore.isAuthenticated && authStore.isOnline ? 'cloud' : 'local')
 const isLocalMode = computed(() => deckSourceMode.value === 'local')
 
 const deckSourceOptions = computed(() => [
-  {
-    title: `云端卡组 (${deckStore.meta.totalCount || 0})`,
-    value: 'cloud',
-  },
-  {
-    title: `本地卡组 (${deckStore.localDecksList.length})`,
-    value: 'local',
-  },
+  { title: `云端卡组 (${deckStore.meta.totalCount || 0})`, value: 'cloud' },
+  { title: `本地卡组 (${deckStore.localDecksList.length})`, value: 'local' },
 ])
 
 // 監聽登入與連線狀態：未登入或離線時自動切換至本地卡組
@@ -410,9 +400,11 @@ const selectedTags = ref(deckStore.shouldResetView ? [] : deckStore.filters.tags
 const initialLoadingComplete = ref(!deckStore.shouldResetView && deckStore.decks.length > 0)
 const showDeckCodeDialog = ref(false)
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
+const selectedGameColor = computed(
+  () => GAME_TYPE_OPTIONS.find((o) => o.value === selectedGameType.value)?.color
+)
 
 const handleSearch = async () => {
-  localBatchLimit.value = 24
   deckStore.filters.search = deckNameSearchTerm.value
   deckStore.filters.gameType = selectedGameType.value
   deckStore.filters.series = selectedSeries.value
@@ -426,22 +418,19 @@ const handleSearch = async () => {
     }
   }
 
-  nextTick(() => {
-    infiniteScrollRef.value?.reset()
-    infiniteScrollRef.value?.$el.scrollTo({ top: 0, behavior: 'instant' })
-  })
+  virtualGridRef.value?.reset()
 }
 
 let isResetting = false
+let resetTimer = null
 
-// Watch debounced search term to trigger search
+// 监听防抖搜索关键词变更并触发卡组筛选
 watch(deckNameSearchTerm, () => {
   if (isResetting) return
   handleSearch()
 })
 
 const onGameTypeChange = () => {
-  localBatchLimit.value = 24
   deckNameSearchTerm.value = ''
   selectedSeries.value = null
   selectedTags.value = []
@@ -460,37 +449,19 @@ const localDecksSummary = computed(() => {
     const gt = deck.game_type || 'ws'
     gameTypeCounts[gt] = (gameTypeCounts[gt] || 0) + 1
     if (Array.isArray(deck.tags)) {
-      deck.tags.forEach((t) => tagSet.add(t))
+      for (let i = 0; i < deck.tags.length; i++) tagSet.add(deck.tags[i])
     }
   }
 
-  return {
-    seriesCounts,
-    gameTypeCounts,
-    tags: Array.from(tagSet),
-  }
+  return { seriesCounts, gameTypeCounts, tags: Array.from(tagSet) }
 })
 
-const allAvailableTags = computed(() => {
-  return isLocalMode.value ? localDecksSummary.value.tags : deckStore.meta.allTags || []
-})
+const allAvailableTags = computed(() =>
+  isLocalMode.value ? localDecksSummary.value.tags : deckStore.meta.allTags || []
+)
 
-// 卡組代碼來源
-const deckCodeSource = ref('uclimax') // 默漸選擇 U CLIMAX
-const sourceOptions = [
-  {
-    title: 'U CLIMAX',
-    value: 'uclimax',
-    routeName: 'ShareDeckDetail',
-  },
-  {
-    title: 'DeckLog JP',
-    value: 'decklog',
-    routeName: 'DeckLog',
-  },
-]
+const deckCodeSource = ref('uclimax')
 
-// 計算可用的系列選項並包含數量
 const availableSeriesOptions = computed(() => {
   const counts = isLocalMode.value
     ? localDecksSummary.value.seriesCounts
@@ -510,19 +481,13 @@ const availableSeriesOptions = computed(() => {
   return options.sort((a, b) => a.title.localeCompare(b.title))
 })
 
-const currentDeckCount = computed(() => {
-  if (isLocalMode.value) {
-    return deckStore.localDecksList.length
-  }
-  return deckStore.meta.totalCount || 0
-})
+const currentDeckCount = computed(() =>
+  isLocalMode.value ? deckStore.localDecksList.length : deckStore.meta.totalCount || 0
+)
 
-const currentGameTypeCounts = computed(() => {
-  if (isLocalMode.value) {
-    return localDecksSummary.value.gameTypeCounts
-  }
-  return deckStore.meta.gameTypeCounts || {}
-})
+const currentGameTypeCounts = computed(() =>
+  isLocalMode.value ? localDecksSummary.value.gameTypeCounts : deckStore.meta.gameTypeCounts || {}
+)
 
 const maxDecks = computed(() => {
   if (isLocalMode.value) return Infinity
@@ -531,15 +496,11 @@ const maxDecks = computed(() => {
 
 const navigateToSharedDeck = () => {
   const code = deckCode.value.trim()
-  if (code) {
-    const selectedOption = sourceOptions.find((opt) => opt.value === deckCodeSource.value)
-    router.push({
-      name: selectedOption.routeName,
-      params: { key: code },
-    })
-    showDeckCodeDialog.value = false
-    deckCode.value = ''
-  }
+  if (!code) return
+  const selectedOption = SOURCE_OPTIONS.find((opt) => opt.value === deckCodeSource.value)
+  router.push({ name: selectedOption.routeName, params: { key: code } })
+  showDeckCodeDialog.value = false
+  deckCode.value = ''
 }
 
 const localDeck = computed(() => {
@@ -555,104 +516,61 @@ const localDeck = computed(() => {
   return null
 })
 
-const allFilteredLocalDecks = computed(() => {
-  const items = []
-  // 包含当前正在编辑且未保存的临时卡组
-  if (localDeck.value) {
-    items.push({
-      deck: localDeck.value,
-      key: 'local',
-      isEditing: true,
-    })
-  }
-
-  // 筛选本地已保存卡组
-  deckStore.localDecksList.forEach((deck) => {
-    // 筛选游戏类型
-    if (selectedGameType.value && deck.game_type !== selectedGameType.value) return
-    // 筛选卡组名称
-    if (
-      deckNameSearchTerm.value &&
-      !deck.name.toLowerCase().includes(deckNameSearchTerm.value.toLowerCase())
-    )
-      return
-    // 筛选系列
-    if (selectedSeries.value && deck.seriesId !== selectedSeries.value) return
-    // 筛选标签
-    if (selectedTags.value.length > 0 && !selectedTags.value.every((t) => deck.tags?.includes(t)))
-      return
-
-    items.push({
-      deck,
-      key: deck.key,
-      isEditing: deck.key === deckStore.editingDeckKey,
-    })
-  })
-
-  return items
-})
-
 const displayedDecks = computed(() => {
-  if (isLocalMode.value) {
-    return allFilteredLocalDecks.value.slice(0, localBatchLimit.value)
-  }
-
-  // 云端模式
-  if (!initialLoadingComplete.value) {
-    return []
-  }
-
   const items = []
-  if (localDeck.value) {
-    items.push({
-      deck: localDeck.value,
-      key: 'local',
-      isEditing: true,
-    })
+  if (isLocalMode.value) {
+    if (localDeck.value) {
+      items.push({ deck: localDeck.value, key: 'local', isEditing: true })
+    }
+    const gameType = selectedGameType.value
+    const searchLower = deckNameSearchTerm.value ? deckNameSearchTerm.value.toLowerCase() : ''
+    const series = selectedSeries.value
+    const tags = selectedTags.value
+    for (const deck of deckStore.localDecksList) {
+      if (gameType && deck.game_type !== gameType) continue
+      if (searchLower && !deck.name.toLowerCase().includes(searchLower)) continue
+      if (series && deck.seriesId !== series) continue
+      if (tags.length > 0 && !tags.every((t) => deck.tags?.includes(t))) continue
+      items.push({ deck, key: deck.key, isEditing: deck.key === deckStore.editingDeckKey })
+    }
+    return items
   }
 
-  deckStore.decks.forEach((deck) => {
-    items.push({
-      deck: deck,
-      key: deck.key,
-      isEditing: deck.key === deckStore.editingDeckKey,
-    })
-  })
-
+  if (!initialLoadingComplete.value) return items
+  if (localDeck.value) {
+    items.push({ deck: localDeck.value, key: 'local', isEditing: true })
+  }
+  for (const deck of deckStore.decks) {
+    items.push({ deck, key: deck.key, isEditing: deck.key === deckStore.editingDeckKey })
+  }
   return items
 })
 
-const loadMore = async ({ done }) => {
-  if (isLocalMode.value) {
-    if (displayedDecks.value.length < allFilteredLocalDecks.value.length) {
-      localBatchLimit.value += 24
-      done('ok')
-    } else {
-      done('empty')
-    }
-    return
-  }
+const resolveDeckGrid = (_containerWidth, viewportWidth) => {
+  if (viewportWidth >= 2000) return { cols: 10, gap: 16 }
+  if (viewportWidth >= 1680) return { cols: 8, gap: 14 }
+  if (viewportWidth >= 1360) return { cols: 7, gap: 14 }
+  if (viewportWidth >= 1080) return { cols: 6, gap: 12 }
+  if (viewportWidth >= 800) return { cols: 5, gap: 12 }
+  if (viewportWidth >= 600) return { cols: 4, gap: 10 }
+  if (viewportWidth >= 480) return { cols: 3, gap: 10 }
+  return { cols: 3, gap: 8 }
+}
 
-  if (!initialLoadingComplete.value || deckStore.isLoading) {
-    done('ok')
-    return
-  }
+const estimateDeckRowHeight = (colWidth) => Math.round(colWidth)
 
-  if (deckStore.pagination.hasMore) {
-    try {
-      await deckStore.fetchDecks(true)
-      done('ok')
-    } catch (err) {
-      triggerSnackbar(err.message || '加载更多失败', 'error')
-      done('error')
-    }
-  } else {
-    done('empty')
+const loadMore = async () => {
+  if (isLocalMode.value || !initialLoadingComplete.value || deckStore.isLoading) return
+  if (!deckStore.pagination.hasMore) return
+  try {
+    await deckStore.fetchDecks(true)
+  } catch (err) {
+    triggerSnackbar(err.message || '加载更多失败', 'error')
   }
 }
 
+// 监听卡组来源（云端/本地）切换，按需拉取云端数据并重置滚动位置
 watch(deckSourceMode, async (newMode) => {
-  localBatchLimit.value = 24
   if (newMode === 'cloud' && authStore.isAuthenticated && authStore.isOnline) {
     if (deckStore.decks.length === 0) {
       uiStore.setLoading(true, { mode: 'page' })
@@ -667,10 +585,7 @@ watch(deckSourceMode, async (newMode) => {
       }
     }
   }
-  nextTick(() => {
-    infiniteScrollRef.value?.reset()
-    infiniteScrollRef.value?.$el.scrollTo({ top: 0, behavior: 'instant' })
-  })
+  virtualGridRef.value?.reset()
 })
 
 const resetViewAndFetch = async () => {
@@ -695,13 +610,12 @@ const resetViewAndFetch = async () => {
   try {
     await deckStore.fetchDecksMeta()
     await deckStore.fetchDecks()
-    nextTick(() => {
-      infiniteScrollRef.value?.reset()
-      infiniteScrollRef.value?.$el.scrollTo({ top: 0, behavior: 'instant' })
-      setTimeout(() => {
-        isResetting = false
-      }, 350)
-    })
+    virtualGridRef.value?.reset()
+    if (resetTimer) clearTimeout(resetTimer)
+    resetTimer = setTimeout(() => {
+      isResetting = false
+      resetTimer = null
+    }, 350)
   } catch (error) {
     triggerSnackbar(error.message || '加载卡组失败', 'error')
     isResetting = false
@@ -711,6 +625,7 @@ const resetViewAndFetch = async () => {
   }
 }
 
+// 监听外部触发的视图重置标记
 watch(
   () => deckStore.shouldResetView,
   (val) => {
@@ -732,7 +647,6 @@ onMounted(async () => {
       if (!hasExistingDecks) {
         uiStore.setLoading(true, { mode: 'page' })
       }
-
       try {
         await deckStore.fetchDecksMeta()
         if (!hasExistingDecks) {
@@ -751,13 +665,10 @@ onMounted(async () => {
     deckSourceMode.value = 'local'
     initialLoadingComplete.value = true
   }
-
-  nextTick(() => {
-    scrollContainer.value = infiniteScrollRef.value?.$el
-  })
 })
 
 onUnmounted(() => {
+  if (resetTimer) clearTimeout(resetTimer)
   uiStore.setLoading(false, { mode: 'page' })
 })
 </script>
@@ -769,25 +680,13 @@ onUnmounted(() => {
   padding: 16px;
 }
 
-.series-select {
-  width: 100%; /* 手機版預設佔滿整行 */
-}
-
-@media (min-width: 600px) {
-  .series-select {
-    width: auto;
-    min-width: 100px;
-    max-width: 250px;
-  }
-}
-
 .group-header {
   display: inline-flex;
   align-items: center;
   gap: 12px;
   background-color: rgba(var(--v-theme-surface), 0.7);
   backdrop-filter: blur(4px) saturate(180%);
-  -webkit-backdrop-filter: blur(4px) saturate(180%); /* Safari 支援 */
+  -webkit-backdrop-filter: blur(4px) saturate(180%);
   padding: 4px 12px;
   border-radius: 16px;
   margin-bottom: 4px;
@@ -798,65 +697,19 @@ onUnmounted(() => {
   font-size: 0.875rem;
 }
 
-.deck-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding: 4px 8px 4px;
-}
-
-.deck-cards-grid > * {
-  min-width: 0;
+:deep(.deck-grid-wrap) {
+  padding: 4px 8px;
 }
 
 @media (min-width: 480px) {
-  .deck-cards-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    padding: 6px 10px 6px;
+  :deep(.deck-grid-wrap) {
+    padding: 6px 10px;
   }
 }
 
 @media (min-width: 600px) {
-  .deck-cards-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+  :deep(.deck-grid-wrap) {
     padding: 8px 12px 12px;
-  }
-}
-
-@media (min-width: 800px) {
-  .deck-cards-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 12px;
-  }
-}
-
-@media (min-width: 1080px) {
-  .deck-cards-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px;
-  }
-}
-
-@media (min-width: 1360px) {
-  .deck-cards-grid {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 14px;
-  }
-}
-
-@media (min-width: 1680px) {
-  .deck-cards-grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 14px;
-  }
-}
-
-@media (min-width: 2000px) {
-  .deck-cards-grid {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    gap: 16px;
   }
 }
 </style>

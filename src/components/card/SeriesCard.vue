@@ -109,20 +109,17 @@ const seriesIconUrl = computed(() => {
 }
 
 .series-card:not(.compact) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 240px;
+  contain: layout style;
 }
 
 .image-wrapper {
   flex: 0 0 auto;
   aspect-ratio: 1;
   overflow: hidden;
-  will-change: transform;
   box-shadow: none !important;
 }
 
 .pill-content {
-  will-change: transform;
   box-shadow: none !important;
 }
 

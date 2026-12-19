@@ -54,5 +54,6 @@ declare module 'vue' {
     SplashAnimation: typeof import('./../components/app/SplashAnimation.vue')['default']
     SponsorNoticeDialog: typeof import('./../components/app/SponsorNoticeDialog.vue')['default']
     UserProfileModal: typeof import('./../components/app/UserProfileModal.vue')['default']
+    VirtualGrid: typeof import('./../components/ui/VirtualGrid.vue')['default']
   }
 }

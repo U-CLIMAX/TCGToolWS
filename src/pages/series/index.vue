@@ -1,131 +1,127 @@
 <template>
   <v-container fluid class="h-100 pa-0">
     <FloatingSearchBar />
-    <v-infinite-scroll
-      ref="infiniteScrollRef"
-      @load="load"
-      empty-text=""
+    <VirtualGrid
+      ref="virtualGridRef"
+      :items="filteredSeries"
+      item-key="id"
+      :resolve-grid="resolveSeriesGrid"
+      :estimate-row-height="estimateSeriesRowHeight"
+      :content-class="['v-container pt-0', !smAndUp && 'px-10']"
+      item-class="d-flex justify-center w-100"
       class="h-100 themed-scrollbar py-4"
       :style="{ '--sb-margin-top': '27px' }"
     >
-      <v-container class="py-0" :class="{ 'mt-3': smAndUp }">
-        <v-sheet
-          v-if="recentlyViewed.length > 0"
-          :color="!hasBackgroundImage ? undefined : 'transparent'"
-          rounded="xl"
-          elevation="2"
-          :class="{
-            'glass-card': hasBackgroundImage,
-            'pt-2 mb-2': !smAndDown,
-            'py-1.5 pr-2 pl-2 mx-1': smAndDown,
-          }"
-        >
-          <div :class="smAndDown ? 'd-flex align-center overflow-hidden' : ''">
-            <div
-              :class="[
-                smAndDown
-                  ? 'd-flex flex-column align-center justify-center pr-1 pl-0.5 py-1'
-                  : 'd-flex align-center pl-2',
-              ]"
-            >
-              <v-icon
-                class="text-medium-emphasis"
-                :class="smAndDown ? 'mb-1' : 'mr-2'"
-                icon="i-mdi:history"
-                :size="smAndDown ? 'x-small' : 'small'"
-              />
+      <template #before>
+        <v-container class="py-0" :class="{ 'mt-3': smAndUp }">
+          <v-sheet
+            v-if="recentlyViewed.length > 0"
+            :color="!hasBackgroundImage ? undefined : 'transparent'"
+            rounded="xl"
+            elevation="2"
+            :class="{
+              'glass-card': hasBackgroundImage,
+              'pt-2 mb-2': !smAndDown,
+              'py-1.5 pr-2 pl-2 mx-1': smAndDown,
+            }"
+          >
+            <div :class="smAndDown ? 'd-flex align-center overflow-hidden' : ''">
               <div
-                class="text-medium-emphasis font-weight-bold"
-                :class="smAndDown ? 'text-caption' : 'text-subtitle-2'"
-                :style="
+                :class="[
                   smAndDown
-                    ? {
-                        writingMode: 'vertical-rl',
-                        textOrientation: 'upright',
-                        letterSpacing: '3px',
-                        fontSize: '0.75rem',
-                      }
-                    : {}
-                "
+                    ? 'd-flex flex-column align-center justify-center pr-1 pl-0.5 py-1'
+                    : 'd-flex align-center pl-2',
+                ]"
               >
-                最近查看
-              </div>
-            </div>
-
-            <v-slide-group
-              class="pa-2 flex-grow-1"
-              :class="{ 'py-0 pl-1': smAndDown }"
-              :show-arrows="smAndDown ? false : true"
-            >
-              <v-slide-group-item v-for="item in recentlyViewed" :key="item.id">
+                <v-icon
+                  class="text-medium-emphasis"
+                  :class="smAndDown ? 'mb-1' : 'mr-2'"
+                  icon="i-mdi:history"
+                  :size="smAndDown ? 'x-small' : 'small'"
+                />
                 <div
-                  :class="smAndDown ? 'my-1 mx-2' : 'ma-2'"
-                  :style="{ width: smAndDown ? '95px' : '150px' }"
+                  class="text-medium-emphasis font-weight-bold"
+                  :class="smAndDown ? 'text-caption' : 'text-subtitle-2'"
+                  :style="
+                    smAndDown
+                      ? {
+                          writingMode: 'vertical-rl',
+                          textOrientation: 'upright',
+                          letterSpacing: '3px',
+                          fontSize: '0.75rem',
+                        }
+                      : {}
+                  "
                 >
-                  <SeriesCard :series-name="item.name" :series-data="item" :is-compact="true" />
+                  最近查看
                 </div>
-              </v-slide-group-item>
-            </v-slide-group>
-          </div>
-        </v-sheet>
-      </v-container>
+              </div>
 
-      <v-container class="pt-0" :class="{ 'px-10': !smAndUp }">
-        <div class="d-flex flex-column flex-sm-row align-center mt-4 mb-4">
-          <InsetTabs
-            v-model="selectedGameType"
-            :options="GAME_TYPE_OPTIONS"
-            :color="GAME_TYPE_OPTIONS.find((o) => o.value === selectedGameType)?.color"
-            class="mb-4 mb-sm-0"
-          >
-            <template #tab-item="{ option }">
-              <span class="font-weight-bold">{{ option.title }}</span>
-            </template>
-          </InsetTabs>
+              <v-slide-group
+                class="pa-2 flex-grow-1"
+                :class="{ 'py-0 pl-1': smAndDown }"
+                :show-arrows="!smAndDown"
+              >
+                <v-slide-group-item v-for="item in recentlyViewed" :key="item.id">
+                  <div
+                    :class="smAndDown ? 'my-1 mx-2' : 'ma-2'"
+                    :style="{ width: smAndDown ? '95px' : '150px' }"
+                  >
+                    <SeriesCard :series-name="item.name" :series-data="item" :is-compact="true" />
+                  </div>
+                </v-slide-group-item>
+              </v-slide-group>
+            </div>
+          </v-sheet>
+        </v-container>
 
-          <div class="flex-grow-1 d-flex justify-end w-100 w-sm-auto">
-            <v-btn
-              v-for="field in [
-                { label: 'Date', value: 'date' },
-                { label: 'Name', value: 'name' },
-              ]"
-              :key="field.value"
-              density="compact"
-              class="rounded-pill px-4 mx-1"
-              :ripple="false"
-              @click="toggleSort(field.value)"
+        <v-container class="py-0" :class="{ 'px-10': !smAndUp }">
+          <div class="d-flex flex-column flex-sm-row align-center mt-4 mb-4">
+            <InsetTabs
+              v-model="selectedGameType"
+              :options="GAME_TYPE_OPTIONS"
+              :color="selectedGameColor"
+              class="mb-4 mb-sm-0"
             >
-              <v-icon
-                v-if="seriesSortBy === field.value"
-                size="large"
-                :icon="
-                  seriesSortAscending ? 'i-mdi:triangle-small-up' : 'i-mdi:triangle-small-down'
-                "
-              />
-              {{ field.label }}
-            </v-btn>
-          </div>
-        </div>
+              <template #tab-item="{ option }">
+                <span class="font-weight-bold">{{ option.title }}</span>
+              </template>
+            </InsetTabs>
 
-        <div class="series-grid-container">
-          <div
-            v-for="item in displayedSeries"
-            :key="item.id"
-            v-memo="[item.id, hasBackgroundImage]"
-            class="d-flex justify-center w-100"
-          >
-            <SeriesCard :series-name="item.name.replace('[cn]', '')" :series-data="item" />
+            <div class="flex-grow-1 d-flex justify-end w-100 w-sm-auto">
+              <v-btn
+                v-for="field in SORT_FIELDS"
+                :key="field.value"
+                density="compact"
+                class="rounded-pill px-4 mx-1"
+                :ripple="false"
+                @click="toggleSort(field.value)"
+              >
+                <v-icon
+                  v-if="seriesSortBy === field.value"
+                  size="large"
+                  :icon="
+                    seriesSortAscending ? 'i-mdi:triangle-small-up' : 'i-mdi:triangle-small-down'
+                  "
+                />
+                {{ field.label }}
+              </v-btn>
+            </div>
           </div>
-        </div>
-      </v-container>
-    </v-infinite-scroll>
+        </v-container>
+      </template>
+
+      <template #default="{ item }">
+        <SeriesCard :series-name="item.displayName" :series-data="item" />
+      </template>
+    </VirtualGrid>
 
     <BackToTopButton :scroll-container="scrollContainer" />
   </v-container>
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
@@ -155,10 +151,22 @@ useHead({
   link: [{ rel: 'canonical', href: `${siteUrl}/series` }],
 })
 
-const itemsPerLoad = 24
-const allSeries = Object.values(seriesMap)
-const displayedSeries = ref([])
-const infiniteScrollRef = ref(null)
+const SORT_FIELDS = Object.freeze([
+  { label: 'Date', value: 'date' },
+  { label: 'Name', value: 'name' },
+])
+
+// Pre-compute lowercase search keys and release timestamps once to keep filtering/sorting allocation-free
+const allSeries = Object.values(seriesMap).map((item) => ({
+  ...item,
+  displayName: item.name.replace('[cn]', ''),
+  _nameLower: item.name.toLowerCase(),
+  _prefixesLower: item.prefixes.map((p) => p.toLowerCase()),
+  _releaseTime: item.latestReleaseDate === '-' ? 0 : Date.parse(item.latestReleaseDate) || 0,
+}))
+
+const virtualGridRef = ref(null)
+const scrollContainer = computed(() => virtualGridRef.value?.scrollEl || null)
 
 const uiStore = useUIStore()
 const { seriesSearchTerm, seriesSortBy, seriesSortAscending, selectedGameType } =
@@ -175,102 +183,42 @@ const toggleSort = (field) => {
 const recentStore = useRecentStore()
 const { seriesIds } = storeToRefs(recentStore)
 
-const recentlyViewed = computed(() => {
-  return seriesIds.value.map((id) => seriesMap[id]).filter(Boolean)
-})
+const recentlyViewed = computed(() => seriesIds.value.map((id) => seriesMap[id]).filter(Boolean))
 
 const { smAndDown, smAndUp } = useDisplay()
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
+const selectedGameColor = computed(
+  () => GAME_TYPE_OPTIONS.find((o) => o.value === selectedGameType.value)?.color
+)
 
 const filteredSeries = computed(() => {
   const term = seriesSearchTerm.value.trim().toLowerCase()
   const game = selectedGameType.value
+  const sortByDate = seriesSortBy.value === 'date'
+  const dir = seriesSortAscending.value ? 1 : -1
 
-  let list = allSeries.filter((item) => item.game === game)
-
-  if (term) {
-    list = list.filter(
-      (item) =>
-        item.name.toLowerCase().includes(term) ||
-        item.prefixes.some((prefix) => prefix.toLowerCase().includes(term))
-    )
-  }
+  const list = allSeries.filter((item) => {
+    if (item.game !== game) return false
+    if (!term) return true
+    return item._nameLower.includes(term) || item._prefixesLower.some((p) => p.includes(term))
+  })
 
   return list.sort((a, b) => {
-    let comparison = 0
-    if (seriesSortBy.value === 'date') {
-      const dateA = a.latestReleaseDate === '-' ? new Date(0) : new Date(a.latestReleaseDate)
-      const dateB = b.latestReleaseDate === '-' ? new Date(0) : new Date(b.latestReleaseDate)
-      comparison = dateA.getTime() - dateB.getTime()
-    } else {
-      comparison = collator.compare(a.name, b.name)
-    }
-    return seriesSortAscending.value ? comparison : -comparison
+    const cmp = sortByDate ? a._releaseTime - b._releaseTime : collator.compare(a.name, b.name)
+    return cmp * dir
   })
 })
 
-const load = async ({ done }) => {
-  const currentLength = displayedSeries.value.length
-  const totalFilteredLength = filteredSeries.value.length
-
-  if (currentLength >= totalFilteredLength) {
-    return done('empty')
-  }
-
-  const newItems = filteredSeries.value.slice(currentLength, currentLength + itemsPerLoad)
-
-  await new Promise((resolve) => setTimeout(resolve, 100))
-
-  displayedSeries.value.push(...newItems)
-  done('ok')
+const resolveSeriesGrid = (containerWidth, viewportWidth) => {
+  if (viewportWidth < 480) return { cols: 2, gap: 16 }
+  if (viewportWidth < 600) return { cols: 3, gap: 12 }
+  return { cols: Math.max(1, Math.floor((containerWidth + 24) / 184)), gap: 24 }
 }
 
-// 监听搜索或排序变更，清空当前展示并重置无限滚动
-watch([seriesSearchTerm, seriesSortBy, seriesSortAscending, selectedGameType], async () => {
-  displayedSeries.value = []
-  await nextTick()
-  if (infiniteScrollRef.value) {
-    infiniteScrollRef.value.reset()
-  }
-})
+const estimateSeriesRowHeight = (colWidth) => Math.round(colWidth + 64)
 
-const scrollContainer = ref(null)
-onMounted(() => {
-  scrollContainer.value = infiniteScrollRef.value?.$el
+// 监听搜索、排序或游戏类型变更，重置虚拟网格滚动位置至顶部
+watch([seriesSearchTerm, seriesSortBy, seriesSortAscending, selectedGameType], () => {
+  virtualGridRef.value?.reset()
 })
 </script>
-
-<style scoped>
-.glass.v-tabs,
-.glass.v-btn-group,
-.glass.v-btn {
-  background: rgba(var(--v-theme-surface), 0.6) !important;
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-}
-
-.series-grid-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 24px;
-  width: 100%;
-}
-
-.series-grid-container > * {
-  min-width: 0;
-}
-
-@media (max-width: 599.98px) {
-  .series-grid-container {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-}
-
-@media (max-width: 479.98px) {
-  .series-grid-container {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-}
-</style>

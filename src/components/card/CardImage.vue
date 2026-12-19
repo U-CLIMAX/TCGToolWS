@@ -27,6 +27,20 @@
   </div>
 </template>
 
+<script>
+// 記錄已載入過的卡圖 URL，避免虛擬滾動重掛載時出現模糊占位圖閃爍
+const MAX_LOADED_URL_CACHE = 5000
+const loadedImageUrls = new Set()
+
+const markUrlLoaded = (url) => {
+  if (!url || loadedImageUrls.has(url)) return
+  if (loadedImageUrls.size >= MAX_LOADED_URL_CACHE) {
+    loadedImageUrls.delete(loadedImageUrls.values().next().value)
+  }
+  loadedImageUrls.add(url)
+}
+</script>
+
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { getCardUrls } from '@/utils/getCardImage'
@@ -47,8 +61,20 @@ const props = defineProps({
   loading: { type: String, default: 'lazy' },
 })
 
-const isLoaded = ref(false)
-const showBlur = ref(true)
+let base = props.src || null
+let blur = props.blur || null
+
+if (!base && props.card?.id && props.card?.cardIdPrefix) {
+  const urls = getCardUrls(props.card.cardIdPrefix, props.card.id)
+  base = urls.base
+  blur = blur || urls.blur
+}
+
+const resolvedUrls = { base, blur }
+
+const initiallyLoaded = Boolean(base && loadedImageUrls.has(base))
+const isLoaded = ref(initiallyLoaded)
+const showBlur = ref(!initiallyLoaded)
 const imgRef = ref(null)
 let timer = null
 
@@ -65,6 +91,7 @@ const removeBlur = () => {
 }
 
 const handleLoad = () => {
+  markUrlLoaded(resolvedUrls.base)
   isLoaded.value = true
   clearTimer()
   // 防範無動畫、後台標籤頁或 transitionend 未觸發情境
@@ -76,17 +103,6 @@ const handleTransitionEnd = (event) => {
     removeBlur()
   }
 }
-
-let base = props.src || null
-let blur = props.blur || null
-
-if (!base && props.card?.id && props.card?.cardIdPrefix) {
-  const urls = getCardUrls(props.card.cardIdPrefix, props.card.id)
-  base = urls.base
-  blur = blur || urls.blur
-}
-
-const resolvedUrls = { base, blur }
 
 let roundedClass = ''
 if (props.rounded === true) {
@@ -126,7 +142,7 @@ if (props.position) {
 }
 
 onMounted(() => {
-  if (imgRef.value?.complete && imgRef.value?.naturalWidth) {
+  if (!isLoaded.value && imgRef.value?.complete && imgRef.value?.naturalWidth) {
     handleLoad()
   }
 })
@@ -139,14 +155,11 @@ onUnmounted(() => {
 <style scoped>
 .card-img-box {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   width: 100%;
   isolation: isolate;
-  -webkit-mask-image: -webkit-radial-gradient(white, black);
-  mask-image: radial-gradient(white, black);
-  transform: translateZ(0);
 }
 
 .card-img-box.align-end {
@@ -181,7 +194,6 @@ onUnmounted(() => {
   z-index: 1;
   opacity: 0;
   transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: opacity;
 }
 
 .card-img-main.is-loaded {
