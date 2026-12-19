@@ -190,16 +190,10 @@ export const checkRemoteDataUpdates = () => {
 }
 
 export const applyPendingMapsUpdate = () => {
-  hasMapsUpdate.value = false
   window.location.reload()
-}
-
-export const dismissMapsUpdatePrompt = () => {
-  hasMapsUpdate.value = false
 }
 
 export const useRemoteDataStatus = () => ({
   hasMapsUpdate,
   applyPendingMapsUpdate,
-  dismissMapsUpdatePrompt,
 })

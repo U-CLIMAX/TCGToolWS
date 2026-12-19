@@ -421,7 +421,7 @@
 
     <v-dialog
       v-if="IS_TAURI_BUILD"
-      v-model="showOfflineSeriesUpdateDialog"
+      :model-value="showOfflineSeriesUpdateDialog && !hasMapsUpdate"
       max-width="400"
       persistent
     >
@@ -450,29 +450,35 @@
       </v-card>
     </v-dialog>
 
-    <v-snackbar
-      v-if="IS_TAURI_BUILD"
-      v-model="hasMapsUpdate"
-      :timeout="-1"
-      location="bottom"
-      color="surface-variant"
-      rounded="pill"
-      elevation="6"
+    <v-dialog
+      v-if="IS_TAURI_BUILD && hasMapsUpdate"
+      :model-value="true"
+      max-width="400"
+      persistent
+      no-click-animation
+      z-index="9990"
     >
-      <span class="text-body-2">已下载最新卡表与禁卡表资料</span>
-      <template #actions>
-        <v-btn variant="text" size="small" @click="dismissMapsUpdatePrompt">稍后</v-btn>
-        <v-btn
-          color="primary"
-          variant="flat"
-          size="small"
-          rounded="pill"
-          @click="applyPendingMapsUpdate"
-        >
-          立即刷新
-        </v-btn>
-      </template>
-    </v-snackbar>
+      <v-card class="rounded-xl pa-2">
+        <v-card-title class="d-flex align-center text-h6">
+          <v-icon icon="i-mdi:refresh" color="primary" class="mr-2" />
+          资料已更新
+        </v-card-title>
+        <v-card-text class="text-body-2 text-medium-emphasis">
+          已下载最新卡表与禁卡表资料，请立即刷新以套用更新。
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer />
+          <v-btn
+            color="primary"
+            variant="flat"
+            class="rounded-lg"
+            @click.once="applyPendingMapsUpdate"
+          >
+            立即刷新
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <!-- Global Page Loading Overlay (stays inside v-app below floating navbars so users can switch routes) -->
     <v-overlay
@@ -569,7 +575,7 @@ const { userRole } = storeToRefs(authStore)
 const vuetifyTheme = useTheme()
 const uiStore = useUIStore()
 const { smAndUp, mdAndUp } = useDisplay()
-const { hasMapsUpdate, applyPendingMapsUpdate, dismissMapsUpdatePrompt } = useRemoteDataStatus()
+const { hasMapsUpdate, applyPendingMapsUpdate } = useRemoteDataStatus()
 const showOfflineSeriesUpdateDialog = ref(false)
 const outdatedOfflineSeriesCount = ref(0)
 const isOfflineSettingsMounted = ref(false)
@@ -618,8 +624,11 @@ onMounted(async () => {
 
       if (IS_TAURI_BUILD) {
         await checkRemoteDataUpdates()
-        const isDismissed = sessionStorage.getItem(OFFLINE_UPDATE_DISMISSED_KEY) === 'true'
-        if (!isDismissed && !clientUpdate.showClientUpdateDialog.value) {
+        if (
+          !hasMapsUpdate.value &&
+          !clientUpdate.showClientUpdateDialog.value &&
+          sessionStorage.getItem(OFFLINE_UPDATE_DISMISSED_KEY) !== 'true'
+        ) {
           const { useOfflineCache } = await import('@/composables/useOfflineCache')
           const { refreshCacheStats, outdatedOfflineCount } = useOfflineCache()
           await refreshCacheStats()
