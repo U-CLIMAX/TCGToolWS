@@ -1088,7 +1088,7 @@ const wscSeriesMap = {
     latestReleaseDate: '2026-06-26',
   },
   '[cn]fate': {
-    name: '[cn]Fate/stay night [Unlimited Blade Works]',
+    name: '[cn]Fate/stay night',
     prefixes: ['[cn]FS'],
     latestReleaseDate: '2026-05-29',
   },
