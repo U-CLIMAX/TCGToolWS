@@ -638,6 +638,10 @@ onUnmounted(() => {
   border-top: 1px solid rgba(var(--v-border-color), 0.1);
 }
 
+:deep(.v-navigation-drawer__scrim) {
+  position: fixed;
+}
+
 :deep(.mobile-drawer-fade) {
   transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
