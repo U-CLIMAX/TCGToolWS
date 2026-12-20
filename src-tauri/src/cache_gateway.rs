@@ -681,6 +681,112 @@ impl CacheGateway {
         invalidated
     }
 
+    /// Removes disk assets and revision entries belonging exclusively to `series_id` / `prefixes`
+    /// that are not referenced by any currently pinned series.
+    fn cleanup_unpinned_series_assets(&self, series_id: &str, prefixes: &[String]) {
+        if is_safe_segment(series_id) {
+            let icon_path = self
+                .data_dir
+                .join("series-icons")
+                .join("original")
+                .join(format!("{series_id}.webp"));
+            let _ = std::fs::remove_file(&icon_path);
+        }
+
+        if prefixes.is_empty() {
+            return;
+        }
+
+        let pinned_prefixes: HashSet<String> = self
+            .pinned
+            .read()
+            .map(|m| {
+                m.values()
+                    .flat_map(|r| r.prefixes.iter().map(|p| p.to_ascii_lowercase()))
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        let target_prefixes: HashSet<String> = prefixes
+            .iter()
+            .map(|p| p.to_ascii_lowercase())
+            .filter(|p| !pinned_prefixes.contains(p))
+            .collect();
+
+        if target_prefixes.is_empty() {
+            return;
+        }
+
+        // Remove exclusive image folders
+        if let Ok(entries) = std::fs::read_dir(&self.images_data_dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if !path.is_dir() {
+                    continue;
+                }
+                let name_lower = entry.file_name().to_string_lossy().to_ascii_lowercase();
+                if target_prefixes.contains(extract_folder_prefix(&name_lower)) {
+                    let _ = remove_dir_all_robust(&path);
+                    #[cfg(windows)]
+                    if let Ok(mut dirs) = self.case_sensitive_dirs.write() {
+                        dirs.remove(&path);
+                    }
+                }
+            }
+        }
+
+        // Remove exclusive card-data prefix bundles
+        let card_data_dir = self.data_dir.join("card-data");
+        if let Ok(entries) = std::fs::read_dir(&card_data_dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if !path.is_file() {
+                    continue;
+                }
+                let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+                if let Some((stem, _)) = parse_hashed_asset(&name) {
+                    if target_prefixes.contains(&normalize_card_data_stem(stem)) {
+                        let _ = std::fs::remove_file(&path);
+                    }
+                }
+            }
+        }
+
+        // Drop image revision entries for removed prefixes
+        let mut revs_dirty = false;
+        if let Ok(mut revs) = self.image_revs.write() {
+            let before = revs.len();
+            revs.retain(|k, _| {
+                let folder = k.split_once('/').map_or(k.as_str(), |(f, _)| f);
+                let prefix = extract_folder_prefix(folder);
+                !target_prefixes.contains(&prefix.to_ascii_lowercase())
+            });
+            revs_dirty = revs.len() != before;
+        }
+        if revs_dirty {
+            self.save_image_revs();
+        }
+    }
+
+    async fn cleanup_cancelled_download(
+        self: &Arc<Self>,
+        series_id: String,
+        prefixes: Vec<String>,
+        save_revs_if_pinned: bool,
+    ) {
+        if self.pinned.read().is_ok_and(|m| m.contains_key(&series_id)) {
+            if save_revs_if_pinned {
+                self.save_image_revs();
+            }
+            return;
+        }
+        let gw = Arc::clone(self);
+        let _ = tauri::async_runtime::spawn_blocking(move || {
+            gw.cleanup_unpinned_series_assets(&series_id, &prefixes);
+        })
+        .await;
+    }
+
     pub fn remove_pinned_series(&self, series_id: &str) -> Result<(), String> {
         let removed = {
             let mut map = self.pinned.write().map_err(|e| e.to_string())?;
@@ -689,64 +795,7 @@ impl CacheGateway {
         self.save_pinned()?;
 
         if let Some(rec) = removed {
-            let remaining_prefixes: HashSet<String> = self
-                .pinned
-                .read()
-                .map(|m| {
-                    m.values()
-                        .flat_map(|r| r.prefixes.iter().map(|p| p.to_lowercase()))
-                        .collect()
-                })
-                .unwrap_or_default();
-
-            let target_prefixes: HashSet<String> = rec
-                .prefixes
-                .iter()
-                .map(|p| p.to_lowercase())
-                .filter(|p| !remaining_prefixes.contains(p))
-                .collect();
-
-            if is_safe_segment(series_id) {
-                let icon_path = self
-                    .data_dir
-                    .join("series-icons")
-                    .join("original")
-                    .join(format!("{series_id}.webp"));
-                let _ = std::fs::remove_file(&icon_path);
-            }
-
-            if !target_prefixes.is_empty() {
-                // Remove exclusive image folders
-                if let Ok(entries) = std::fs::read_dir(&self.images_data_dir) {
-                    for entry in entries.flatten() {
-                        let path = entry.path();
-                        if !path.is_dir() {
-                            continue;
-                        }
-                        let name_lower = entry.file_name().to_string_lossy().to_lowercase();
-                        if target_prefixes.contains(extract_folder_prefix(&name_lower)) {
-                            let _ = remove_dir_all_robust(&path);
-                        }
-                    }
-                }
-
-                // Remove exclusive card-data prefix bundles
-                let card_data_dir = self.data_dir.join("card-data");
-                if let Ok(entries) = std::fs::read_dir(&card_data_dir) {
-                    for entry in entries.flatten() {
-                        let path = entry.path();
-                        if !path.is_file() {
-                            continue;
-                        }
-                        let name = entry.file_name().to_string_lossy().to_lowercase();
-                        if let Some((stem, _)) = parse_hashed_asset(&name) {
-                            if target_prefixes.contains(&normalize_card_data_stem(stem)) {
-                                let _ = std::fs::remove_file(&path);
-                            }
-                        }
-                    }
-                }
-            }
+            self.cleanup_unpinned_series_assets(series_id, &rec.prefixes);
         }
         Ok(())
     }
@@ -820,12 +869,14 @@ pub async fn cache_series_offline(
 
     // 1. Save series card-data JSONs and series icon to local disk
     for rel in &data_paths {
-        if gw.cancel_batch.load(Ordering::Relaxed) {
-            return Err("Cancelled".to_string());
-        }
         if let Some(rel_path) = sanitize_rel_path(rel) {
             let immutable = is_immutable_data_path(rel);
             gw.fetch_and_cache_data(rel, &rel_path, immutable).await?;
+        }
+        if gw.cancel_batch.load(Ordering::Relaxed) {
+            gw.cleanup_cancelled_download(series_id, prefixes, false)
+                .await;
+            return Err("Cancelled".to_string());
         }
     }
 
@@ -919,11 +970,13 @@ pub async fn cache_series_offline(
             .collect::<Vec<()>>()
             .await;
 
-        gw.save_image_revs();
-
         if gw.cancel_batch.load(Ordering::Relaxed) {
+            gw.cleanup_cancelled_download(series_id, prefixes, true)
+                .await;
             return Err("Cancelled".to_string());
         }
+
+        gw.save_image_revs();
 
         let fail_count = failed.load(Ordering::Relaxed);
         if fail_count > 0 {
@@ -1436,6 +1489,82 @@ mod tests {
         // Clear all cleans legacy leftovers too
         gw.clear_all_offline_cache().unwrap();
         assert!(!legacy_img.exists());
+
+        let _ = remove_dir_all_robust(&root);
+    }
+
+    #[test]
+    fn test_cancelled_download_cleanup_removes_unpinned_and_keeps_pinned() {
+        let root = std::env::temp_dir().join(format!(
+            "tcgtoolws_cancel_cleanup_test_{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        ));
+        let gw = Arc::new(CacheGateway::new(root.clone()).unwrap());
+
+        // Existing pinned series "p1" with prefix "SHR"
+        let shared_img = gw.images_data_dir.join("shr-w01").join("SHR-W01-001.webp");
+        let shared_data = gw.data_dir.join("card-data").join("shr.11111111.json");
+        write_bytes_atomic(&shared_img, b"pinned").unwrap();
+        write_bytes_atomic(&shared_data, b"[]").unwrap();
+        gw.pinned.write().unwrap().insert(
+            "p1".to_string(),
+            PinnedSeriesRecord {
+                series_id: "p1".to_string(),
+                series_name: "P1".to_string(),
+                prefixes: vec!["SHR".to_string()],
+                card_count: 1,
+                data_hash: "shr.11111111.json".to_string(),
+                revisions_hash: String::new(),
+                updated_at: 1,
+                size_bytes: 0,
+            },
+        );
+
+        // Partially downloaded unpinned series "u1" with exclusive prefix "TMP" + shared "SHR"
+        let tmp_img = gw.images_data_dir.join("tmp-w99").join("TMP-W99-001.webp");
+        let tmp_data = gw.data_dir.join("card-data").join("tmp.22222222.json");
+        let tmp_icon = gw
+            .data_dir
+            .join("series-icons")
+            .join("original")
+            .join("u1.webp");
+        write_bytes_atomic(&tmp_img, b"partial").unwrap();
+        write_bytes_atomic(&tmp_data, b"[]").unwrap();
+        write_bytes_atomic(&tmp_icon, b"icon").unwrap();
+        gw.image_revs
+            .write()
+            .unwrap()
+            .insert("tmp-w99/TMP-W99-001".to_string(), "rev1".to_string());
+
+        tauri::async_runtime::block_on(async {
+            // 1. Cancelling unpinned "u1" removes exclusive files & revs, keeps shared "SHR"
+            gw.cleanup_cancelled_download(
+                "u1".to_string(),
+                vec!["TMP".to_string(), "SHR".to_string()],
+                true,
+            )
+            .await;
+            assert!(!tmp_img.exists());
+            assert!(!tmp_data.exists());
+            assert!(!tmp_icon.exists());
+            assert!(!gw
+                .image_revs
+                .read()
+                .unwrap()
+                .contains_key("tmp-w99/TMP-W99-001"));
+            assert!(shared_img.exists());
+            assert!(shared_data.exists());
+            assert_eq!(gw.compute_cache_stats().legacy_bytes, 0);
+
+            // 2. Cancelling an update of already-pinned "p1" preserves its existing offline files
+            gw.cleanup_cancelled_download("p1".to_string(), vec!["SHR".to_string()], false)
+                .await;
+            assert!(shared_img.exists());
+            assert!(shared_data.exists());
+        });
 
         let _ = remove_dir_all_robust(&root);
     }

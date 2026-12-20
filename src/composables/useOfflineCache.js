@@ -272,6 +272,7 @@ export const downloadSeriesOffline = async (seriesId, preloadedCards = null) => 
     notifyCancel()
     if (msg.includes('Cancelled')) {
       triggerSnackbar('已取消离线下载', 'info')
+      await refreshCacheStats()
     } else {
       downloadError.value = msg
       triggerSnackbar(`下载失败: ${msg}`, 'error')
