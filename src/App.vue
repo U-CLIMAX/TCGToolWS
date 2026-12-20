@@ -421,7 +421,7 @@
 
     <v-dialog
       v-if="IS_TAURI_BUILD"
-      :model-value="showOfflineSeriesUpdateDialog && !hasMapsUpdate"
+      :model-value="showOfflineSeriesUpdateDialog && !hasMapsUpdate && !isClientUpdateDialogOpen"
       max-width="400"
       persistent
     >
@@ -451,7 +451,7 @@
     </v-dialog>
 
     <v-dialog
-      v-if="IS_TAURI_BUILD && hasMapsUpdate"
+      v-if="IS_TAURI_BUILD && hasMapsUpdate && !isClientUpdateDialogOpen"
       :model-value="true"
       max-width="400"
       persistent
@@ -527,6 +527,7 @@
 <script setup>
 import {
   ref,
+  shallowRef,
   watch,
   computed,
   onMounted,
@@ -576,6 +577,8 @@ const vuetifyTheme = useTheme()
 const uiStore = useUIStore()
 const { smAndUp, mdAndUp } = useDisplay()
 const { hasMapsUpdate, applyPendingMapsUpdate } = useRemoteDataStatus()
+const clientUpdateDialogRef = shallowRef(null)
+const isClientUpdateDialogOpen = computed(() => Boolean(clientUpdateDialogRef.value?.value))
 const showOfflineSeriesUpdateDialog = ref(false)
 const outdatedOfflineSeriesCount = ref(0)
 const isOfflineSettingsMounted = ref(false)
@@ -620,6 +623,7 @@ onMounted(async () => {
     try {
       const { useClientUpdate } = await import('@/composables/useClientUpdate')
       const clientUpdate = useClientUpdate()
+      clientUpdateDialogRef.value = clientUpdate.showClientUpdateDialog
       await clientUpdate.checkClientUpdate()
 
       if (IS_TAURI_BUILD) {
