@@ -1,5 +1,5 @@
 <template>
-  <div v-if="shouldRender" class="bottom-sheet-overlay">
+  <div v-if="shouldRender" ref="overlayRef" class="bottom-sheet-overlay">
     <v-card
       class="rounded-t-xl d-flex flex-column bottom-sheet-card"
       :class="{
@@ -8,7 +8,6 @@
       }"
       :style="{
         transform: `translateY(${sheetTranslateY}px)`,
-        touchAction: 'none',
       }"
     >
       <!-- Header -->
@@ -36,8 +35,6 @@
         class="pa-0 sheet-content"
         :style="{
           height: sheetContentHeight + 'px',
-          overflowY: 'hidden',
-          touchAction: 'pan-y',
         }"
       >
         <slot :contentHeight="sheetContentHeight" :content="lastKnownContent"></slot>
@@ -47,7 +44,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { useBottomSheet } from '@/composables/useBottomSheet.js'
 import { useUIStore } from '@/stores/ui'
 
@@ -62,6 +59,7 @@ const emit = defineEmits(['update:content'])
 
 const uiStore = useUIStore()
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
+const overlayRef = shallowRef(null)
 
 // Create a writable computed to sync the prop with the composable
 const internalSheetContent = computed({
@@ -82,18 +80,92 @@ const {
 const closeSheet = () => {
   internalSheetContent.value = null
 }
+
+let activeScrollEl = null
+let maxScroll = 0
+let lastTouchY = 0
+let lastTouchX = 0
+let isTextInput = false
+
+const onOverlayTouchStart = (event) => {
+  if (isDragging.value || event.touches.length !== 1) return
+  const touch = event.touches[0]
+  lastTouchY = touch.clientY
+
+  const targetEl = event.target instanceof Element ? event.target : event.target?.parentElement
+  const scroller = targetEl?.closest('.overflow-y-auto')
+  if (scroller && overlayRef.value.contains(scroller)) {
+    maxScroll = scroller.scrollHeight - scroller.clientHeight
+    if (maxScroll > 1) {
+      activeScrollEl = scroller
+      isTextInput = false
+      return
+    }
+  }
+
+  activeScrollEl = null
+  maxScroll = 0
+  const tag = targetEl?.tagName
+  isTextInput = tag === 'INPUT' || tag === 'TEXTAREA'
+  if (isTextInput) lastTouchX = touch.clientX
+}
+
+const onOverlayTouchMove = (event) => {
+  if (isDragging.value || !event.cancelable || event.touches.length !== 1) return
+  const touch = event.touches[0]
+  const y = touch.clientY
+  const deltaY = y - lastTouchY
+  lastTouchY = y
+
+  if (!activeScrollEl) {
+    if (isTextInput) {
+      const x = touch.clientX
+      const deltaX = x - lastTouchX
+      lastTouchX = x
+      if (Math.abs(deltaX) > Math.abs(deltaY)) return
+    }
+    event.preventDefault()
+    return
+  }
+
+  const top = activeScrollEl.scrollTop
+  if ((deltaY > 0 && top <= 0) || (deltaY < 0 && top >= maxScroll - 1)) {
+    event.preventDefault()
+  }
+}
+
+const onOverlayTouchEnd = () => {
+  activeScrollEl = null
+  maxScroll = 0
+  isTextInput = false
+}
+
+// 绑定原生非 passive touchmove 监听，拦截 iOS Safari (WebKit #243452) 下底部抽屉向背景页面的滚动穿透
+watch(overlayRef, (el, _, onCleanup) => {
+  if (!el) return
+  el.addEventListener('touchstart', onOverlayTouchStart, { passive: true })
+  el.addEventListener('touchmove', onOverlayTouchMove, { passive: false })
+  el.addEventListener('touchend', onOverlayTouchEnd, { passive: true })
+  el.addEventListener('touchcancel', onOverlayTouchEnd, { passive: true })
+
+  onCleanup(() => {
+    el.removeEventListener('touchstart', onOverlayTouchStart)
+    el.removeEventListener('touchmove', onOverlayTouchMove)
+    el.removeEventListener('touchend', onOverlayTouchEnd)
+    el.removeEventListener('touchcancel', onOverlayTouchEnd)
+    onOverlayTouchEnd()
+  })
+})
 </script>
 
 <style scoped>
 /* Bottom Sheet Overlay - Fixed position container */
 .bottom-sheet-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 2000;
   pointer-events: none;
+  overflow: hidden;
 }
 
 /* Bottom Sheet Card */
@@ -102,10 +174,10 @@ const closeSheet = () => {
   top: 0;
   left: 0;
   right: 0;
-  height: 100vh;
+  height: 100%;
   pointer-events: auto;
+  touch-action: none;
   will-change: transform;
-  transform: translateZ(0); /* GPU acceleration */
   box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.3);
 }
 
@@ -158,20 +230,11 @@ const closeSheet = () => {
 
 /* Content Area Style */
 .sheet-content {
-  -webkit-overflow-scrolling: touch; /* Ensure smooth scrolling on iOS */
+  overflow-y: hidden;
 }
 
-/* Custom scrollbar for WebKit browsers */
-.sheet-content::-webkit-scrollbar {
-  width: 8px;
-}
-
-.sheet-content::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sheet-content::-webkit-scrollbar-thumb {
-  background: rgba(128, 128, 128, 0.5);
-  border-radius: 4px;
+.sheet-content :deep(.overflow-y-auto) {
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
 }
 </style>

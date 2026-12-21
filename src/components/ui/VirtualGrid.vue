@@ -481,6 +481,7 @@ onUnmounted(() => {
   height: 100%;
   min-height: 0;
   overflow-anchor: none;
+  overscroll-behavior-y: contain;
 }
 
 .virtual-grid-spacer {

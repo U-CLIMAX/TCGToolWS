@@ -12,7 +12,7 @@ const SNAP_POINTS = {
 
 export const useBottomSheet = (externalSheetContent) => {
   const sheetContent = externalSheetContent || ref(null)
-  const { smAndUp } = useDisplay()
+  const { smAndUp, height: viewportHeight } = useDisplay()
 
   const isAnimatingOut = ref(false)
   const shouldRender = computed(() => sheetContent.value !== null || isAnimatingOut.value)
@@ -25,12 +25,12 @@ export const useBottomSheet = (externalSheetContent) => {
 
   // Calculate pixel translation and content height
   const sheetTranslateY = computed(() => {
-    return window.innerHeight * sheetTranslateYPercent.value
+    return viewportHeight.value * sheetTranslateYPercent.value
   })
 
   // Calculate available height for content area (v-card-text)
   const sheetContentHeight = computed(() => {
-    const availableHeight = window.innerHeight * (1 - sheetTranslateYPercent.value)
+    const availableHeight = viewportHeight.value * (1 - sheetTranslateYPercent.value)
     // Subtract header height (64px)
     return Math.max(0, availableHeight - 64)
   })
@@ -54,6 +54,7 @@ export const useBottomSheet = (externalSheetContent) => {
     window.removeEventListener('touchmove', onDrag)
     window.removeEventListener('mouseup', stopDrag)
     window.removeEventListener('touchend', stopDrag)
+    window.removeEventListener('touchcancel', stopDrag)
   }
 
   const startDrag = (event) => {
@@ -70,6 +71,7 @@ export const useBottomSheet = (externalSheetContent) => {
     window.addEventListener('touchmove', onDrag, { passive: false })
     window.addEventListener('mouseup', stopDrag)
     window.addEventListener('touchend', stopDrag)
+    window.addEventListener('touchcancel', stopDrag)
   }
 
   const onDrag = (event) => {
@@ -80,7 +82,7 @@ export const useBottomSheet = (externalSheetContent) => {
 
     const touch = event.touches ? event.touches[0] : event
     const deltaY = touch.clientY - startY
-    const deltaPercent = deltaY / window.innerHeight
+    const deltaPercent = deltaY / viewportHeight.value
 
     // Calculate new position percentage
     let newPercent = initialDragPercent + deltaPercent

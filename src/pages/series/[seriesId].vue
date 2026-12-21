@@ -1,5 +1,5 @@
 <template>
-  <v-container fluid class="h-100 pa-0" style="position: relative">
+  <v-container fluid class="h-100 pa-0 overflow-hidden" style="position: relative">
     <FloatingCardClickModeToggle v-if="!smAndUp" />
 
     <div v-if="!filterStore.isLoading" class="d-flex flex-column h-100">
