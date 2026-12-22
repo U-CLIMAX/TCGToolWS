@@ -934,7 +934,7 @@ const wsSeriesMap = {
   'azl': {
     name: '碧蓝航线',
     prefixes: ['AZL'],
-    latestReleaseDate: '2025-01-17',
+    latestReleaseDate: '2026-12-25',
   },
   'csm': {
     name: '电锯人',
