@@ -246,6 +246,10 @@ const handleDownloadResult = async () => {
 
 const handleCopyResult = async () => {
   if (!props.generatedImageResult) return
+  if (isWeChatMiniProgram) {
+    triggerSnackbar('小程序不支持该功能', 'info')
+    return
+  }
   uiStore.setLoading(true)
   try {
     const blob = await resolveResultBlob()
