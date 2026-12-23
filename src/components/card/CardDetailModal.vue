@@ -45,7 +45,7 @@
             variant="tonal"
             size="small"
             class="copy-card-button"
-            @click="isCopyCardDialogOpen = true"
+            @click="handleOpenCopyCardDialog"
           ></v-btn>
           <v-btn
             icon="i-mdi:download"
@@ -396,6 +396,7 @@ import { fetchCardByIdAndPrefix, getCardSeriesId } from '@/utils/card'
 import { sortCards } from '@/utils/cardsSort'
 import { getCardUrls } from '@/utils/getCardImage'
 import { ensureWenkaiFontLoaded } from '@/utils/fontEmbedding'
+import { isWeChatMiniProgram, relayImageToWeChatMiniProgram } from '@/utils/wechatMiniProgram'
 
 const { triggerSnackbar } = useSnackbar()
 const { smAndUp } = useDisplay()
@@ -661,6 +662,14 @@ const formattedEffect = computed(() => {
   return formatEffectToHtml(props.card?.effect)
 })
 
+const handleOpenCopyCardDialog = () => {
+  if (isWeChatMiniProgram) {
+    triggerSnackbar('小程序不支持该功能', 'info')
+    return
+  }
+  isCopyCardDialogOpen.value = true
+}
+
 const handleDownloadText = () => {
   isDownloadTextDialogOpen.value = true
 }
@@ -679,6 +688,12 @@ const executeDownloadText = async () => {
       textColor: downloadStore.textColor,
       borderRadius: downloadStore.textBorderRadius,
     })
+    if (
+      isWeChatMiniProgram &&
+      (await relayImageToWeChatMiniProgram({ blob, returnPath: route.fullPath }))
+    ) {
+      return
+    }
     triggerDownloadBlob(blob, `${props.card.id || 'card'}-effect`)
     triggerSnackbar('效果文本图片已成功导出', 'success')
   } catch (error) {
@@ -717,6 +732,12 @@ const handleDownloadCard = async (withText = true) => {
   uiStore.setLoading(true)
   try {
     const blob = await createCardBlobPromise(withText)
+    if (
+      isWeChatMiniProgram &&
+      (await relayImageToWeChatMiniProgram({ blob, returnPath: route.fullPath }))
+    ) {
+      return
+    }
     triggerDownloadBlob(blob, props.card.id || 'card')
     triggerSnackbar('图片已成功导出', 'success')
   } catch (error) {
