@@ -137,6 +137,7 @@ import { normalizeFileName } from '@/utils/sanitizeFilename'
 import { useUIStore } from '@/stores/ui'
 import { useDeckStore } from '@/stores/deck'
 import { writeText, writeImage } from '@/utils/clipboard'
+import { isWeChatMiniProgram, relayImageToWeChatMiniProgram } from '@/utils/wechatMiniProgram'
 
 const props = defineProps({
   modelValue: {
@@ -210,10 +211,24 @@ const onGenerateImage = () => {
   })
 }
 
+const resolveResultBlob = async () => {
+  if (props.generatedImageResult.blob) return props.generatedImageResult.blob
+  const response = await fetch(props.generatedImageResult.src)
+  if (!response.ok) throw new Error('Network response was not ok')
+  return response.blob()
+}
+
 const handleDownloadResult = async () => {
   if (!props.generatedImageResult) return
   uiStore.setLoading(true)
   try {
+    if (isWeChatMiniProgram) {
+      const blob = await resolveResultBlob()
+      if (await relayImageToWeChatMiniProgram({ blob, returnPath: route.fullPath })) {
+        return
+      }
+    }
+
     const filename = normalizeFileName(props.deckName)
     const ext = props.generatedImageResult.format || 'png'
     const link = document.createElement('a')
@@ -233,13 +248,7 @@ const handleCopyResult = async () => {
   if (!props.generatedImageResult) return
   uiStore.setLoading(true)
   try {
-    const blob =
-      props.generatedImageResult.blob ||
-      (await fetch(props.generatedImageResult.src).then((response) => {
-        if (!response.ok) throw new Error('Network response was not ok')
-        return response.blob()
-      }))
-
+    const blob = await resolveResultBlob()
     await writeImage(blob)
     triggerSnackbar('图片已复制', 'success')
   } catch (error) {
@@ -251,6 +260,10 @@ const handleCopyResult = async () => {
 }
 
 const onDownloadPDF = () => {
+  if (isWeChatMiniProgram) {
+    triggerSnackbar('小程序不支持该功能', 'info')
+    return
+  }
   emit('download-pdf', selectedLanguage.value)
 }
 </script>
