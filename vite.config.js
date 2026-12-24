@@ -53,6 +53,7 @@ const TAURI_PRUNE_PATHS = [
   'og-image.png',
   'sitemap.xml',
   'robots.txt',
+  'GfVpqguCvD.txt',
   'uclimax.ico',
   'icons/icon-512x512.png',
   'icons/apple-touch-icon.png',
