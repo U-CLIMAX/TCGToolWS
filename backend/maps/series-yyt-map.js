@@ -206,7 +206,7 @@ export const seriesYytMap = {
   'ddm': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=ddm&rare=&type=&kizu=0',
   'trv': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=trv&rare=&type=&kizu=0',
   'azl':
-    'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=azl&vers[]=azl2.0&rare=&type=&kizu=0',
+    'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=azl&vers[]=azl2.0&vers[]=azl3.0&rare=&type=&kizu=0',
   'csm': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=csm&rare=&type=&kizu=0',
   'ari': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=ari&rare=&type=&kizu=0',
   'pad': 'https://yuyu-tei.jp/sell/ws/s/search?search_word=&vers[]=pad&rare=&type=&kizu=0',
