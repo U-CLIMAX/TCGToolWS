@@ -251,10 +251,10 @@
               v-for="color in COLOR_OPTIONS"
               :key="color.value"
               type="button"
-              class="native-chip font-weight-medium"
-              :class="isSelected('selectedColors', color.value) && color.activeClass"
+              class="color-pill"
+              :style="color.style"
               :disabled="props.disabled"
-              :aria-pressed="isSelected('selectedColors', color.value)"
+              :aria-pressed="selectedColorSet.has(color.value)"
               @click="toggleFilterItem('selectedColors', color.value)"
             >
               {{ color.label }}
@@ -483,14 +483,36 @@ const CARD_TYPE_OPTIONS = Object.freeze([
 ])
 
 const COLOR_OPTIONS = Object.freeze([
-  { value: '黄色', label: '黄', activeClass: 'native-chip--selected text-amber-darken-3' },
-  { value: '绿色', label: '绿', activeClass: 'native-chip--selected text-green-darken-1' },
-  { value: '红色', label: '红', activeClass: 'native-chip--selected text-red-darken-1' },
-  { value: '蓝色', label: '蓝', activeClass: 'native-chip--selected text-blue-darken-1' },
-  { value: '紫色', label: '紫', activeClass: 'native-chip--selected text-purple-darken-1' },
+  {
+    value: '黄色',
+    label: '黄',
+    style: Object.freeze({ '--pill-color': '#FFD000', '--pill-border': '#E5B700' }),
+  },
+  {
+    value: '绿色',
+    label: '绿',
+    style: Object.freeze({ '--pill-color': '#5AD300', '--pill-border': '#50BE00' }),
+  },
+  {
+    value: '红色',
+    label: '红',
+    style: Object.freeze({ '--pill-color': '#FF3B30', '--pill-border': '#F2352B' }),
+  },
+  {
+    value: '蓝色',
+    label: '蓝',
+    style: Object.freeze({ '--pill-color': '#2B73FF', '--pill-border': '#2B73FF' }),
+  },
+  {
+    value: '紫色',
+    label: '紫',
+    style: Object.freeze({ '--pill-color': '#A60DFF', '--pill-border': '#9B0CF0' }),
+  },
 ])
 
 const filterStore = props.globalFilter ? useGlobalSearchStore() : useFilterStore()
+
+const selectedColorSet = computed(() => new Set(filterStore.selectedColors))
 
 const allKeywords = computed(() => {
   return [...uiStore.customKeywords, ...DEFAULT_KEYWORDS]
@@ -576,6 +598,76 @@ const toggleSearchMode = () => {
 <style scoped>
 .v-select {
   flex: none !important;
+}
+
+.color-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 58px;
+  height: 28px;
+  padding: 0 8px 0 6px;
+  border: 1.5px solid rgba(var(--v-theme-on-surface), 0.2);
+  border-radius: 9999px;
+  background: transparent;
+  color: rgba(var(--v-theme-on-surface), 0.7);
+  font-size: 13px;
+  line-height: 1;
+  user-select: none;
+  cursor: pointer;
+  contain: layout paint style;
+  transition:
+    border-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.color-pill::before {
+  content: '';
+  width: 24px;
+  height: 12px;
+  background-color: var(--pill-color);
+  clip-path: inset(0 12px 0 0 round 6px);
+  transform-origin: left center;
+  transition:
+    clip-path 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.color-pill:hover:not([aria-pressed='true']) {
+  border-color: rgba(var(--v-theme-on-surface), 0.45);
+}
+
+.color-pill:hover:not([aria-pressed='true']):not(:active)::before {
+  transform: scale(1.1);
+}
+
+.color-pill:active {
+  transform: scale(0.95);
+}
+
+.color-pill:active::before {
+  transform: scaleX(1.16) scaleY(0.88);
+}
+
+.color-pill[aria-pressed='true'] {
+  border-color: var(--pill-border);
+  color: rgb(var(--v-theme-on-surface));
+  font-weight: 500;
+}
+
+.color-pill[aria-pressed='true']::before {
+  clip-path: inset(0 2px 0 0 round 6px);
+}
+
+.color-pill:disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.color-pill:focus-visible {
+  outline: 2px solid var(--pill-border);
+  outline-offset: 1px;
 }
 
 .power-toggle-btn {
