@@ -1,4 +1,9 @@
 const wsSeriesMap = {
+  'fd': {
+    name: 'Forbidden Door',
+    prefixes: ['FD'],
+    latestReleaseDate: '2027-1-15',
+  },
   'cpk': {
     name: '超时空辉夜姬!',
     prefixes: ['CPK'],
@@ -1090,7 +1095,7 @@ const wscSeriesMap = {
   '[cn]fate': {
     name: '[cn]Fate/stay night',
     prefixes: ['[cn]FS'],
-    latestReleaseDate: '2026-05-29',
+    latestReleaseDate: '2026-12-25',
   },
   '[cn]rsa': {
     name: '[cn]蕾斯莱莉娅娜的炼金工房 ～忘却的炼金术与极夜的解放者～',

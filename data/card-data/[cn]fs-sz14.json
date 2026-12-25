@@ -1,0 +1,3302 @@
+{
+  "FS/SZ14-001": {
+    "name": "在雪夜徘徊 士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": "-",
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【自】  此卡被从手牌放置入舞台时或攻击时，你选择1张自己的持有《Master》特征或《Servant》特征的角色卡，该回合中，力量＋1500。<br>【自】 此卡的战斗对手【倒置】时，你选择1张其他的自己的持有《Master》特征或《Servant》特征的角色卡，【横置】，移动至后列的不存在角色卡的格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-001",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-001S",
+        "rarity": "SR★★★"
+      },
+      {
+        "id": "FS/SZ14-001SSP",
+        "rarity": "SSP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-002": {
+    "name": "以剑起誓 Saber",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Servant", "武器"],
+    "color": "黄色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以将自己的计时区上方的1张卡片，放置入休息室。<br>【自】【CX联动】［将3张手牌中的持有《Master》特征或《Servant》特征的角色卡放置入休息室］ 此卡攻击时，若高潮区存在「誓约胜利之剑」，则你可以支付费用。若如此做，则你选择1张自己的角色卡，该回合中，赋予其以下能力。『【自】 此能力1回合至多发动1次。此卡给予的伤害被取消时，你可以给予对方2次3点伤害。』（会发生伤害取消）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-002",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-002S",
+        "rarity": "SR★★★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-003": {
+    "name": "看准时机 士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 7500,
+    "cost": 2,
+    "trait": "-",
+    "color": "黄色",
+    "soul": 2,
+    "effect": "【永】 若存在大于等于4张你的持有《Master》特征或《Servant》特征的角色卡，则你手牌中的此卡的等级－1。<br>【永】 若所有你的角色卡均持有《Master》特征或《Servant》特征，则此卡的力量＋3500，此卡获得『【自】 再演 ［将1张手牌的「作为姐姐 伊莉雅」放置入回忆区］』。<br>【自】 此卡被从手牌放置入舞台时，你检视自己卡组顶的至多3张卡，将其按任意顺序放置于卡组顶，抽1张卡。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-003",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-003S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-003SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-004": {
+    "name": "纯洁高尚的骑士王 Saber",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【永】 若存在大于等于2张其他的你的持有《Master》特征或《Servant》特征的角色卡，则此卡的力量＋1000。<br>【自】【CX联动】此卡的战斗对手【倒置】时，若你的高潮区存在「风王铁锤」，则你检视自己卡组顶的至多4张卡，选择至多1张持有《Master》特征或《Servant》特征的角色卡展示给对手，加入手牌，其余的卡片放置入休息室，选择1张自己的角色卡，该回合中，力量＋2000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-004",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-004S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-005": {
+    "name": "为了他人的正义 士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 9500,
+    "cost": 2,
+    "trait": ["Master", "武器"],
+    "color": "黄色",
+    "soul": 2,
+    "effect": "【永】 若你的休息室中存在小于等于2张高潮卡，则你手牌中的此卡的等级－1。<br>【自】 此卡被从手牌放置入舞台时，你检视自己卡组顶的至多3张卡，选择至多1张卡，加入手牌，其余的卡片放置入休息室。<br>【自】 此卡攻击时，你选择1张其他的自己的持有《Master》特征或《Servant》特征的角色卡，该回合中，力量＋Ｘ。Ｘ为其他的你的持有《Master》特征或《Servant》特征的角色卡的张数×500。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-005",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-005S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-006": {
+    "name": "洁白之美 Saber",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【自】 你的高潮卡被放置入高潮区时，你选择至多2张自己的角色卡，该回合中，力量＋500。<br>【起】 集中 ［①【横置】此卡］ 你翻出自己卡组顶的4张卡，放置入休息室。那些卡片中每存在1张高潮卡，你检视自己的卡组并选择至多1张持有《Master》特征或《Servant》特征的角色卡展示给对手，加入手牌，将卡组洗切。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-006",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-006S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-007": {
+    "name": "投影装填 士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Master", "武器"],
+    "color": "黄色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以选择1张自己休息室的卡片，将其作为标识物表侧表示放置于此卡下方。<br>【自】［①］ 你的攻击阶段开始之际，若你的高潮区不存在高潮卡，则你可以支付费用。若如此做，则你选择1张此卡的标识物的高潮卡，放置入高潮区。<br>【自】 此卡攻击时，若存在大于等于4张其他的你的持有《Master》特征或《Servant》特征的角色卡，则你选择1张自己的角色卡，该回合中，魂＋2。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-007",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-007S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-008": {
+    "name": "被托付了弓兵的手臂 士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1000,
+    "cost": 0,
+    "trait": ["Master", "武器"],
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【自】 战斗中的此卡【倒置】时，若你的回忆区存在小于等于2张卡片，则你可以将此卡放置入回忆区。<br>【自】 此卡【倒置】时，若此卡的战斗对手的等级小于等于0，则你可以将该角色卡放置入库存区。若如此做，则你将对方的库存区最下方的1张卡，放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-008",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-008S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-009": {
+    "name": "被托付的手臂 士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 2500,
+    "cost": 0,
+    "trait": ["Master", "武器"],
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【自】 此卡攻击时，你选择1张自己的角色卡，该回合中，力量＋2500。<br>【自】【CX联动】此卡的战斗对手【倒置】时，若你的高潮区存在「决意之战」，则直到下一个对方回合的结束之际为止，此卡获得以下能力。『【自】 此卡被正面攻击时，你可以选择1张其他的自己的角色卡与此卡，返回手牌。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-009",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-009S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-010": {
+    "name": "缠着风的圣剑 Saber",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Servant", "武器"],
+    "color": "黄色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你选择至多1张对方的角色卡，返回手牌，该回合中，此卡的力量＋2000。<br>【自】［①将1张手牌放置入休息室］ 此卡攻击时，你可以支付费用。若如此做，则所有你的持有《Master》特征或《Servant》特征的角色卡，该回合中，力量＋500，魂＋1。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-010",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-010S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-011": {
+    "name": "“特别的存在”士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Master", "武器"],
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你将自己卡组顶的2张卡，放置入休息室，该回合中，此卡的力量＋Ｘ。X为那些卡片中的持有《Master》特征或《Servant》特征的角色卡的张数×1000。<br>【自】 此卡被从手牌放置入舞台时，你可以选择1张自己的「持续不停歇的雨 樱」与1张自己的休息室的「卫宫家的备用钥匙」，将该卡作为标识物表侧表示放置于该角色卡下方。若如此做，则该回合中，此卡的魂＋1。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-011",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-011S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-012": {
+    "name": "理想与现实 士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1500,
+    "cost": 0,
+    "trait": "-",
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【自】 你的高潮卡被放置入高潮区时，你选择至多2张自己的角色卡，该回合中，力量＋1000。<br>【自】【CX联动】［将1张你的高潮区的「决意之战」放置入休息室］ 你的再演步骤开始之际，你可以支付费用。若如此做，则你检视自己卡组顶的至多6张卡，选择至多1张持有《Master》特征或《Servant》特征的角色卡展示给对手，加入手牌，其余的卡片放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-012",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-012S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-013": {
+    "name": "最优秀的Servant Saber",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 8000,
+    "cost": 2,
+    "trait": "-",
+    "color": "黄色",
+    "soul": 2,
+    "effect": "【永】 若存在大于等于4张你的持有《Master》特征或《Servant》特征的角色卡，则你手牌中的此卡的等级－1。<br>【自】 此卡被从手牌放置入舞台时，你从以下2个效果中选择1个执行。『你抽至多2张卡，选择1张自己的手牌，放置入休息室。』『［将1张手牌放置入休息室］ 你可以支付费用。若如此做，则你选择自己的计时区上方的1张卡片，放置入库存区。』<br>【自】 此卡攻击时，若存在其他的你的持有《Master》特征或《Servant》特征的角色卡，则该回合中，此卡的力量＋3000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-013",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-013S",
+        "rarity": "SR★"
+      },
+      {
+        "id": "FS/SZ14-013SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-014": {
+    "name": "苛烈的英雄王 吉尔伽美什",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【永】 应援 所有此卡前面的你的角色卡，力量＋500。<br>【起】 集中 ［①］ 你翻出自己卡组顶的4张卡，放置入休息室。那些卡片中每存在1张高潮卡，你选择至多1张对方的前列的费用小于等于0的角色卡，放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-014",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-014S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-015": {
+    "name": "浑身的力量 Saber",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【永】 每存在1张其他的你的后列的，持有《Master》特征或《Servant》特征的角色卡，此卡的力量＋500。<br>【自】［①］ 再演步骤开始之际，若不存在其他的你的前列的处于【横置】状态的角色卡，则你可以支付费用。若如此做，则【横置】此卡。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-015",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-015S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-016": {
+    "name": "战斗准备 士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 1500,
+    "cost": 0,
+    "trait": ["Master", "武器"],
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【起】［①将1张手牌中的事件卡放置入休息室］ 你选择1张自己休息室的角色卡，返回手牌。<br>【起】［【横置】2张你的角色卡］ 若此卡下方不存在标识物，则你选择1张自己的休息室的「宝石剑泽尔里奇」，作为标识物表侧表示放置于此卡下方。<br>【起】［【横置】2张你的角色卡］ 你将1张此卡下方的标识物返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-016",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-016S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-017": {
+    "name": "樱的伙伴 士郎",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 6000,
+    "cost": 1,
+    "trait": "-",
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你选择1张自己的角色卡，该回合中，魂＋1。<br>【起】［将处于【竖置】状态的此卡放置入休息室］ 你选择1张对方的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-017",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-017S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-018": {
+    "name": "对峙之时 Saber",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 5000,
+    "cost": 1,
+    "trait": "-",
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【永】 若存在大于等于2张其他的你的持有《Master》特征或《Servant》特征的角色卡，则此卡的力量＋5000，魂＋1。<br>【自】【CX联动】【一回合1次】 此卡给予的伤害被取消时，若你的高潮区存在「风王铁锤」，则你选择至多1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，返回手牌，选择至多1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，放置入库存区，直到下一个对方回合的结束之际为止，此卡的力量＋2000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-018",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-018S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-019": {
+    "name": "圣杯的追求者 Saber",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4000,
+    "cost": 0,
+    "trait": "-",
+    "color": "黄色",
+    "soul": 1,
+    "effect": "【永】 你的回合中，若存在大于等于2张其他的你的持有《Master》特征或《Servant》特征的角色卡，则此卡的力量＋2000，此卡获得以下能力。『【自】 此卡攻击时，若此卡正面的角色卡的等级为2，则该回合中，此卡的力量＋6000。』<br>【自】［将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择1张自己休息室的等级小于等于0的，持有《Master》特征或《Servant》特征的角色卡，放置入舞台的任意格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-019",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-019S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-020": {
+    "name": "被抑制住的英灵之力",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "事件卡",
+    "level": 2,
+    "power": "-",
+    "cost": 1,
+    "trait": "-",
+    "color": "黄色",
+    "soul": "-",
+    "effect": "你检视自己的卡组并选择至多1张「为了他人的正义 士郎」展示给对手，加入手牌，将卡组洗切。将此卡放置入回忆区。<br>【永】 记忆 若回忆区存在此卡，则赋予所有你的「为了他人的正义 士郎」，以下能力。『【自】 加速 ［将你卡组顶的1张卡放置入计时区］ 你的高潮阶段开始之际，你可以支付费用。若如此做，则你检视自己的卡组并选择至多1张高潮卡展示给对手，加入手牌，选择1张自己的手牌，放置入休息室，将卡组洗切。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-020",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-020S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-021": {
+    "name": "炽天覆七重圆环",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "事件卡",
+    "level": 3,
+    "power": "-",
+    "cost": 0,
+    "trait": "-",
+    "color": "黄色",
+    "soul": "-",
+    "effect": "【反击】 若不存在你的持有《Master》特征或《Servant》特征的角色卡，则此卡无法从手牌被使用。<br>你将自己卡组顶的4张卡，放置入休息室，选择1张自己的角色卡，该回合中，力量＋Ｘ。Ｘ为因此效果被放置入休息室的卡片的触发标记的合计数×2000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-021",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-021S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-022": {
+    "name": "决意之战",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "黄色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/choice.webp\">：此卡触发时，你可以选择1张自己休息室的触发标记中有<img src=\"/effect-icons/soul.webp\">的角色卡，返回手牌或放置入库存区）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-022",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-022R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-023": {
+    "name": "风王铁锤",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "黄色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/choice.webp\">：此卡触发时，你可以选择1张自己休息室的触发标记中有<img src=\"/effect-icons/soul.webp\">的角色卡，返回手牌或放置入库存区）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-023",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-023R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-024": {
+    "name": "间桐的正统后继者 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4500,
+    "cost": 0,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】【CX联动】 此卡的战斗对手【倒置】时，若你的高潮区存在「追忆往事」，则你公开自己卡组顶的1张卡，选择至多1张自己休息室的等级小于等于Ｘ的角色卡，返回手牌。若因此效果被公开的卡片为持有《Master》特征或《Servant》特征的角色卡则放置入库存区。X为被公开的卡片的等级。（高潮卡视作等级为0的卡片。若非如此则放回原处）<br>【自】 经验 此卡攻击时，若你的等级区存在「对峙之时 Rider」，则该攻击中，此卡的力量＋2000，你在触发步骤进行2次触发判定。若进行2次，则你将1张自己的库存区上方的卡片，放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-024",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-024S",
+        "rarity": "SR★★★"
+      },
+      {
+        "id": "FS/SZ14-024ZHS",
+        "rarity": "ZHS"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-025": {
+    "name": "对峙之时 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以分别选择1张自己等级区的「对峙之时 Rider」与1张舞台的角色卡，互换位置。（放置入舞台的角色卡以【竖置】状态被放置）<br>【自】【CX联动】 「骑英之缰绳」被放置入你的高潮区时，若前列存在此卡，则该回合中，此卡获得以下2个能力。『【永】 此卡的战斗中，对方无法从手牌使用『助太刀』。』『【自】［① 将1张手牌的，绿色或红色的卡片放置入休息室］ 你的再演步骤开始之际，你可以支付费用。若如此做，则你给予对方2点伤害或3点伤害。』（会发生伤害取消）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-025",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-025S",
+        "rarity": "SR★★★"
+      },
+      {
+        "id": "FS/SZ14-025SSP",
+        "rarity": "SSP"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-026": {
+    "name": "“presage flower”樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1500,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】［将1张手牌放置入休息室］ 你的角色卡的触发判定中判出高潮卡时，若该卡的触发标记为宝，则你可以支付费用。若如此做，则你选择1张自己计时区的卡片，返回手牌，你将自己卡组顶的1张卡，放置入计时区。<br>【起】 集中 ［①【横置】此卡］ 你翻出自己卡组顶的4张卡，放置入休息室。那些卡片中每存在1张高潮卡，你选择至多1张自己休息室的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-026",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-026S",
+        "rarity": "SR★★★"
+      },
+      {
+        "id": "FS/SZ14-026SSP",
+        "rarity": "SSP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-027": {
+    "name": "怪物的一瞥 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以将自己的计时区上方的1张卡片，放置入休息室。<br>【自】【CX联动】［(2) 将1张手牌放置入休息室］ 此卡攻击时，若高潮区存在「石化的魔眼」，则你可以支付费用。若如此做，则直到下一个对方回合的结束之际为止，此卡获得以下2个能力。『【永】 此卡正面的角色卡无法进行正面攻击。』『【永】 此卡正面的角色卡的力量－3000。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-027",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-027S",
+        "rarity": "SR★★★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-028": {
+    "name": "等待归人的 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 9000,
+    "cost": 2,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 2,
+    "effect": "【永】 若你的休息室存在大于等于3张触发标记为<img src=\"/effect-icons/treasure.webp\">的高潮卡，则你手牌中的此卡的等级－1。<br>【永】 你的回合中，此卡的力量＋2000。<br>【自】 经验 ［将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，若你的等级区存在「对峙之时 Rider」，则你可以支付费用。若如此做，则你选择自己的计时区上方的至多1张卡片，放置入休息室，选择至多1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-028",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-028S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-028SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-029": {
+    "name": "FLUFFY  Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1500,
+    "cost": 0,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你选择1张对方的角色卡，直到下一个对方回合的结束之际为止，赋予其以下能力。『【永】 此卡无法移动至其他的格子。』<br>【起】［① 将此卡放置入休息室］ 你检视自己卡组顶的至多4张卡，选择至多1张持有《Master》特征或《Servant》特征的角色卡展示给对手，加入手牌，其余的卡片放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-029",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-029S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-029SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-030": {
+    "name": "无法取代的存在 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4000,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】 若存在其他的你的卡名含有「士郎」的角色卡，则此卡的力量＋1500。<br>【自】【CX联动】此卡的战斗对手【倒置】时，若你的高潮区存在「追忆往事」，则你检视自己的卡组并选择至多1张持有《Master》特征或《Servant》特征的角色卡展示给对手，加入手牌，将卡组洗切。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-030",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-030S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-031": {
+    "name": "灿烂的笑容 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 1500,
+    "cost": 2,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 2,
+    "effect": "【永】 应援 所有此卡前面的你的角色卡，力量＋Ｘ。Ｘ为该角色卡的等级×500。<br>【自】 此卡被从手牌放置入舞台时，或因『变换』被放置入舞台时，你可以选择1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，返回手牌。<br>【起】［【横置】此卡］ 你选择1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，放置入库存区。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-031",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-031S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-032": {
+    "name": "遵从信念 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】［①你将自己卡组顶的1张卡放置入计时区］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，返回手牌。<br>【自】 此卡给予的伤害被取消时，你可以将此卡放置入库存区。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-032",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-032S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-032SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-033": {
+    "name": "亲密的关系 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 2000,
+    "cost": 1,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 你的高潮卡被放置入高潮区时，你选择至多2张自己的角色卡，直到下一个对方回合的结束之际为止，力量＋2500。<br>【自】［将1张手牌中的高潮卡放置入休息室］ 你的高潮卡触发时，你可以支付费用。若如此做，则你选择1张自己休息室的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-033",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-033S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-034": {
+    "name": "满脸的笑容 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2500,
+    "cost": 0,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】［将1张手牌的高潮卡放置入休息室，将1张其他的你的舞台的角色卡放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择1张自己休息室的高潮卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-034",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-034S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-035": {
+    "name": "警戒态势 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 2500,
+    "cost": 0,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以分别选择1张自己等级区的卡片与1张休息室的卡片，互换位置。<br>【起】［将1张手牌放置入休息室，将此卡放置入休息室］ 你选择1张自己休息室的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-035",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-035S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-036": {
+    "name": "“spring song”樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 此卡【倒置】时，若此卡的战斗对手的等级小于等于0，则你可以将对方计时区上方的1张卡，放置入休息室。若如此做，则你将该角色卡放置入计时区。<br>【自】［①］ 对方的回合中，战斗中的此卡【倒置】时，你可以支付费用。若如此做，则【横置】此卡，下一个你的再演步骤开始之际，将此卡放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-036",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-036S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-037": {
+    "name": "花香四溢的季节 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1000,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】［①将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你检视自己卡组顶的至多3张卡，选择至多1张卡，加入手牌，其余的卡片放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-037",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-037S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-038": {
+    "name": "和平的早晨 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 此卡攻击时，你检视自己卡组顶的至多2张卡，选择1张卡，放置于卡组顶，其余的卡片放置入休息室。<br>【自】 此卡【倒置】时，若此卡的战斗对手的等级小于等于0，则你可以将对方计时区上方的1张卡，放置入休息室。若如此做，则你将该角色卡放置入计时区。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-038",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-038S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-039": {
+    "name": "逐渐扭曲的日常 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 2500,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】［将1张手牌的高潮卡放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，返回手牌。<br>【自】 此卡【倒置】时，若此卡的战斗对手的费用小于等于0，则你可以将对方计时区上方的1张卡，放置入休息室。若如此做，则你将该角色卡放置入计时区。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-039",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-039S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-040": {
+    "name": "与强敌的战斗 士郎＆Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1000,
+    "cost": 0,
+    "trait": ["Master", "Servant"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 你的高潮卡被放置入高潮区时，你选择1张自己的角色卡，该回合中，力量＋1000。<br>【起】［【横置】此卡］ 你选择1张对方前列的角色卡，该回合中，力量－1000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-040",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-040S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-041": {
+    "name": "骑英之缰绳 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 5000,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】【CX联动】对方升级时，若你的高潮区存在「骑英之缰绳」，且前列存在此卡，则你选择至多1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，放置入库存区，公开自己卡组顶的1张卡。若该卡为持有《Master》特征或《Servant》特征的角色卡则将其加入手牌。（若非如此则放回原处）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-041",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-041S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-042": {
+    "name": "目光所及之处 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 2,
+    "effect": "【自】 此卡攻击时，你选择1张自己的持有《Master》特征或《Servant》特征的角色卡，该回合中，力量＋1500。<br>【自】 此卡被从手牌放置入舞台时，你公开自己卡组顶的1张卡。若该卡为持有《Master》特征或《Servant》特征的角色卡，则该回合中，此卡获得以下能力。『【自】 此卡的战斗对手【倒置】时，你可以将该角色卡放置入计时区。』（公开的卡片放回原处）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-042",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-042S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-043": {
+    "name": "一个人的回家路 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 1500,
+    "cost": 1,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【起】【反击】 助太刀3500 等级2 ［① 将手牌的此卡放置入休息室］ （你选择1张自己的正被正面攻击的角色卡，该回合中，力量＋3500）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-043",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-043S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-044": {
+    "name": "日常 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1000,
+    "cost": 0,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你选择1张自己的持有《Master》特征或《Servant》特征的角色卡，该回合中，力量＋Ｘ。Ｘ为你的持有《Master》特征或《Servant》特征的角色卡的张数×500。<br>【自】【CX联动】［将1张手牌的，「追忆往事」或「骑英之缰绳」放置入休息室］ 此卡被从手牌放置入舞台时或被从舞台放置入休息室时，你可以支付费用。若如此做，则你选择1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-044",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-044S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-045": {
+    "name": "真正的力量 RIder",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 5500,
+    "cost": 0,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】 你的回合中，此卡的力量＋2000。<br>【自】［①］ 你的回合中，此卡的战斗对手【倒置】时，你可以支付费用。若如此做，则你选择1张对方的等级小于等于3的角色卡。该卡在下一个对方的竖置阶段不会【竖置】。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-045",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-045S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-046": {
+    "name": "宝具解放 Lancer",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 5500,
+    "cost": 1,
+    "trait": "-",
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你选择至多2张自己的角色卡，该回合中，赋予其以下能力。『【自】 此卡【倒置】时，若此卡的战斗对手的等级高于对方的等级，则你可以将对方计时区上方的1张卡，放置入休息室。若如此做，则你将该角色卡放置入计时区。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-046",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-046S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-047": {
+    "name": "反英雄的骑兵 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 6000,
+    "cost": 1,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】 你的回合中，每存在1张其他的你的持有《Master》特征或《Servant》特征的角色卡，此卡的力量＋1000。<br>【自】 其他的你的持有《Master》特征或《Servant》特征的角色卡攻击时，该回合中，此卡的力量＋1500。<br>【自】 此卡的战斗对手为等级大于等于2的角色卡且【倒置】时，你可以将自己卡组顶的1张卡，放置入库存区。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-047",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-047S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-048": {
+    "name": "最后的一画 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 7000,
+    "cost": 1,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】［将1张手牌的绿色的角色卡放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择1张自己的休息室的「反英雄的骑兵 Rider」，放置入舞台的任意格子。<br>【自】 变换 ［①将此卡放置入休息室］ 你的抽卡阶段开始之际，你可以支付费用。若如此做，则你选择1张自己休息室的「灿烂的笑容 樱」，放置入此卡曾经存在的格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-048",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-048S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-049": {
+    "name": "幸福的日常 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 9000,
+    "cost": 2,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 2,
+    "effect": "【永】 经验 若你的等级区存在「隐于云中之月 樱」与「滑落的泪水 樱」，则你手牌中的此卡的等级－1。<br>【自】 此卡被从手牌放置入舞台时，你可以将自己的计时区上方的1张卡片，放置入休息室。<br>【自】【CX联动】「『重要之人』与『想守护的事物』」被放置入你的高潮区时，若前列存在此卡，则所有你的角色卡，该回合中，力量＋1000，赋予其以下能力。『【自】 此卡的战斗对手【倒置】时，你可以将自己卡组顶的1张卡，放置入库存区。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-049",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-049S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-050": {
+    "name": "看准时机的Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】 若存在其他的你的卡名含有「樱」的角色卡，则此卡的力量＋3000。<br>【自】 对方的攻击阶段开始之际，你可以将此卡移动至前列的不存在角色卡的，且正面存在对方的角色卡的格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-050",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-050S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-051": {
+    "name": "隐于云中之月 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 5000,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】 经验 你的等级区每存在1张「隐于云中之月 樱」或「滑落的泪水 樱」，此卡的力量＋1500。<br>【自】 战斗中的此卡【倒置】时，将此卡放置入卡组底。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-051",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-051S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-052": {
+    "name": "平庸之人的苦恼 慎二",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Master", "本"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】 此卡不会被对方的效果选择。<br>【自】【时计区】 闹铃 ［将1张手牌放置入休息室］ 若此卡存在于计时区的最上方，则你的高潮阶段开始之际，你可以支付费用。若如此做，则你选择1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-052",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-052S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-053": {
+    "name": "Master的力量 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 6000,
+    "cost": 1,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】  若存在其他的你的后列的「“presage flower”樱」，则此卡的力量＋1500，此卡获得『【自】 再演 ［将1张手牌的角色卡放置入休息室］』。<br>【自】［①你将自己卡组顶的1张卡放置入计时区］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你检视自己的卡组并选择至多1张「“presage flower”樱」或「逐渐扭曲的日常 樱」展示给对手，加入手牌。那之后，将卡组洗切。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-053",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-053S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-054": {
+    "name": "持续不停歇的雨 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以选择1张自己休息室的「卫宫家的备用钥匙」，将其作为标识物表侧表示放置于此卡下方。<br>【自】［①将此卡下方的1张标识物放置入休息室］ 对方的攻击阶段开始之际，你可以支付费用。若如此做，则你将此卡移动至后列的不存在角色卡的格子。<br>【自】 你的抽卡阶段开始之际，若不存在其他的你的前列的角色卡，则该回合中，此卡的力量＋4000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-054",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-054S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-055": {
+    "name": "幸福的日常 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4500,
+    "cost": 1,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 此卡【倒置】时，若此卡的战斗对手的等级高于对方的等级，则你可以将对方计时区上方的1张卡，放置入休息室。若如此做，则你将该角色卡放置入计时区。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-055",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-055S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-056": {
+    "name": "执行命令 Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 2000,
+    "cost": 1,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 你使用此卡的『助太刀』时，你公开自己卡组顶的1张卡。若该卡为持有《Master》特征或《Servant》特征的角色卡则将其加入手牌，你选择1张自己的手牌，放置入休息室。（若非如此则放回原处）<br>【起】【反击】 助太刀2500 等级2 ［①将手牌的此卡放置入休息室］ （你选择1张自己的正被正面攻击的角色卡，该回合中，力量＋2500）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-056",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-056S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-057": {
+    "name": "学习模式 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1500,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】 所有其他的你的持有《Master》特征或《Servant》特征的角色卡，力量＋500。<br>【起】［【横置】此卡］ 你选择1张自己的角色卡，该回合中，赋予其以下能力。『【自】 此卡的战斗对手【倒置】时，你可以将对方计时区上方的1张卡，放置入休息室。若如此做，则你将该角色卡放置入计时区。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-057",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-057S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-058": {
+    "name": "“Servant追击”Lancer",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 3500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】 你无法从手牌使用事件卡及『助太刀』。<br>【永】 此卡的正面的角色卡无法移动至其他的格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-058",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-058S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-059": {
+    "name": "“怪力”Rider",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【永】 你的回合中，若此卡下方存在标识物，则此卡的力量＋2000。<br>【自】 此卡被从手牌放置入舞台时，你公开自己卡组顶的1张卡。若该卡为持有《Master》特征或《Servant》特征的角色卡，则可将其作为标识物以里侧表示放置入此卡下方。（若不放置则放回原处）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-059",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-059S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-060": {
+    "name": "噩梦缠身 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 5500,
+    "cost": 0,
+    "trait": ["Master", "爱"],
+    "color": "绿色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，若你库存区中存在的卡片小于等于2张，则【横置】此卡。<br>【自】 你的高潮卡被放置入高潮区时，该回合中，此卡获得以下能力。『【自】 此卡的战斗对手【倒置】时，你可以将自己卡组顶的1张卡，放置入库存区。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-060",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-060S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-061": {
+    "name": "卫宫家的备用钥匙",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "事件卡",
+    "level": 1,
+    "power": "-",
+    "cost": 0,
+    "trait": "-",
+    "color": "绿色",
+    "soul": "-",
+    "effect": "【CX联动】你选择1张自己休息室的等级小于等于Ｘ的，持有《Master》特征或《Servant》特征的角色卡，返回手牌。Ｘ为你休息室中的「『重要之人』与『想守护的事物』」的张数。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-061",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-061S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-062": {
+    "name": "追忆往事",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "绿色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/treasure.webp\">：此卡触发时，你将此卡返回手牌。你可以将自己卡组顶的1张卡，放置入库存区）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-062",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-062R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-063": {
+    "name": "石化的魔眼",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "绿色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/treasure.webp\">：此卡触发时，你将此卡返回手牌。你可以将自己卡组顶的1张卡，放置入库存区）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-063",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-063R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-064": {
+    "name": "骑英之缰绳",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "绿色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/treasure.webp\">：此卡触发时，你将此卡返回手牌。你可以将自己卡组顶的1张卡，放置入库存区）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-064",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-064R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-065": {
+    "name": "『重要之人』与『想守护的事物』",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "绿色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/treasure.webp\">：此卡触发时，你将此卡返回手牌。你可以将自己卡组顶的1张卡，放置入库存区）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-065",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-065R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-066": {
+    "name": "无尽的魔力 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": "-",
+    "color": "红色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以将自己的计时区上方的1张卡片，放置入休息室。<br>【自】【CX联动】 此卡攻击时，若高潮区存在「深爱」，且存在大于等于3张其他的你的角色卡，则你从以下2个效果中选择1个执行。『你选择至多2张自己休息室的持有《Master》特征或《Servant》特征或《影》特征的角色卡，返回手牌。』『［① 将1张手牌中的持有《Master》特征或《Servant》特征或《影》特征的角色卡放置入休息室］ 你可以支付费用。若如此做，则给予对方3点伤害。』（会发生伤害取消）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-066",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-066S",
+        "rarity": "SR★★★"
+      },
+      {
+        "id": "FS/SZ14-066ZHS",
+        "rarity": "ZHS"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-067": {
+    "name": "宝石魔术的使用者 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 3500,
+    "cost": 0,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 你的回合中，若存在大于等于2张其他的你的持有《Master》特征或《Servant》特征的角色卡，则此卡的力量＋3500，此卡获得以下能力。『【自】 此卡的战斗对手【倒置】时，你可以将对方库存区最下方的1张卡，放置入休息室。若如此做，则你将该角色卡放置入库存区下方。』<br>【自】【CX联动】 此卡攻击时，若高潮区存在「魔术礼装泽尔里奇」，则你选择1张自己休息室的角色卡或「宝石剑泽尔里奇」，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-067",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-067S",
+        "rarity": "SR★★★"
+      },
+      {
+        "id": "FS/SZ14-067SSP",
+        "rarity": "SSP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-068": {
+    "name": "玛奇里的圣杯 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 9500,
+    "cost": 2,
+    "trait": ["Master"],
+    "color": "红色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你抽至多2张卡，选择1张自己的手牌，放置入休息室。<br>【自】【CX联动】此卡攻击时，若高潮区存在「深爱」，则你将至多3张自己卡组顶的卡，放置入库存区。<br>【自】［(3) 将1张手牌放置入休息室］ 此卡攻击时，你可以支付费用。若如此做，则你将对方卡组底的6张卡，放置入休息室，给予对方Ｘ点伤害。Ｘ为那些卡片中的高潮卡的张数。（会发生伤害取消）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-068",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-068S",
+        "rarity": "SR★★★"
+      },
+      {
+        "id": "FS/SZ14-068SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-069": {
+    "name": "另一个圣杯 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 6000,
+    "cost": 1,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 此卡不会被对方的效果选择。<br>【永】 应援 所有此卡前面的你的等级大于等于3的角色卡，力量＋2000。<br>【自】【CX联动】［将处于【竖置】状态的此卡放置入休息室］ 你的高潮阶段中，「深爱」被放置入高潮区时，你可以支付费用。若如此做，则你选择至多1张自己手牌中的「无尽的魔力 樱」，放置入此卡曾经存在的格子，该回合中，该角色卡的力量＋1000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-069",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-069S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-069SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-070": {
+    "name": "妹妹的处刑人 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1500,
+    "cost": 0,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】［将1张手牌中的持有《Master》特征或《Servant》特征的角色卡放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你抽1张卡。<br>【自】［① 你将自己卡组顶的1张卡放置入计时区］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你检视自己的卡组并选择至多1张等级小于等于1的角色卡展示给对手，加入手牌，将卡组洗切。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-070",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-070S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-070SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-071": {
+    "name": "浑身的力量 Saber Alter",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 2500,
+    "cost": 0,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 你的回合中，此卡的力量＋5000。<br>【自】［① 将1张手牌放置入休息室］ 此卡被从手牌放置入舞台的回合中，此卡的战斗对手【倒置】时，你可以支付费用。若如此做，则你检视自己卡组顶的至多4张卡，选择至多1张持有《Master》特征或《Servant》特征或《影》特征的角色卡展示给对手，加入手牌，其余的卡片放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-071",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-071S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-071SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-072": {
+    "name": "圣杯的守门人 Saber",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": "-",
+    "color": "红色",
+    "soul": 2,
+    "effect": "【自】【CX联动】 此卡被从手牌放置入舞台时，你可以选择1张自己的休息室的「誓约胜利之剑」，返回手牌或放置入库存区。<br>【自】【CX联动】［将1张你高潮区的高潮卡放置入休息室］ 此卡攻击时，你可以支付费用。若如此做，则你选择至多1张自己手牌中的「誓约胜利之剑」，放置入高潮区。<br>【自】【CX联动】［① 将1张手牌放置入休息室］ 「誓约胜利之剑」被放置入你的高潮区时，若前列存在此卡，则你可以支付费用。若如此做，则给予对方2点伤害，该回合中，此卡的力量＋1000。（会发生伤害取消）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-072",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-072S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-072ZHS",
+        "rarity": "ZHS"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-073": {
+    "name": "冷酷的骑士王 Saber Alter",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 若你库存区中存在的卡片小于等于2张，则此卡的力量＋1500。<br>【自】［①将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你检视自己的卡组并选择至多1张持有《Master》特征或《Servant》特征的角色卡展示给对手，加入手牌，将卡组洗切。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-073",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-073S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-073SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-074": {
+    "name": "“冬木的管理者”凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Master", "宝石"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 此卡的战斗中，对方无法从手牌使用事件卡。<br>【永】 你的回合中，此卡的力量＋2000。<br>【永】 所有其他的你的持有《Master》特征或《Servant》特征的角色卡，力量＋500。<br>【自】［①］ 你的高潮卡被放置入高潮区时，你可以支付费用。若如此做，则你检视自己卡组顶的至多4张卡，选择至多1张持有《Master》特征或《Servant》特征的角色卡展示给对手，加入手牌，其余的卡片放置入休息室。<br>【起】［①］ 你选择1张对方前列的等级小于等于0的角色卡，放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-074",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-074S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-075": {
+    "name": "有隐情的英灵 Archer",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Servant", "武器"],
+    "color": "红色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以将自己的计时区上方的1张卡片，放置入休息室。<br>【自】【CX联动】［①将1张手牌的持有《武器》特征或卡名含有「凛」的角色卡放置入休息室］ 此卡攻击时，若高潮区存在「最佳的选择」，且存在其他的你的，持有《武器》特征或卡名含有「凛」的角色卡，则你可以支付费用。若如此做，则你将自己卡组顶的6张卡，放置入休息室，给予对方Ｘ点伤害。Ｘ为那些卡片的触发标记的<img src=\"/effect-icons/soul.webp\">的合计数。（会发生伤害取消）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-075",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-075S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-076": {
+    "name": "宝石剑的使用者 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4500,
+    "cost": 0,
+    "trait": ["Master", "宝石"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，该回合中，此卡的力量＋Ｘ。Ｘ为你的持有《Master》特征或《Servant》特征的角色卡的张数×500。<br>【自】【CX联动】此卡攻击时，若高潮区存在「魔术礼装泽尔里奇」，且存在其他的你的持有《Master》特征或《Servant》特征的角色卡，则你将自己卡组顶的2张卡，放置入休息室，选择至多1张自己休息室的等级小于等于Ｘ的，持有《Master》特征或《Servant》特征的角色卡，返回手牌。Ｘ为因此效果被放置入休息室的卡片的合计等级。（高潮卡视作等级为0的卡片）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-076",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-076S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-077": {
+    "name": "战斗的觉悟 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 8500,
+    "cost": 2,
+    "trait": ["Master", "宝石"],
+    "color": "红色",
+    "soul": 2,
+    "effect": "【永】 若你的休息室中存在小于等于2张高潮卡，则你手牌中的此卡的等级－1。<br>【自】 此卡被从手牌放置入舞台时，你可以将自己的计时区上方的1张卡片，放置入休息室。<br>【自】 共鸣 ［公开1张手牌的「宝石剑泽尔里奇」］ 你的高潮阶段开始之际，你可以支付费用。若如此做，则直到下一个对方回合的结束之际为止，此卡的力量＋3000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-077",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-077S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-078": {
+    "name": "漆黑之美 Saber Alter",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Servant", "武器"],
+    "color": "红色",
+    "soul": 2,
+    "effect": "【永】 若你的手牌小于等于5张，则此卡的力量＋1500。<br>【自】 此卡攻击时，你公开自己卡组顶的1张卡。若该卡为持有《Master》特征或《Servant》特征或《影》特征的角色卡，则给予对方Ｘ点伤害。Ｘ为该角色卡的等级。（会发生伤害取消。公开的卡片放回原处）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-078",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-078S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-079": {
+    "name": "不会让你逃走的 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 3000,
+    "cost": 0,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，该回合中，此卡的力量＋3000。<br>【自】【CX联动】［将1张手牌的，「深爱」或「魔术礼装泽尔里奇」放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择1张自己休息室的「深爱」或「魔术礼装泽尔里奇」，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-079",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-079S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-080": {
+    "name": "决战前夜 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 4500,
+    "cost": 1,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 你的回合中，所有其他的你的持有《Master》特征或《Servant》特征的角色卡，力量＋2000。<br>【自】 其他的你的角色卡被正面攻击时，你可以将自己卡组顶的1张卡，放置入休息室。<br>【起】［【横置】此卡］ 你检视自己卡组顶的1张卡，放置入卡组顶或休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-080",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-080S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-081": {
+    "name": "假面下的真容 Saber Alter",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 若所有你的角色卡均持有《Master》特征或《Servant》特征或《影》特征，则此卡的力量＋1500，此卡获得以下能力。『【自】 此卡的战斗对手【倒置】时，你选择1张自己休息室的持有《Master》特征或《Servant》特征或《影》特征的角色卡，返回手牌，选择1张自己的手牌，放置入休息室。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-081",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-081S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-082": {
+    "name": "HEROIC 凛＆Archer",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 8000,
+    "cost": 1,
+    "trait": ["Master", "Servant"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，若你的卡组小于等于5张，则你将所有自己休息室的卡片，返回卡组。若如此做，则将卡组洗切，你抽1张卡。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-082",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-082S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-083": {
+    "name": "雨中的战斗 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Master", "宝石"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【起】［①【横置】2张你的角色卡］ 你检视自己卡组顶的至多4张卡，选择至多1张等级大于等于1的卡片展示给对手，加入手牌，其余的卡片放置入休息室。（高潮卡视作等级为0的卡片）<br>【起】［①将1张手牌中的事件卡放置入休息室］ 你选择1张自己休息室的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-083",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-083S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-084": {
+    "name": "情报共有 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 3000,
+    "cost": 0,
+    "trait": ["Master", "宝石"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】 其他的你的战斗中的角色卡【倒置】时，你选择1张自己的角色卡，该回合中，力量＋1000。<br>【起】 集中 ［①【横置】此卡］ 你翻出自己卡组顶的4张卡，放置入休息室。那些卡片中每存在1张高潮卡，你选择至多1张自己休息室的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-084",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-084S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-085": {
+    "name": "微笑 Saber Alter",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】［将1张手牌的持有《Master》特征或《Servant》特征或《影》特征的角色卡放置入计时区］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你检视自己卡组顶的至多Ｘ张卡，选择至多1张卡，加入手牌，其余的卡片放置入休息室。Ｘ为你的持有《Master》特征或《Servant》特征或《影》特征的角色卡的张数。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-085",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-085S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-086": {
+    "name": "期间限定的共同战线 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Master", "宝石"],
+    "color": "红色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以选择1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，返回手牌。<br>【自】【CX联动】［①将1张手牌放置入休息室］ 此卡给予的伤害未被取消时，若你的高潮区存在「姐妹的羁绊」，则你可以支付费用。若如此做，则给予对方1点伤害。（会发生伤害取消）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-086",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-086S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-087": {
+    "name": "自信满满 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1000,
+    "cost": 0,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 应援 所有此卡前面的你的角色卡，力量＋500。<br>【起】［将1张手牌放置入休息室，将此卡放置入休息室］ 你选择1张自己休息室的持有《Master》特征或《Servant》特征或《影》特征的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-087",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-087S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-088": {
+    "name": "幼小的魔术师 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 1500,
+    "cost": 1,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】 你使用此卡的『助太刀』时，你选择1张自己的角色卡，该回合中，等级－1。<br>【起】【反击】 助太刀2000 等级1 ［① 将手牌的此卡放置入休息室］ （你选择1张自己的正被正面攻击的角色卡，该回合中，力量＋2000）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-088",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-088S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-089": {
+    "name": "作为魔术师的决心 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 9500,
+    "cost": 2,
+    "trait": "-",
+    "color": "红色",
+    "soul": 2,
+    "effect": "【自】［将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择至多2张自己休息室的角色卡，返回手牌。<br>【自】【CX联动】［将1张手牌的「“双线作战”凛」放置入休息室］ 你的再演步骤开始之际，若高潮区存在「最后的言语」，且前列存在此卡，则你可以支付费用。若如此做，则给予对方2点伤害。（会发生伤害取消）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-089",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-089S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-090": {
+    "name": "内心交错的情感 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1500,
+    "cost": 0,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，该回合中，此卡的力量＋1500。<br>【自】［将1张手牌放置入休息室］ 此卡攻击时，你可以支付费用。若如此做，则你检视自己卡组顶的至多4张卡，选择至多1张持有《Master》特征或《Servant》特征的角色卡展示给对手，加入手牌，其余的卡片放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-090",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-090S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-091": {
+    "name": "将未来托付出去 Archer",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 2000,
+    "cost": 1,
+    "trait": "-",
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 若存在大于等于2张其他的你的持有《Master》特征或《Servant》特征的角色卡，则此卡的力量＋8000。<br>【自】 此卡被从手牌放置入舞台时，若存在大于等于4张其他的你的持有《Master》特征或《Servant》特征的角色卡，则你可以选择1张自己休息室的持有《Master》特征或《Servant》特征的角色卡，放置入库存区。<br>【自】 共鸣 ［公开1张手牌的「“告别”凛」］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你检视自己卡组顶的至多3张卡，选择至多1张卡，加入手牌，其余的卡片放置入休息室，选择1张自己的手牌，放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-091",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-091S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-092": {
+    "name": "多彩的战法 Archer",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】 你使用此卡的『助太刀』时，若存在你的持有《Master》特征或《Servant》特征的角色卡，则你选择1张自己的战斗中的角色卡，该回合中，力量＋1000。<br>【起】【反击】 助太刀1000 等级1 ［将手牌的此卡放置入休息室］ （你选择1张自己的正被正面攻击的角色卡，该回合中，力量＋1000）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-092",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-092S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-093": {
+    "name": "滑落的泪水 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4000,
+    "cost": 0,
+    "trait": ["Master"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 经验 你的等级区每存在1张「隐于云中之月 樱」或「滑落的泪水 樱」，此卡的力量＋1500。<br>【自】【CX联动】此卡攻击时，若高潮区存在「终于察觉到的温柔」，则你可以选择1张自己休息室的等级小于等于Ｘ的持有《Master》特征或《Servant》特征或《影》特征的角色卡，返回手牌。Ｘ为你休息室中的「终于察觉到的温柔」的张数。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-093",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-093S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-094": {
+    "name": "惊愕的表情 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Master", "宝石"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以将自己卡组顶的3张卡，放置入休息室。<br>【自】 羁绊／「有隐情的英灵 Archer」 ［①］ （此卡被使用而放置入舞台时，你可以支付费用。若如此做，则你选择1张自己的休息室的「有隐情的英灵 Archer」，返回手牌）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-094",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-094S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-095": {
+    "name": "前往战场 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 2500,
+    "cost": 0,
+    "trait": ["Master", "宝石"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】［(1) 将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你检视自己卡组顶的至多4张卡，选择至多1张卡，加入手牌，其余的卡片放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-095",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-095S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-096": {
+    "name": "今后的方针 凛",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 4500,
+    "cost": 1,
+    "trait": ["Master", "宝石"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【永】 所有其他的你的「有隐情的英灵 Archer」，力量＋1000。<br>【永】 应援 所有此卡前面的你的角色卡，力量＋1000。<br>【起】［【横置】此卡］ 你选择1张自己的持有《Master》特征或《Servant》特征的角色卡，该回合中，力量＋1000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-096",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-096S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-097": {
+    "name": "接受了黑影的姿态 樱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Master"],
+    "color": "红色",
+    "soul": 1,
+    "effect": "【自】 战斗中的此卡【倒置】时，你将自己卡组顶的4张卡，放置入休息室。若那些卡片中存在「四处飞散的黑影」，则你可以将此卡返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-097",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-097S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-098": {
+    "name": "樱的缎带",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "事件卡",
+    "level": 1,
+    "power": "-",
+    "cost": 1,
+    "trait": "-",
+    "color": "红色",
+    "soul": "-",
+    "effect": "将此卡放置入回忆区。<br>【永】 记忆 若回忆区存在此卡，则所有你的卡名含有「樱」的角色卡，力量＋500。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-098",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-098S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-099": {
+    "name": "四处飞散的黑影",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "事件卡",
+    "level": 1,
+    "power": "-",
+    "cost": 0,
+    "trait": "-",
+    "color": "红色",
+    "soul": "-",
+    "effect": "【反击】 你检视自己卡组顶的至多4张卡，选择至多1张持有《Master》特征或《Servant》特征或《影》特征的角色卡展示给对手，加入手牌，其余的卡片放置入休息室。此卡放置入卡组底。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-099",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-099S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-100": {
+    "name": "宝石剑泽尔里奇",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "事件卡",
+    "level": 3,
+    "power": "-",
+    "cost": 1,
+    "trait": "-",
+    "color": "红色",
+    "soul": "-",
+    "effect": "【反击】 若不存在你的持有《宝石》特征的角色卡，则此卡无法从手牌被使用。将此卡放置入回忆区。<br>你选择1张对方的战斗中的角色卡，该回合中，魂＋Ｘ。Ｘ为你的回忆区的「宝石剑泽尔里奇」的张数×4。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-100",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-100S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-101": {
+    "name": "最佳的选择",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "红色",
+    "soul": "-",
+    "effect": "【自】 此卡被从手牌放置入高潮区时，你选择至多1张自己休息室的红色的卡片，放置入库存区，所有自己的角色卡，该回合中，魂＋1。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-101",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-101R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 2
+  },
+  "FS/SZ14-102": {
+    "name": "誓约胜利之剑",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "红色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/salvage.webp\">：此卡触发时，你可以选择1张自己休息室的角色卡，返回手牌）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-102",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-102R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-103": {
+    "name": "魔术礼装泽尔里奇",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "红色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/salvage.webp\">：此卡触发时，你可以选择1张自己休息室的角色卡，返回手牌）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-103",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-103R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-104": {
+    "name": "深爱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "红色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/salvage.webp\">：此卡触发时，你可以选择1张自己休息室的角色卡，返回手牌）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-104",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-104R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-105": {
+    "name": "终于察觉到的温柔",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "红色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/salvage.webp\">：此卡触发时，你可以选择1张自己休息室的角色卡，返回手牌）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-105",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-105R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-106": {
+    "name": "姐妹的羁绊",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "红色",
+    "soul": "-",
+    "effect": "【自】 此卡被从手牌放置入高潮区时，你选择至多1张自己休息室的红色的卡片，放置入库存区，所有自己的角色卡，该回合中，魂＋1。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-106",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-106R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 2
+  },
+  "FS/SZ14-107": {
+    "name": "作为姐姐 伊莉雅",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 9500,
+    "cost": 2,
+    "trait": "-",
+    "color": "蓝色",
+    "soul": 2,
+    "effect": "【自】【CX联动】［② 将1张手牌放置入休息室］ 此卡的攻击结束之际，若高潮区存在「天之杯」，且存在其他的你的前列的「看准时机 士郎」，则你可以支付费用。若如此做，则你选择至多3张对方休息室的卡片，返回卡组，对方将卡组洗切，你给予对方1点伤害，给予对方3点伤害，将此卡放置入回忆区。（会发生伤害取消）<br>【自】 记忆 ［将2张手牌放置入休息室］ 若回忆区存在此卡，且你的等级大于等于3，则你的高潮阶段开始之际，你可以支付费用。若如此做，则你将此卡放置入舞台的不存在角色卡的格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-107",
+        "rarity": "RR"
+      },
+      {
+        "id": "FS/SZ14-107S",
+        "rarity": "SR★★★"
+      },
+      {
+        "id": "FS/SZ14-107SSP",
+        "rarity": "SSP"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-108": {
+    "name": "“告诉我你的名字” 伊莉雅",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1000,
+    "cost": 0,
+    "trait": "-",
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你公开自己卡组顶的1张卡。若该卡为持有《Master》特征或《Servant》特征的角色卡则将其加入手牌，你选择1张自己的手牌，放置入休息室。（若非如此则放回原处）<br>【起】 集中 ［① 【横置】此卡］ 你翻出自己卡组顶的4张卡，放置入休息室。那些卡片中每存在1张高潮卡，你选择至多1张自己休息室的角色卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-108",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-108S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-108SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-109": {
+    "name": "神秘的少女 伊莉雅丝菲尔",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 9000,
+    "cost": 2,
+    "trait": ["Master", "人造人"],
+    "color": "蓝色",
+    "soul": 2,
+    "effect": "【永】 若你的计时区存在「狂战士的咆哮 Berserker」，则你手牌中的此卡的等级－1。<br>【永】 每存在1张其他的你的持有《Master》特征或《Servant》特征的角色卡，此卡的力量＋500。<br>【自】［将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你将自己计时区下方的1张卡，放置入库存区。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-109",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-109S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-110": {
+    "name": "天之衣 伊莉雅",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4500,
+    "cost": 0,
+    "trait": ["Master", "人造人"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【永】 若存在大于等于2张其他的你的持有《Master》特征或《Servant》特征的角色卡，则此卡的力量＋1000。<br>【自】【CX联动】此卡攻击时，若高潮区存在「天之杯」，且你库存区中存在的卡片小于等于5张，则你检视自己卡组顶的至多4张卡，选择至多1张持有《Master》特征或《Servant》特征的角色卡展示给对手，加入手牌，其余的卡片放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-110",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-110S",
+        "rarity": "SR★★"
+      },
+      {
+        "id": "FS/SZ14-110SP",
+        "rarity": "SP"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-111": {
+    "name": "银丝炼金 天使之诗 伊莉雅",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Master", "人造人"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】［将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你检视自己卡组顶的至多4张卡，选择至多1张持有《Master》特征的角色卡展示给对手，加入手牌，其余的卡片放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-111",
+        "rarity": "R"
+      },
+      {
+        "id": "FS/SZ14-111S",
+        "rarity": "SR★★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-112": {
+    "name": "看穿真相的伊莉雅",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 5000,
+    "cost": 0,
+    "trait": "-",
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【起】［① 将此卡放置入休息室］ 你选择1张自己的休息室的「天之衣 伊莉雅」，放置入此卡曾经存在的格子，该回合中，该角色卡的力量＋Ｘ。Ｘ为你的持有《Master》特征或《Servant》特征的角色卡的张数×1000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-112",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-112S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-113": {
+    "name": "战斗状态 Berserker",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10500,
+    "cost": 2,
+    "trait": "-",
+    "color": "蓝色",
+    "soul": 2,
+    "effect": "【自】【CX联动】 此卡的战斗对手【倒置】时，若你的高潮区存在「炽烈的斗争」，则你可以将该角色卡放置入计时区。<br>【自】【一回合1次】［③ 将2张手牌放置入休息室，将1张其他的你的舞台的角色卡放置入休息室］ 此卡被从手牌放置入舞台的回合中，此卡的攻击结束之际，你可以支付费用。若如此做，则【竖置】此卡，移动至对方舞台的不存在角色卡的其他格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-113",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-113S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-114": {
+    "name": "幽暗的攻防 真Assassin",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Servant"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你选择1张对方前列的角色卡，该回合中，力量－1000。<br>【自】 对方的攻击阶段开始之际，你可以将此卡移动至前列的不存在角色卡的格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-114",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-114S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-115": {
+    "name": "白天的一面 伊莉雅丝菲尔",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 1000,
+    "cost": 0,
+    "trait": ["Master", "人造人"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【永】 对方的回合中，所有其他的你的角色卡，力量＋500。<br>【起】 集中 ［①【横置】2张你的角色卡］ 你翻出自己卡组顶的4张卡，放置入休息室。那些卡片中每存在1张高潮卡，你检视自己的卡组并选择至多1张蓝色或卡名含有「士郎」的角色卡展示给对手，加入手牌，将卡组洗切。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-115",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-115S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-116": {
+    "name": "狂战士的咆哮 Berserker",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 4000,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【永】 若不存在其他的你的卡名含有「伊莉雅」的角色卡，则此卡在你的竖置阶段不会【竖置】。<br>【自】 战斗中的此卡【倒置】时，此卡放置入卡组底。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-116",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-116S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-117": {
+    "name": "勇猛的战士 Berserker",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Servant", "武器"],
+    "color": "蓝色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你抽至多1张卡，该回合中，此卡的力量＋2000。<br>【自】【CX联动】［(2) 将2张手牌放置入休息室］ 此卡攻击时，若高潮区存在「炽烈的斗争」，则你可以支付费用。若如此做，则该回合中，此卡的力量＋3000，此卡获得以下能力。『【自】 此能力1回合至多发动1次。此卡的战斗对手【倒置】时，【竖置】此卡，你的再演步骤开始之际，将此卡放置入回忆区。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-117",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-117S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-118": {
+    "name": "朴素的疑问 伊莉雅",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 3500,
+    "cost": 0,
+    "trait": ["Master", "人造人"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】［将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你公开自己卡组顶的1张卡，选择1张自己休息室的等级小于等于Ｘ的角色卡，返回手牌。X为被公开的卡片的等级。（高潮卡视作等级为0的卡片。公开的卡片放回原处）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-118",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-118S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-119": {
+    "name": "孤高的存在 言峰绮礼",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 3,
+    "power": 10000,
+    "cost": 2,
+    "trait": ["Master"],
+    "color": "蓝色",
+    "soul": 2,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你可以将自己的计时区上方的1张卡片，放置入休息室。<br>【自】【CX联动】［(3)］ 此能力1回合至多发动1次。此卡的攻击结束之际，若高潮区存在「阻挡去路的高墙」，则你可以支付费用。若如此做，则【竖置】此卡，再演步骤开始之际，将此卡放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-119",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-119S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-120": {
+    "name": "最高峰的魔术师 Caster",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Servant", "Master"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】 此卡攻击时，你选择1张其他的自己的持有《Master》特征或《Servant》特征的角色卡，该回合中，力量＋Ｘ。Ｘ为其他的你的持有《Master》特征或《Servant》特征的角色卡的张数×500。<br>【自】 战斗中的此卡【倒置】时，你公开自己卡组顶的1张卡。若该卡为等级小于等于0的角色卡则加入手牌。（若非如此则放回原处）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-120",
+        "rarity": "U"
+      },
+      {
+        "id": "FS/SZ14-120S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-121": {
+    "name": "柳洞寺的魔女 Caster",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": "-",
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你选择至多1张对方的角色卡，放置入回忆区，对方将自己回忆区的该角色卡，放置入舞台的任意格子。<br>【起】［将2张手牌放置入休息室，将此卡放置入休息室］ 你选择1张自己休息室的等级小于等于自己等级的持有《Master》特征或《Servant》特征的角色卡，放置入此卡曾经存在的格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-121",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-121S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-122": {
+    "name": "动摇 真Assassin",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": "-",
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，该回合中，此卡的力量＋1500。<br>【自】［①］ 你的攻击阶段开始之际，若你的手牌小于等于6张，则你可以支付费用。若如此做，则该回合中，此卡获得以下能力。『【永】 此卡攻击时，你可以改为选择1张对方后列的等级小于等于0的角色卡，将此卡作为该角色卡的防御角色正面攻击。』",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-122",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-122S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-123": {
+    "name": "意料之外的协助者 言峰绮礼",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": "-",
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】［① 将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择1张对方的角色卡，返回手牌或将其移动至对方舞台的不存在角色卡的其他格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-123",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-123S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-124": {
+    "name": "目送离别 伊莉雅",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Master", "人造人"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】［①你将自己卡组顶的1张卡放置入计时区］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你检视自己卡组顶的至多Ｘ张卡，选择至多1张角色卡展示给对手，加入手牌，其余的卡片放置入休息室。Ｘ为你的持有《Master》特征或《Servant》特征的角色卡的张数。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-124",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-124S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-125": {
+    "name": "计划好的逃走 真Assassin",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2500,
+    "cost": 0,
+    "trait": ["Servant"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】 对方的攻击阶段开始之际，你选择1张对方前列的角色卡，移动至前列的不存在角色卡的其他的格子。<br>【自】 战斗中的此卡【倒置】时，此卡放置入卡组底。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-125",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-125S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-126": {
+    "name": "“万符必应破戒”Caster",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 2000,
+    "cost": 0,
+    "trait": ["Servant", "Master"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你选择至多1张对方的角色卡，放置入回忆区，对方将自己回忆区的该角色卡，放置入舞台的任意格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-126",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-126S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-127": {
+    "name": "净化之光 绮礼",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4000,
+    "cost": 0,
+    "trait": ["Master"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【永】 记忆 你的回忆区每存在1张「洗礼咏唱」，此卡的力量＋1000。<br>【自】［将1张手牌放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择1张自己的休息室的「洗礼咏唱」，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-127",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-127S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-128": {
+    "name": "在枯朽教会之战 绮礼",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 6000,
+    "cost": 1,
+    "trait": ["Master"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【永】 每存在1张其他的你的持有《Master》特征或《Servant》特征的角色卡，此卡的力量＋1000。<br>【自】［①将1张手牌放置入休息室］ 你的「净化之光 绮礼」被从舞台放置入休息室时，若休息室中存在此卡，则你可以支付费用。若如此做，则你将此卡以【横置】状态放置入舞台的任意格子。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-128",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-128S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-129": {
+    "name": "御三家の一角 イリヤスフィール",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 6500,
+    "cost": 1,
+    "trait": ["Master", "人造人"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【永】 应援 所有此卡前面的你的等级大于等于3的角色卡，力量＋2000。<br>【自】［①将1张手牌的高潮卡放置入休息室］ 此卡被从手牌放置入舞台时，你可以支付费用。若如此做，则你选择1张自己休息室的高潮卡，返回手牌。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-129",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-129S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-130": {
+    "name": "神出鬼没的少女 伊莉雅",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 2,
+    "power": 7000,
+    "cost": 1,
+    "trait": ["Master", "人造人"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】 此卡攻击时，若此卡正面的角色卡的等级大于等于3，则该回合中，此卡的力量＋6000。<br>【自】［①］ 再演步骤开始之际，若不存在其他的你的前列的处于【横置】状态的角色卡，则你可以支付费用。若如此做，则【横置】此卡。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-130",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-130S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-131": {
+    "name": "“第五次圣杯战争监督者”绮礼",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 3500,
+    "cost": 0,
+    "trait": ["Master", "神"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【永】 所有其他的你的持有《Master》特征或《Servant》特征的角色卡，力量＋500。<br>【起】［(2) 【横置】此卡］ 你选择自己的计时区上方的1张卡片，放置入休息室。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-131",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-131S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-132": {
+    "name": "假面的暗杀者 真Assassin",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 4500,
+    "cost": 0,
+    "trait": ["Servant"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【永】 若存在对方的力量小于等于500的角色卡，则此卡的力量＋1500。<br>【自】【CX联动】［①］ 此卡的战斗对手【倒置】时，若你的高潮区存在「妄想心音」，则你可以支付费用。若如此做，则你检视自己的卡组并选择至多1张蓝色的角色卡展示给对手，加入手牌，将卡组洗切，直到下一个对方回合的结束之际为止，此卡的等级＋1，力量＋2500。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-132",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-132S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-133": {
+    "name": "凶猛 Berserker",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 1,
+    "power": 5500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【永】 攻击阶段中，你无法因自己卡片的效果将自己休息室的角色卡返回手牌。<br>【自】 此卡攻击时，若存在大于等于2张其他的你的持有《Master》特征或《Servant》特征的角色卡，则该回合中，此卡的力量＋2000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-133",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-133S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-134": {
+    "name": "咆哮 Berserker",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "角色卡",
+    "level": 0,
+    "power": 500,
+    "cost": 0,
+    "trait": ["Servant", "武器"],
+    "color": "蓝色",
+    "soul": 1,
+    "effect": "【自】 此卡被从手牌放置入舞台时，你公开自己卡组顶的1张卡。若该卡为持有《Master》特征或《Servant》特征的角色卡或事件卡则加入手牌，则你选择1张自己的手牌，放置入休息室。（若非如此则放回原处）<br>【自】 羁绊／「天之衣 伊莉雅」 ［将1张手牌放置入休息室］ （此卡被使用而放置入舞台时，你可以支付费用。若如此做，则你选择1张自己的休息室的「天之衣 伊莉雅」，返回手牌）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-134",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-134S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-135": {
+    "name": "洗礼咏唱",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "事件卡",
+    "level": 1,
+    "power": "-",
+    "cost": 1,
+    "trait": "-",
+    "color": "蓝色",
+    "soul": "-",
+    "effect": "你将自己卡组顶的1张卡，放置入计时区，将此卡放置入回忆区。<br>【永】 记忆 若回忆区存在此卡，则所有你的持有《Master》特征或《Servant》特征的角色卡，力量＋1000。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-135",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-135S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-136": {
+    "name": "言峰的餐食",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "事件卡",
+    "level": 2,
+    "power": "-",
+    "cost": 2,
+    "trait": "-",
+    "color": "蓝色",
+    "soul": "-",
+    "effect": "你检视自己卡组顶的至多Ｘ张卡，选择至多2张卡，加入手牌，其余的卡片放置入休息室。Ｘ为你的持有《Master》特征或《Servant》特征的角色卡的张数。",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-136",
+        "rarity": "C"
+      },
+      {
+        "id": "FS/SZ14-136S",
+        "rarity": "SR★"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-137": {
+    "name": "炽烈的斗争",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "蓝色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/gate.webp\">：此卡触发时，你可以选择1张自己休息室的高潮卡，返回手牌）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-137",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-137S",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-138": {
+    "name": "妄想心音",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "蓝色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/draw.webp\">：此卡触发时，你可以抽1张卡）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-138",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-138R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 0
+  },
+  "FS/SZ14-139": {
+    "name": "天之杯",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "蓝色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/gate.webp\">：此卡触发时，你可以选择1张自己休息室的高潮卡，返回手牌）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-139",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-139R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 1
+  },
+  "FS/SZ14-140": {
+    "name": "阻挡去路的高墙",
+    "product_name": "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包",
+    "type": "高潮卡",
+    "level": "-",
+    "power": "-",
+    "cost": "-",
+    "trait": "-",
+    "color": "蓝色",
+    "soul": "-",
+    "effect": "【永】 所有你的角色卡，力量＋1000，魂＋1。<br>（<img src=\"/effect-icons/gate.webp\">：此卡触发时，你可以选择1张自己休息室的高潮卡，返回手牌）",
+    "all_cards": [
+      {
+        "id": "FS/SZ14-140",
+        "rarity": "CR"
+      },
+      {
+        "id": "FS/SZ14-140R",
+        "rarity": "RRR"
+      }
+    ],
+    "trigger_soul_count": 1
+  }
+}

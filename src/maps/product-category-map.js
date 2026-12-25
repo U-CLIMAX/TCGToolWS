@@ -10,6 +10,9 @@ export const PRODUCT_CATEGORIES = Object.freeze({
 // Default mapping: product_name -> [categoryId | null, releaseDate ("YYYY-MM-DD" | "")]
 export const PRODUCT_CATEGORY_MAP = {
   // --- WS ---
+  '[TD]新日本プロレス：Forbidden Door': [3, '2027-01-15'],
+  '[TD]AEW：Forbidden Door': [3, '2027-01-15'],
+  '新日本プロレス×AEW：Forbidden Door': [1, '2027-01-15'],
   '超かぐや姫！': [6, '2026-12-18'],
   '[TD]魔法少女ノ魔女裁判': [3, '2026-12-11'],
   'Persona 30th Anniversary': [1, '2026-11-27'],
@@ -624,6 +627,7 @@ export const PRODUCT_CATEGORY_MAP = {
   '「STEINS;GATE」补充包': [1, '2026-01-30'],
   '『偶像大师闪耀色彩 Paradise Wings』': [1, '2025-09-19'],
   '【「Fate/stay night [Unlimited Blade Works]」】- 补充包': [1, '2026-05-29'],
+  "【剧场版 Fate/stay night [Heaven's Feel]】- 补充包": [1, '2026-12-25'],
   '【女神异闻录：夜幕魅影】 - 补充包': [1, '2026-06-26'],
   '【女神异闻录：夜幕魅影】 - 预购筑卡组': [3, '2026-06-26'],
   '【少女前线系列】- 补充包': [1, '2028-08-27'],

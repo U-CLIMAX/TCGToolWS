@@ -536,11 +536,11 @@
     "product_name": "「BanG Dream! 少女乐团派对! Remix」",
     "type": "角色卡",
     "level": 1,
-    "power": null,
+    "power": 4000,
     "cost": 0,
     "trait": ["音乐", "Pastel＊Palettes"],
     "color": "黄色",
-    "soul": 0,
+    "soul": 1,
     "effect": "【自】 其他的你的持有《音乐》特征角色卡攻击时，该回合中，此卡的力量＋1500。<br>【自】再演 ［将1张手牌的角色卡放置入休息室］ （此卡被从舞台放置入休息室时，你可以支付费用。若如此做，则将此卡以【横置】状态放置入此卡曾经存在的格子）",
     "all_cards": [
       {

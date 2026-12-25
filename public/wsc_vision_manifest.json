@@ -1,13 +1,13 @@
 {
-  "version": "vf4a64ad4",
-  "hash": "f4a64ad4",
+  "version": "v6ef3e4a7",
+  "hash": "6ef3e4a7",
   "game": "wsc",
-  "count": 6750,
+  "count": 7050,
   "dims": 128,
   "int8Scale": 0.4415072202682495,
-  "int8Bytes": 864000,
-  "embeddingsFile": ["wsc_embeddings.f4a64ad4.part1.bin", "wsc_embeddings.f4a64ad4.part2.bin"],
-  "embeddingsCompressedBytes": 727504,
-  "cardIdsFile": "wsc_card_ids.f4a64ad4.bin",
-  "cardIdsCompressedBytes": 4672
+  "int8Bytes": 902400,
+  "embeddingsFile": ["wsc_embeddings.6ef3e4a7.part1.bin", "wsc_embeddings.6ef3e4a7.part2.bin"],
+  "embeddingsCompressedBytes": 759848,
+  "cardIdsFile": "wsc_card_ids.6ef3e4a7.bin",
+  "cardIdsCompressedBytes": 4843
 }

@@ -109,13 +109,13 @@
   "DAL/WZ03-115": {
     "name": "My・little・Shido",
     "product_name": "约会大作战",
-    "type": "角色卡",
+    "type": "事件卡",
     "level": 1,
-    "power": null,
+    "power": "-",
     "cost": 1,
     "trait": "-",
     "color": "蓝色",
-    "soul": 0,
+    "soul": "-",
     "effect": "若不存在你的持有《约会》特征或《精灵》特征的角色卡，则此卡无法从手牌被使用。<br>你检视自己卡组顶的至多3张卡，选择至多1张卡片，加入手牌，其余的卡片放置入休息室。",
     "all_cards": [
       {
