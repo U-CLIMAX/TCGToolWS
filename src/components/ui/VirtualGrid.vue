@@ -47,7 +47,7 @@
       <slot name="after" />
 
       <div v-if="loading && items.length > 0" class="virtual-grid-loader">
-        <v-progress-circular indeterminate color="primary" size="28" />
+        <UiProgressCircular indeterminate color="primary" :size="28" />
       </div>
     </div>
   </div>

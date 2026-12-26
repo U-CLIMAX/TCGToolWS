@@ -1,13 +1,8 @@
 <template>
   <!-- 放大對話框 -->
-  <v-dialog
-    v-model="internalDialog"
-    :fullscreen="!smAndUp"
-    max-width="90vw"
-    @click:outside="closeDialog"
-  >
+  <UiDialog v-model="internalDialog" :fullscreen="!smAndUp" max-width="90vw">
     <!-- Mobile Layout -->
-    <v-card v-if="!smAndUp" color="black" elevation="0" class="mobile-viewer">
+    <div v-if="!smAndUp" class="mobile-viewer bg-black">
       <div
         ref="containerRef"
         class="mobile-viewer__image-container"
@@ -19,41 +14,41 @@
         <img :src="currentImageSrc" class="mobile-viewer__image" :style="imageTransformStyle" />
       </div>
       <div class="mobile-viewer__controls">
-        <v-btn v-if="images.length > 1" icon variant="text" @click.stop="prevImage">
-          <v-icon size="large" icon="i-mdi:chevron-left" />
-        </v-btn>
-        <v-spacer v-if="images.length > 1"></v-spacer>
+        <UiBtn v-if="images.length > 1" icon variant="text" color="white" @click.stop="prevImage">
+          <UiIcon size="large" icon="i-mdi:chevron-left" />
+        </UiBtn>
+        <div v-if="images.length > 1" class="flex-1" />
         <div v-if="images.length > 1" class="mobile-viewer__indicator">
           {{ currentImageIndex + 1 }} / {{ images.length }}
         </div>
-        <v-spacer v-if="images.length > 1"></v-spacer>
-        <v-btn v-if="images.length > 1" icon variant="text" @click.stop="nextImage">
-          <v-icon size="large" icon="i-mdi:chevron-right" />
-        </v-btn>
+        <div v-if="images.length > 1" class="flex-1" />
+        <UiBtn v-if="images.length > 1" icon variant="text" color="white" @click.stop="nextImage">
+          <UiIcon size="large" icon="i-mdi:chevron-right" />
+        </UiBtn>
 
         <!-- 佔位，確保關閉按鈕在最右邊 -->
-        <v-spacer v-if="images.length <= 1"></v-spacer>
-        <v-btn icon variant="text" @click="closeDialog">
-          <v-icon icon="i-mdi:close" />
-        </v-btn>
+        <div v-if="images.length <= 1" class="flex-1" />
+        <UiBtn icon variant="text" color="white" @click="closeDialog">
+          <UiIcon icon="i-mdi:close" />
+        </UiBtn>
       </div>
-    </v-card>
+    </div>
 
     <!-- Desktop Layout -->
-    <v-card v-else color="transparent" elevation="0">
+    <div v-else class="relative bg-transparent">
       <!-- 關閉按鈕 -->
-      <v-btn icon class="dialog-close-btn" @click="closeDialog">
-        <v-icon icon="i-mdi:close" />
-      </v-btn>
+      <UiBtn icon class="dialog-close-btn" @click="closeDialog">
+        <UiIcon icon="i-mdi:close" />
+      </UiBtn>
 
       <!-- 左右切換按鈕 (如果有多張圖片) -->
       <template v-if="images.length > 1">
-        <v-btn icon class="dialog-nav-btn dialog-nav-prev" @click.stop="prevImage">
-          <v-icon icon="i-mdi:chevron-left" />
-        </v-btn>
-        <v-btn icon class="dialog-nav-btn dialog-nav-next" @click.stop="nextImage">
-          <v-icon icon="i-mdi:chevron-right" />
-        </v-btn>
+        <UiBtn icon class="dialog-nav-btn dialog-nav-prev" @click.stop="prevImage">
+          <UiIcon icon="i-mdi:chevron-left" />
+        </UiBtn>
+        <UiBtn icon class="dialog-nav-btn dialog-nav-next" @click.stop="nextImage">
+          <UiIcon icon="i-mdi:chevron-right" />
+        </UiBtn>
       </template>
 
       <!-- 放大圖片 -->
@@ -63,13 +58,13 @@
       <div v-if="images.length > 1" class="dialog-indicator">
         {{ currentImageIndex + 1 }} / {{ images.length }}
       </div>
-    </v-card>
-  </v-dialog>
+    </div>
+  </UiDialog>
 </template>
 
 <script setup>
 import { ref, watch, computed, onMounted, onUnmounted } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 
 const props = defineProps({
   modelValue: {

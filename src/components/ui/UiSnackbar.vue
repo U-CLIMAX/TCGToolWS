@@ -5,9 +5,10 @@
         v-if="modelValue"
         role="status"
         aria-live="polite"
-        class="fixed left-1/2 -translate-x-1/2 z-2600 flex items-center gap-3 px-4 py-2.5 rounded-3md elevation-6 text-sm font-medium max-w-[92vw]"
-        :class="location === 'top' ? 'top-6' : 'bottom-6'"
+        class="fixed z-2600 flex items-center gap-3 px-4 py-2.5 rounded-2lg elevation-6 text-sm font-medium max-w-[92vw]"
+        :class="[locationClass, closeOnContentClick ? 'cursor-pointer' : '']"
         :style="snackbarStyle"
+        @click="closeOnContentClick && emit('update:modelValue', false)"
       >
         <div class="min-w-0 flex-1">
           <slot>{{ text }}</slot>
@@ -41,8 +42,20 @@ const props = defineProps({
   },
   location: {
     type: String,
-    default: 'bottom', // bottom | top
+    default: 'bottom', // bottom | top | bottom right | top center
   },
+  closeOnContentClick: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const locationClass = computed(() => {
+  if (props.location === 'bottom right') return 'bottom-6 right-6'
+  if (props.location === 'top' || props.location === 'top center') {
+    return 'top-6 left-1/2 -translate-x-1/2'
+  }
+  return 'bottom-6 left-1/2 -translate-x-1/2'
 })
 
 const emit = defineEmits(['update:modelValue'])

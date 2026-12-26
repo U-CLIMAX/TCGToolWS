@@ -46,15 +46,23 @@ export const useUIStore = defineStore(
     // --- Computed ---
 
     /**
-     * Computed properties for menu configuration based on background state
+     * Computed class string for dropdown menus based on background state
      */
-    const menuProps = computed(() => {
+    const menuClass = computed(() => {
       const classes = ['themed-scrollbar', 'scrollbar-gutter-auto', 'rounded-xl']
       if (backgroundImage.value) {
         classes.unshift('glass-menu')
       }
-      return { contentClass: classes.join(' '), offset: 3 }
+      return classes.join(' ')
     })
+
+    /**
+     * Computed properties for menu configuration based on background state (legacy Vuetify bridge)
+     */
+    const menuProps = computed(() => ({
+      contentClass: menuClass.value,
+      offset: 3,
+    }))
 
     // --- Actions ---
 
@@ -279,6 +287,7 @@ export const useUIStore = defineStore(
       updateBackgroundImage,
       clearBackgroundImage,
       restoreBackgroundImage,
+      menuClass,
       menuProps,
     }
   },

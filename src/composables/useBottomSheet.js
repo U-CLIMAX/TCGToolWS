@@ -1,5 +1,5 @@
 import { ref, computed, watch, onScopeDispose, nextTick } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 
 // Snap points relative to viewport top
 const SNAP_POINTS = {

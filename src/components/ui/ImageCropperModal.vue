@@ -1,36 +1,34 @@
 <template>
   <div>
-    <v-dialog
+    <UiDialog
       :model-value="modelValue"
-      @update:model-value="$emit('update:modelValue', $event)"
       max-width="90vw"
-      max-height="90vh"
       persistent
+      @update:model-value="$emit('update:modelValue', $event)"
     >
-      <v-card class="d-flex flex-column rounded-2lg pa-2">
-        <v-card-title>图片裁剪</v-card-title>
-        <v-card-text class="overflow-hidden">
+      <UiCard rounded="2lg" class="flex flex-col p-2 max-h-[90vh]">
+        <div class="px-4 py-3 text-h6 font-semibold">图片裁剪</div>
+        <div class="px-4 py-2 overflow-hidden">
           <div ref="containerRef" class="cropper-container" :style="{ height: containerHeight }">
             <cropper ref="cropperRef" :src="src" :auto-zoom="true" />
           </div>
-        </v-card-text>
-        <div class="d-flex justify-center ga-3">
-          <v-btn icon="i-mdi:rotate-left" variant="text" @click="cropperRef?.rotate(-90)" />
-          <v-btn icon="i-mdi:rotate-right" variant="text" @click="cropperRef?.rotate(90)" />
-          <v-btn
+        </div>
+        <div class="flex justify-center gap-3 py-2">
+          <UiBtn icon="i-mdi:rotate-left" variant="text" @click="cropperRef?.rotate(-90)" />
+          <UiBtn icon="i-mdi:rotate-right" variant="text" @click="cropperRef?.rotate(90)" />
+          <UiBtn
             icon="i-mdi:flip-horizontal"
             variant="text"
             @click="cropperRef?.flip(true, false)"
           />
-          <v-btn icon="i-mdi:flip-vertical" variant="text" @click="cropperRef?.flip(false, true)" />
+          <UiBtn icon="i-mdi:flip-vertical" variant="text" @click="cropperRef?.flip(false, true)" />
         </div>
-        <v-card-actions class="mx-4">
-          <v-spacer />
-          <v-btn text="取消" @click="onCancel"></v-btn>
-          <v-btn text="确定" color="primary" variant="tonal" @click="onConfirm"></v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+        <div class="flex items-center justify-end gap-2 px-4 py-2">
+          <UiBtn variant="text" text="取消" @click="onCancel" />
+          <UiBtn text="确定" color="primary" variant="tonal" @click="onConfirm" />
+        </div>
+      </UiCard>
+    </UiDialog>
   </div>
 </template>
 

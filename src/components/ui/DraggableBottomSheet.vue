@@ -1,7 +1,8 @@
 <template>
   <div v-if="shouldRender" ref="overlayRef" class="bottom-sheet-overlay">
-    <v-card
-      class="rounded-t-xl d-flex flex-column bottom-sheet-card"
+    <UiCard
+      rounded="0"
+      class="rounded-t-xl flex flex-col bottom-sheet-card"
       :class="{
         'glass-sheet': hasBackgroundImage,
         'is-snapping': !isDragging && !isAnimating,
@@ -20,26 +21,21 @@
           </div>
         </div>
         <div class="header-close-area">
-          <v-btn
-            icon="i-mdi:close"
-            variant="text"
-            @click.stop="closeSheet"
-            @touchstart.stop
-          ></v-btn>
+          <UiBtn icon="i-mdi:close" variant="text" @click.stop="closeSheet" @touchstart.stop />
         </div>
       </div>
-      <v-divider></v-divider>
+      <UiDivider />
 
       <!-- Content -->
-      <v-card-text
-        class="pa-0 sheet-content"
+      <div
+        class="p-0 sheet-content"
         :style="{
           height: sheetContentHeight + 'px',
         }"
       >
         <slot :contentHeight="sheetContentHeight" :content="lastKnownContent"></slot>
-      </v-card-text>
-    </v-card>
+      </div>
+    </UiCard>
   </div>
 </template>
 

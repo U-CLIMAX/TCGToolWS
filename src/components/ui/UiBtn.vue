@@ -196,7 +196,7 @@ const shapeClass = computed(() => {
 
 const effectiveColor = computed(() => {
   if (isActive.value) {
-    return props.activeColor || toggleGroup?.color?.value || props.color || 'primary'
+    return props.activeColor || toggleGroup?.color?.value || props.color || ''
   }
   return props.color || ''
 })
@@ -209,13 +209,19 @@ const btnStyle = computed(() => {
 
   if (v === 'text' || v === 'plain') {
     style.borderWidth = '0'
-    style.backgroundColor = isActive.value ? resolveColor(c || 'primary', 0.14) : 'transparent'
-    if (resolved) style.color = resolved
+    if (isActive.value) {
+      style.backgroundColor = c
+        ? resolveColor(c, 0.14)
+        : 'rgba(var(--ui-on-surface), var(--ui-activated-opacity))'
+    } else {
+      style.backgroundColor = 'transparent'
+    }
+    style.color = resolved || 'rgb(var(--ui-on-surface))'
   } else if (v === 'outlined') {
     style.borderWidth = '1px'
     style.backgroundColor = isActive.value ? resolveColor(c || 'primary', 0.12) : 'transparent'
     style.borderColor = resolved || 'rgba(var(--ui-border-color), 0.28)'
-    if (resolved) style.color = resolved
+    style.color = resolved || 'rgb(var(--ui-on-surface))'
   } else if (v === 'tonal') {
     style.borderWidth = '0'
     style.backgroundColor = c

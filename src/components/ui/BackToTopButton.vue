@@ -1,12 +1,10 @@
 <template>
-  <v-fade-transition>
-    <v-btn
+  <Transition name="ui-fade">
+    <UiBtn
       v-show="isFabVisible"
-      position="fixed"
-      location="bottom right"
       icon
       :size="!smAndUp ? 'small' : 'large'"
-      class="ma-4 back-to-top-btn"
+      class="fixed right-4 bottom-4 back-to-top-btn elevation-4"
       @click="scrollToTop"
     >
       <img
@@ -16,13 +14,14 @@
         draggable="false"
         :style="{ filter: iconFilterStyle }"
       />
-    </v-btn>
-  </v-fade-transition>
+    </UiBtn>
+  </Transition>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
-import { useTheme, useDisplay } from 'vuetify'
+import { useTheme } from '@/composables/useTheme'
+import { useDisplay } from '@/composables/useDisplay'
 import WsIcon from '@/assets/ui/ws-icon.svg?url'
 
 const props = defineProps({
@@ -32,12 +31,12 @@ const props = defineProps({
   },
 })
 
-const theme = useTheme()
+const { isDark } = useTheme()
 const { smAndUp } = useDisplay()
 const isFabVisible = ref(false)
 
 const iconFilterStyle = computed(() => {
-  return theme.global.name.value === 'light' ? 'invert(1)' : 'none'
+  return !isDark.value ? 'invert(1)' : 'none'
 })
 
 const onScroll = () => {
@@ -78,6 +77,7 @@ onUnmounted(() => {
   }
 })
 
+// Rebind scroll listener whenever parent scrollContainer element changes
 watch(
   () => props.scrollContainer,
   (newContainer, oldContainer) => {
@@ -89,7 +89,7 @@ watch(
 
 <style scoped>
 .back-to-top-btn {
-  opacity: 0.8;
+  opacity: 0.85;
   z-index: 1000;
   transform: translateY(calc(-1 * var(--bottom-nav-offset, 0px)));
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
