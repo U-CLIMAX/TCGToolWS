@@ -42,6 +42,7 @@
             density="compact"
             :rules="KEYWORD_RULES"
             :disabled="props.disabled"
+            menu-icon=""
             :menu-class="uiStore.menuClass"
             clearable
           >

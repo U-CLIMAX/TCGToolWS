@@ -73,6 +73,7 @@
       </button>
 
       <button
+        v-if="menuIcon"
         type="button"
         tabindex="-1"
         class="inline-flex items-center justify-center border-0 bg-transparent cursor-pointer p-0 shrink-0"
@@ -81,8 +82,8 @@
         @click.stop="toggleOpen"
       >
         <span
-          class="i-mdi:menu-down text-[20px] transition-transform duration-150"
-          :class="{ 'rotate-180': isOpen }"
+          class="text-[20px] transition-transform duration-150"
+          :class="[menuIcon, { 'rotate-180': isOpen }]"
         />
       </button>
     </div>
@@ -260,6 +261,10 @@ const props = defineProps({
   prependInnerIcon: {
     type: [String, Object, Function],
     default: '',
+  },
+  menuIcon: {
+    type: String,
+    default: 'i-mdi:menu-down',
   },
   menuClass: {
     type: [String, Array, Object],
