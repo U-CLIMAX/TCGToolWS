@@ -1,177 +1,175 @@
 <template>
   <aside
     v-bind="$attrs"
-    class="d-flex flex-column flex-shrink-0"
+    class="flex flex-col shrink-0"
     :class="{ 'gallery-content--hidden': isTauri && !smAndUp && isModalVisible }"
     :style="{
       paddingTop: `${smAndUp ? headerOffsetHeight + 18 : 0}px`,
       height: containerHeight ? `${containerHeight}px` : 'auto',
     }"
   >
-    <v-sheet
-      :rounded="smAndUp ? '3md' : false"
-      class="pa-4 ga-4 d-flex flex-column fill-height overflow-hidden"
-      :class="{ 'glass-sheet': hasBackgroundImage && !transparent }"
-      :color="transparent ? 'transparent' : undefined"
+    <div
+      class="p-4 gap-4 flex flex-col h-full overflow-hidden"
+      :class="[
+        smAndUp ? 'rounded-3md' : '',
+        transparent ? 'bg-transparent' : hasBackgroundImage ? 'glass-sheet' : 'bg-surface',
+      ]"
     >
-      <div class="d-flex justify-space-between align-center">
-        <div class="d-flex align-center ga-2">
-          <v-btn
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <UiBtn
             :icon="clearButtonIcon"
             variant="text"
             color="error"
-            density="compact"
+            size="small"
             :disabled="deckStore.totalCardCount === 0"
             @click="openClearConfirmDialog"
-          >
-          </v-btn>
+          />
           <h2 class="text-h6">当前卡组</h2>
-          <v-chip pill size="small" :color="deckStore.totalCardCount > 50 ? 'warning' : undefined">
-            <v-icon start icon="i-mdi:cards-diamond-outline" />
+          <UiChip size="small" :color="deckStore.totalCardCount > 50 ? 'warning' : undefined">
+            <UiIcon icon="i-mdi:cards-diamond-outline" :size="14" class="mr-1" />
             {{ deckStore.totalCardCount }} / 50
-          </v-chip>
-          <v-btn
+          </UiChip>
+          <UiBtn
             v-if="deckStore.restrictionViolations.length > 0"
+            v-ui-tooltip:top-center="{ text: '卡组包含限制卡片', disabled: isTouch }"
             icon="i-mdi:alert-circle"
             variant="text"
             color="error"
-            density="compact"
+            size="small"
             @click="isRestrictionDialogOpen = true"
-            v-tooltip:top-center="{ text: '卡组包含限制卡片', disabled: isTouch }"
-          ></v-btn>
-          <v-btn
+          />
+          <UiBtn
+            v-ui-tooltip:top-center="{ text: '前往卡组页面', disabled: isTouch }"
             :disabled="deckStore.totalCardCount <= 0"
             icon="i-mdi:open-in-new"
             variant="text"
             color="primary"
-            density="compact"
+            size="small"
             @click="navigateToDeckDetail"
-            v-tooltip:top-center="{ text: '前往卡组页面', disabled: isTouch }"
-          ></v-btn>
+          />
         </div>
-        <v-btn
+        <UiBtn
           icon="i-mdi:content-save-outline"
           variant="text"
           color="primary"
-          density="compact"
+          size="small"
           :disabled="deckStore.totalCardCount === 0 || deckStore.totalCardCount > 50"
           @click="openSaveDialog"
-        >
-        </v-btn>
+        />
       </div>
 
-      <v-row dense align="center">
-        <v-col class="pa-0 flex-grow-1" style="min-width: 0">
-          <v-btn-toggle
+      <div class="flex items-center gap-1.5">
+        <div class="flex-1 min-w-0">
+          <UiBtnToggle
             v-model="uiStore.cardClickMode"
-            density="compact"
             color="primary"
-            variant="tonal"
+            variant="outlined"
             rounded="pill"
             divided
             mandatory
-            class="w-100"
+            class="w-full"
           >
-            <v-btn value="remove" class="flex-1-1" style="min-width: 0">
-              <v-icon icon="i-mdi:minus" />
-            </v-btn>
-            <v-btn value="none" class="flex-1-1" style="min-width: 0">
-              <v-icon icon="i-mdi:cursor-default-click-outline" />
-            </v-btn>
-            <v-btn
+            <UiBtn value="remove" variant="text" size="small" class="flex-1 min-w-0 !rounded-none">
+              <UiIcon icon="i-mdi:minus" :size="18" />
+            </UiBtn>
+            <UiBtn value="none" variant="text" size="small" class="flex-1 min-w-0 !rounded-none">
+              <UiIcon icon="i-mdi:cursor-default-click-outline" :size="18" />
+            </UiBtn>
+            <UiBtn
               value="add"
-              class="flex-1-1"
-              style="min-width: 0"
+              variant="text"
+              size="small"
+              class="flex-1 min-w-0 !rounded-none"
               :disabled="deckStore.totalCardCount >= 50 && userRole === 0"
             >
-              <v-icon icon="i-mdi:plus" />
-            </v-btn>
-          </v-btn-toggle>
-        </v-col>
-        <v-col cols="auto" class="pa-0 px-1">
-          <v-btn
+              <UiIcon icon="i-mdi:plus" :size="18" />
+            </UiBtn>
+          </UiBtnToggle>
+        </div>
+        <div class="shrink-0">
+          <UiBtn
+            v-ui-tooltip:top-center="{
+              text: priceStore.isLoading ? '价格数据加载中...' : '一键升罕',
+              disabled: isTouch,
+            }"
             icon="i-mdi:sparkles"
-            size="40"
             variant="tonal"
             color="amber-darken-2"
             :loading="isUpgrading"
             :disabled="deckStore.totalCardCount === 0 || priceStore.isLoading || isUpgrading"
             @click="handleUpgradeRarity"
-            v-tooltip:top-center="{
-              text: priceStore.isLoading ? '价格数据加载中...' : '一键升罕',
-              disabled: isTouch,
-            }"
           />
-        </v-col>
-        <v-col cols="5" sm="4" class="pa-0">
-          <v-select
+        </div>
+        <div class="w-28 sm:w-26 shrink-0">
+          <UiSelect
             v-model="groupBy"
             :items="groupByOptions"
-            label="分类"
+            placeholder="分类"
             density="compact"
             variant="outlined"
             rounded="pill"
             hide-details
-            :menu-props="uiStore.menuProps"
-          ></v-select>
-        </v-col>
-      </v-row>
+            :menu-class="uiStore.menuClass"
+          />
+        </div>
+      </div>
 
-      <v-divider></v-divider>
+      <UiDivider />
 
-      <div class="fill-height overflow-y-auto overflow-x-hidden themed-scrollbar pr-sm-2">
+      <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden themed-scrollbar sm:pr-2">
         <div
           v-if="Object.keys(deckStore.cardsInDeck).length === 0"
           class="text-center text-disabled mt-8"
         >
-          <v-icon size="48" icon="i-mdi:cards-outline" />
+          <UiIcon :size="48" icon="i-mdi:cards-outline" />
           <p class="mt-2">尚未加入卡片</p>
         </div>
 
         <div v-else>
           <!-- Total Price Display -->
-          <div v-if="totalPrice > 0" class="d-flex align-center justify-center">
+          <div v-if="totalPrice > 0" class="flex items-center justify-center mb-1">
             <span class="text-caption text-grey mr-2">参考总价:</span>
-            <span class="font-weight-bold d-flex align-center text-currency">
-              <v-icon size="14" class="mr-1" icon="i-mdi:currency-jpy" />
+            <span class="font-bold flex items-center text-currency">
+              <UiIcon :size="14" class="mr-1" icon="i-mdi:currency-jpy" />
               <span class="font-DINCond text-h6">{{ totalPrice.toLocaleString() }}</span>
             </span>
           </div>
 
           <div v-for="([groupName, group], index) in groupedCards" :key="groupName">
             <div
-              class="d-flex justify-space-between align-center text-subtitle-2 text-disabled mb-1"
+              class="flex justify-between items-center text-subtitle-2 text-disabled mb-1"
               :class="{ 'mt-3': index > 0 }"
             >
               <span>{{ getGroupName(groupName) }}</span>
-              <v-chip size="small" variant="elevated">
+              <UiChip size="small" variant="elevated">
                 {{ group.reduce((sum, item) => sum + item.quantity, 0) }}
-              </v-chip>
+              </UiChip>
             </div>
-            <v-row dense>
-              <v-col v-for="item in group" :key="item.id" cols="4" lg="3">
+            <div class="grid grid-cols-3 lg:grid-cols-4 gap-2">
+              <div v-for="item in group" :key="item.id">
                 <div class="card-container" @click="handleCardClick(item)">
                   <CardImage :card="item" rounded="3sm" class="preload-img">
                     <div class="quantity-badge">{{ item.quantity }}</div>
                   </CardImage>
                 </div>
-              </v-col>
-            </v-row>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </v-sheet>
+    </div>
   </aside>
 
   <!-- Card Detail Modal -->
-  <v-dialog
+  <UiDialog
     v-model="isModalVisible"
-    :transition="isTauri && !smAndUp ? false : 'fade-transition'"
+    :transition="isTauri && !smAndUp ? '' : 'ui-fade'"
     eager
     :fullscreen="!smAndUp"
     :max-width="!smAndUp ? undefined : smAndDown ? '85%' : '1050px'"
     :max-height="!smAndUp ? undefined : '95%'"
-    :close-on-back="!smAndUp ? true : false"
+    :close-on-back="!smAndUp"
   >
     <CardDetailModal
       :card="selectedCardData || {}"
@@ -180,45 +178,52 @@
       :show-actions="true"
       :card-index="selectedCardIndex"
       :total-cards="deckCards.length"
+      :open="isModalVisible"
       @close="isModalVisible = false"
       @show-new-card="handleShowNewCard"
       @prev-card="onPrevCard"
       @next-card="onNextCard"
     />
-  </v-dialog>
+  </UiDialog>
 
   <!-- Auth Alert Dialog -->
   <AuthAlertDialog v-model="isAuthAlertOpen" />
 
   <!-- Save Deck Dialog -->
-  <v-dialog
+  <UiDialog
     v-model="isSaveDialogOpen"
     :fullscreen="!smAndUp"
     max-width="500px"
-    @update:model-value="closeSaveDialog"
+    @update:model-value="(val) => !val && closeSaveDialog()"
   >
-    <v-card class="d-flex flex-column pa-2" :class="{ 'rounded-2lg': smAndUp }" max-height="85vh">
-      <v-card-title>{{ deckStore.editingDeckKey ? '更新卡组' : '储存卡组' }}</v-card-title>
+    <UiCard
+      class="flex flex-col p-2"
+      :class="smAndUp ? 'rounded-2lg max-h-[85vh]' : 'h-full rounded-none'"
+    >
+      <div class="px-4 py-3 text-h6 font-medium">
+        {{ deckStore.editingDeckKey ? '更新卡组' : '储存卡组' }}
+      </div>
 
-      <v-card-text class="d-flex flex-column flex-grow-1 overflow-hidden">
-        <v-text-field
+      <div class="px-4 py-2 flex flex-col flex-1 min-h-0 overflow-hidden">
+        <UiInput
           v-model="deckName"
           label="卡组名称"
-          counter="20"
-          maxlength="20"
+          :counter="20"
+          :maxlength="20"
           variant="outlined"
           density="compact"
           hide-details="auto"
-          class="mb-2 flex-grow-0"
-        ></v-text-field>
+          class="mb-2 shrink-0"
+        />
 
-        <v-combobox
+        <UiCombobox
           v-model="deckTags"
           :items="allExistingTags"
           label="卡组标签"
           multiple
           chips
           closable-chips
+          creatable
           variant="outlined"
           density="compact"
           :rules="[
@@ -226,20 +231,16 @@
             (v) => !v || v.every((tag) => tag.length <= 5) || '每个标签最多 5 个字',
           ]"
           hide-details="auto"
-          class="mb-4 flex-grow-0"
+          class="mb-4 shrink-0"
           placeholder="添加标签 (按回车新建)"
-          :menu-props="{ contentClass: 'themed-scrollbar scrollbar-gutter-auto' }"
-        ></v-combobox>
+          menu-class="themed-scrollbar scrollbar-gutter-auto"
+        />
 
-        <p class="text-subtitle-1 mb-2 flex-grow-0">选择封面</p>
+        <p class="text-subtitle-1 mb-2 shrink-0">选择封面</p>
 
-        <v-sheet
-          class="overflow-y-auto pa-2 rounded themed-scrollbar flex-grow-1"
-          color="default"
-          style="min-height: 0"
-        >
-          <v-row dense>
-            <v-col v-for="card in deckCards" :key="card.id" cols="4" lg="3">
+        <div class="overflow-y-auto p-2 rounded themed-scrollbar flex-1 min-h-0 bg-default">
+          <div class="grid grid-cols-3 lg:grid-cols-4 gap-2">
+            <div v-for="card in deckCards" :key="card.id">
               <div
                 class="cover-card-container"
                 @click="selectedCoverCardId = { id: card.id, cardIdPrefix: card.cardIdPrefix }"
@@ -249,204 +250,186 @@
                   rounded="lg"
                   class="preload-img"
                   :class="{
-                    'selected-cover': selectedCoverCardId.id === card.id,
+                    'selected-cover': selectedCoverCardId?.id === card.id,
                     'clickable': true,
                   }"
                 />
               </div>
-            </v-col>
-          </v-row>
-        </v-sheet>
-      </v-card-text>
+            </div>
+          </div>
+        </div>
+      </div>
 
-      <v-card-actions class="mx-4 flex-grow-0">
-        <v-btn text="取消" @click="isSaveDialogOpen = false"></v-btn>
-        <v-btn
+      <div class="flex items-center justify-end gap-2 px-4 py-3 shrink-0">
+        <UiBtn variant="text" text="取消" @click="isSaveDialogOpen = false" />
+        <UiBtn
           color="primary"
           text="建立新卡组"
           variant="tonal"
-          @click="handleCreateDeck"
           :disabled="
             !deckName.trim() ||
             !selectedCoverCardId ||
             (deckTags && (deckTags.length > 2 || deckTags.some((tag) => tag.length > 5)))
           "
-        >
-        </v-btn>
-        <v-btn
+          @click="handleCreateDeck"
+        />
+        <UiBtn
           v-if="deckStore.editingDeckKey"
           color="secondary"
           text="更新卡组"
           variant="tonal"
-          @click="promptForHistoryAndUpdate"
           :disabled="
             !deckName.trim() ||
             !selectedCoverCardId ||
             (deckTags && (deckTags.length > 2 || deckTags.some((tag) => tag.length > 5)))
           "
-        >
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+          @click="promptForHistoryAndUpdate"
+        />
+      </div>
+    </UiCard>
+  </UiDialog>
+
   <!-- History Note Dialog -->
-  <v-dialog v-model="isHistoryDialogOpen" max-width="400px" persistent>
-    <v-card class="rounded-2lg pa-2">
-      <v-card-title>新增更新纪录</v-card-title>
-      <v-card-text>
-        <v-form ref="historyForm" @submit.prevent="handleUpdateDeckWithHistory">
-          <v-text-field
+  <UiDialog v-model="isHistoryDialogOpen" max-width="400px" persistent>
+    <UiCard class="rounded-2lg p-2">
+      <div class="px-4 py-3 text-h6 font-medium">新增更新纪录</div>
+      <div class="px-4 py-2">
+        <UiForm ref="historyForm" @submit.prevent="handleUpdateDeckWithHistory">
+          <UiInput
             v-model="historyText"
             label="本次更新摘要"
-            counter="20"
+            :counter="20"
             :rules="[
               (v) => !!v || '必须填写摘要',
               (v) => (v && v.length <= 20) || '摘要不能超过20个字',
             ]"
-            maxlength="20"
+            :maxlength="20"
             variant="outlined"
             density="compact"
             autofocus
-          ></v-text-field>
-        </v-form>
-      </v-card-text>
-      <v-card-actions>
-        <v-btn text="取消" @click="isHistoryDialogOpen = false"></v-btn>
-        <v-btn
+          />
+        </UiForm>
+      </div>
+      <div class="flex items-center justify-end gap-2 px-4 py-3">
+        <UiBtn variant="text" text="取消" @click="isHistoryDialogOpen = false" />
+        <UiBtn
           text="确定更新"
           color="primary"
           variant="tonal"
           @click="handleUpdateDeckWithHistory"
-        ></v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+        />
+      </div>
+    </UiCard>
+  </UiDialog>
 
   <!-- Restriction Dialog -->
-  <v-dialog v-model="isRestrictionDialogOpen" max-width="500" scrollable :fullscreen="!smAndUp">
-    <v-card :rounded="smAndUp ? '3md' : false">
-      <v-card-title class="text-error">
-        <v-icon start icon="i-mdi:alert-circle" />
-        卡组限制提醒
-        <span class="text-caption text-medium-emphasis ml-2">
+  <UiDialog v-model="isRestrictionDialogOpen" max-width="500" scrollable :fullscreen="!smAndUp">
+    <UiCard
+      class="flex flex-col max-h-[85vh]"
+      :class="smAndUp ? 'rounded-3md' : 'h-full rounded-none'"
+    >
+      <div class="px-5 py-4 text-h6 text-error flex items-center flex-wrap gap-1.5 shrink-0">
+        <UiIcon icon="i-mdi:alert-circle" :size="22" />
+        <span>卡组限制提醒</span>
+        <span class="text-caption text-medium-emphasis ml-1">
           (更新日期: {{ deckRestrictionsLastUpdated }})
         </span>
-      </v-card-title>
-      <v-divider />
-      <v-card-text class="themed-scrollbar">
-        <v-list :lines="false">
-          <template v-for="(v, i) in deckStore.restrictionViolations" :key="v.id">
-            <v-divider v-if="i !== 0" class="my-4"></v-divider>
-            <v-list-item class="px-0">
-              <template v-if="v.type === 'banned'">
-                <v-list-item-title class="text-error font-weight-bold">
-                  禁止使用
-                </v-list-item-title>
-                <v-list-item-subtitle>
-                  {{ v.cardName }}
-                </v-list-item-subtitle>
-                <div class="mt-2" style="width: 80px">
-                  <CardImage :card="v.card" rounded="lg" class="preload-img" />
-                </div>
-                <div
-                  v-if="v.desc"
-                  class="mt-2 pa-3 rounded-lg border"
-                  :class="
-                    theme.global.current.value.dark ? 'bg-grey-darken-3' : 'bg-grey-lighten-4'
-                  "
-                  style="line-height: 1.5; font-size: 13px"
-                  v-html="v.desc"
-                ></div>
-              </template>
+      </div>
+      <UiDivider />
+      <div class="px-5 py-3 overflow-y-auto themed-scrollbar flex-1 min-h-0">
+        <div v-for="(v, i) in deckStore.restrictionViolations" :key="v.id">
+          <UiDivider v-if="i !== 0" class="my-4" />
+          <div class="py-1">
+            <template v-if="v.type === 'banned'">
+              <div class="text-error font-bold text-body-1">禁止使用</div>
+              <div class="text-body-2 text-medium-emphasis">{{ v.cardName }}</div>
+              <div class="mt-2 w-20">
+                <CardImage :card="v.card" rounded="lg" class="preload-img" />
+              </div>
+              <div
+                v-if="v.desc"
+                class="mt-2 p-3 rounded-lg ui-border"
+                :class="isDark ? 'bg-grey-darken-3' : 'bg-grey-lighten-4'"
+                style="line-height: 1.5; font-size: 13px"
+                v-html="v.desc"
+              ></div>
+            </template>
 
-              <template v-else-if="v.type === 'limited'">
-                <v-list-item-title class="text-warning font-weight-bold">
-                  只能使用 {{ v.limit }} 张
-                </v-list-item-title>
-                <v-list-item-subtitle>
-                  {{ v.cardName }} (当前: {{ v.card.quantity }})
-                </v-list-item-subtitle>
-                <div class="mt-2" style="width: 80px">
-                  <CardImage :card="v.card" rounded="lg" class="preload-img" />
-                </div>
-                <div
-                  v-if="v.desc"
-                  class="mt-2 pa-3 rounded-lg border"
-                  :class="
-                    theme.global.current.value.dark ? 'bg-grey-darken-3' : 'bg-grey-lighten-4'
-                  "
-                  style="line-height: 1.5; font-size: 13px"
-                  v-html="v.desc"
-                ></div>
-              </template>
+            <template v-else-if="v.type === 'limited'">
+              <div class="text-warning font-bold text-body-1">只能使用 {{ v.limit }} 张</div>
+              <div class="text-body-2 text-medium-emphasis">
+                {{ v.cardName }} (当前: {{ v.card.quantity }})
+              </div>
+              <div class="mt-2 w-20">
+                <CardImage :card="v.card" rounded="lg" class="preload-img" />
+              </div>
+              <div
+                v-if="v.desc"
+                class="mt-2 p-3 rounded-lg ui-border"
+                :class="isDark ? 'bg-grey-darken-3' : 'bg-grey-lighten-4'"
+                style="line-height: 1.5; font-size: 13px"
+                v-html="v.desc"
+              ></div>
+            </template>
 
-              <template v-else-if="v.type === 'choice'">
-                <v-list-item-title class="text-primary font-weight-bold">
-                  以下卡片只能选择一种
-                </v-list-item-title>
-                <v-list-item-subtitle>
-                  {{ v.choices.join(' / ') }}
-                </v-list-item-subtitle>
-                <div class="d-flex flex-wrap gap-2 mt-2">
-                  <div v-for="c in v.found" :key="c.id" style="width: 80px" class="mr-2 mb-2">
-                    <CardImage :card="c" rounded="lg" class="preload-img" />
-                  </div>
+            <template v-else-if="v.type === 'choice'">
+              <div class="text-primary font-bold text-body-1">以下卡片只能选择一种</div>
+              <div class="text-body-2 text-medium-emphasis">{{ v.choices.join(' / ') }}</div>
+              <div class="flex flex-wrap gap-2 mt-2">
+                <div v-for="c in v.found" :key="c.id" class="w-20">
+                  <CardImage :card="c" rounded="lg" class="preload-img" />
                 </div>
-                <div
-                  v-if="v.desc"
-                  class="mt-2 pa-3 rounded-lg border"
-                  :class="
-                    theme.global.current.value.dark ? 'bg-grey-darken-3' : 'bg-grey-lighten-4'
-                  "
-                  style="line-height: 1.5; font-size: 13px"
-                  v-html="v.desc"
-                ></div>
-              </template>
-            </v-list-item>
-          </template>
-        </v-list>
-      </v-card-text>
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn text="关闭" @click="isRestrictionDialogOpen = false"></v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+              </div>
+              <div
+                v-if="v.desc"
+                class="mt-2 p-3 rounded-lg ui-border"
+                :class="isDark ? 'bg-grey-darken-3' : 'bg-grey-lighten-4'"
+                style="line-height: 1.5; font-size: 13px"
+                v-html="v.desc"
+              ></div>
+            </template>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end px-4 py-3 shrink-0">
+        <UiBtn variant="text" text="关闭" @click="isRestrictionDialogOpen = false" />
+      </div>
+    </UiCard>
+  </UiDialog>
 
   <!-- Clear Confirm Dialog -->
-  <v-dialog v-model="isClearConfirmDialogOpen" max-width="320">
-    <v-card class="rounded-2lg pa-2">
-      <template #prepend>
-        <v-icon color="warning" icon="i-mdi:alert-outline" />
-        <v-card-title class="text-warning pl-2"> {{ clearDialogTitle }} </v-card-title>
-      </template>
-      <v-card-text class="text-body-2 text-medium-emphasis">{{ clearDialogContent }}</v-card-text>
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn text="取消" @click="isClearConfirmDialogOpen = false"></v-btn>
-        <v-btn color="primary" variant="tonal" text="确定" @click="confirmClearAction"></v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+  <UiDialog v-model="isClearConfirmDialogOpen" max-width="320">
+    <UiCard class="rounded-2lg p-2">
+      <div class="flex items-center gap-2 px-4 py-3">
+        <UiIcon color="warning" icon="i-mdi:alert-outline" :size="22" />
+        <div class="text-h6 text-warning">{{ clearDialogTitle }}</div>
+      </div>
+      <div class="px-4 pb-3 text-body-2 text-medium-emphasis">{{ clearDialogContent }}</div>
+      <div class="flex items-center justify-end gap-2 px-4 py-2">
+        <UiBtn variant="text" text="取消" @click="isClearConfirmDialogOpen = false" />
+        <UiBtn color="primary" variant="tonal" text="确定" @click="confirmClearAction" />
+      </div>
+    </UiCard>
+  </UiDialog>
 
   <!-- Save Location Choice Dialog -->
-  <v-dialog v-model="isSaveLocationDialogOpen" max-width="360" persistent>
-    <v-card class="rounded-2lg pa-3">
-      <v-card-title class="text-subtitle-1 font-weight-bold d-flex align-center ga-2">
-        <v-icon icon="i-mdi:content-save-outline" color="primary" />
+  <UiDialog v-model="isSaveLocationDialogOpen" max-width="360" persistent>
+    <UiCard class="rounded-2lg p-3">
+      <div class="text-subtitle-1 font-bold flex items-center gap-2 px-3 py-2">
+        <UiIcon icon="i-mdi:content-save-outline" color="primary" :size="20" />
         选择保存位置
-      </v-card-title>
-      <v-card-text class="text-body-2 text-medium-emphasis pt-1 pb-3">
+      </div>
+      <div class="text-body-2 text-medium-emphasis px-3 pt-1 pb-3">
         请选择将此卡组保存至云端还是本地设备：
-        <div v-if="!canSaveToCloud" class="text-caption text-warning d-flex align-center mt-2">
-          <v-icon icon="i-mdi:alert-circle-outline" size="14" class="mr-1" />
+        <div v-if="!canSaveToCloud" class="text-caption text-warning flex items-center mt-2">
+          <UiIcon icon="i-mdi:alert-circle-outline" :size="14" class="mr-1" />
           <span>{{
             !authStore.isOnline ? '离线模式下仅支持保存到本地' : '未登录状态下仅支持保存到本地'
           }}</span>
         </div>
-      </v-card-text>
-      <v-card-actions class="d-flex flex-column ga-2 px-3 pb-2">
-        <v-btn
+      </div>
+      <div class="flex flex-col gap-2 px-3 pb-2">
+        <UiBtn
           block
           color="primary"
           variant="flat"
@@ -455,34 +438,35 @@
           @click="executeCreateDeck('cloud')"
         >
           保存至云端
-        </v-btn>
-        <v-btn
+        </UiBtn>
+        <UiBtn
           block
           variant="tonal"
           prepend-icon="i-mdi:folder-outline"
           @click="executeCreateDeck('local')"
         >
           保存至本地
-        </v-btn>
-        <v-btn
+        </UiBtn>
+        <UiBtn
           block
           variant="text"
-          density="compact"
+          size="small"
           class="text-medium-emphasis"
           @click="isSaveLocationDialogOpen = false"
         >
           取消
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+        </UiBtn>
+      </div>
+    </UiCard>
+  </UiDialog>
 </template>
 
 <script setup>
 import { ref, computed, toRaw, nextTick } from 'vue'
 import { useDeckStore } from '@/stores/deck'
 import { fetchCardByIdAndPrefix, getCardSeriesId } from '@/utils/card'
-import { useDisplay, useTheme } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
+import { useTheme } from '@/composables/useTheme'
 import { storeToRefs } from 'pinia'
 import { useDeckGrouping } from '@/composables/useDeckGrouping'
 import { useDeckEncoder } from '@/composables/useDeckEncoder'
@@ -516,7 +500,7 @@ defineProps({
 
 const router = useRouter()
 const { smAndUp, smAndDown } = useDisplay()
-const theme = useTheme()
+const { isDark } = useTheme()
 const deckStore = useDeckStore()
 const { encodeData } = useDeckEncoder()
 const { triggerSnackbar } = useSnackbar()
@@ -984,7 +968,7 @@ const handleCardClick = (item) => {
   position: absolute;
   bottom: 8px;
   left: 8px;
-  background-color: rgb(var(--v-theme-primary));
+  background-color: rgb(var(--ui-primary));
   color: white;
   border-radius: 50%;
   padding: 0 6px;

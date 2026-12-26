@@ -1,79 +1,79 @@
 <template>
-  <div v-if="allCards.length > 0" class="d-flex pb-4 align-center justify-center">
-    <v-card
+  <div v-if="allCards.length > 0" class="flex pb-4 items-center justify-center">
+    <UiCard
       rounded="xxl"
-      elevation="2"
-      :class="{ 'glass-sheet': hasBackgroundImage, 'px-10': smAndUp, 'w-100': !smAndUp }"
+      :elevation="2"
+      :class="{ 'glass-sheet': hasBackgroundImage, 'px-10': smAndUp, 'w-full': !smAndUp }"
     >
       <!-- 桌面版：左右佈局 -->
-      <div v-if="smAndUp" class="d-flex align-center justify-center">
+      <div v-if="smAndUp" class="flex items-center justify-center">
         <!-- 左側：圓餅圖和圖例 -->
-        <div class="flex-1 d-flex align-center justify-center pa-6">
-          <v-pie
+        <div class="flex-1 flex items-center justify-center p-6">
+          <UiDonutChart
             :items="pieChartItems"
-            :legend="{ position: 'right' }"
-            class="pa-2"
-            gap="2"
-            inner-cut="70"
+            legend-position="right"
+            class="p-2"
+            :gap="2"
+            :inner-cut="70"
             item-key="id"
-            rounded="2"
-            :hover-scale="0"
+            rounded
             :size="250"
-            :animation="{ duration: 1000, easing: 'easeInOutCubic' }"
-            hide-slice
             reveal
           >
             <template #center>
               <div class="text-center">
-                <div class="font-DINCond text-h2 font-weight-black">
+                <div class="font-DINCond text-h2 font-black">
                   {{ totalCardCount }}
                 </div>
                 <div class="text-disabled text-body-2 mt-1">张卡</div>
               </div>
             </template>
-            <template #legend="{ items }">
-              <v-list class="bg-transparent" density="compact">
-                <v-list-item
+            <template #legend="{ items, toggle, isActive }">
+              <UiList class="bg-transparent" density="compact">
+                <UiListItem
                   v-for="item in items"
                   :key="item.key"
-                  class="px-2 my-1 ga-6 h-100"
+                  link
+                  class="px-2 my-0.5 gap-4"
+                  :class="{ 'opacity-40': !isActive(item) }"
                   rounded="lg"
+                  @click="toggle(item)"
                 >
                   <template #prepend>
-                    <v-avatar :color="item.color" :size="20" class="mr-3" rounded="circle" />
+                    <UiAvatar :color="item.color" :size="20" rounded="circle" />
                   </template>
-                  <v-list-item-title>{{ item.title }}</v-list-item-title>
+                  <span>{{ item.title }}</span>
                   <template #append>
-                    <div class="font-DINCond font-weight-bold">{{ item.value }}</div>
+                    <div class="font-DINCond font-bold">{{ item.value }}</div>
                   </template>
-                </v-list-item>
-              </v-list>
+                </UiListItem>
+              </UiList>
             </template>
-          </v-pie>
+          </UiDonutChart>
         </div>
 
-        <v-divider vertical></v-divider>
+        <UiDivider vertical />
 
         <!-- 右側：統計數據 -->
-        <div class="d-flex flex-column justify-center pa-6" style="min-width: 180px">
+        <div class="flex flex-col justify-center p-6 min-w-[180px]">
           <div class="text-center px-4 py-4">
             <div class="font-DINCond text-h5 mb-1">{{ eventCardCount }}</div>
             <div class="text-body-2 text-disabled">事件卡</div>
           </div>
-          <v-divider></v-divider>
+          <UiDivider />
           <div class="text-center px-4 py-4">
             <div class="font-DINCond text-h5 mb-1">{{ climaxCardCount }}</div>
             <div class="text-body-2 text-disabled">高潮卡</div>
           </div>
-          <v-divider></v-divider>
+          <UiDivider />
           <div class="text-center px-4 py-4">
             <div class="font-DINCond text-h5 mb-1">{{ totalSoulCount }}</div>
             <div class="text-body-2 text-disabled">触发魂标</div>
           </div>
           <template v-if="totalPrice > 0">
-            <v-divider></v-divider>
+            <UiDivider />
             <div class="text-center px-4 py-4">
-              <div class="font-DINCond font-weight-black text-h5 mb-1 text-currency">
+              <div class="font-DINCond font-black text-h5 mb-1 text-currency">
                 {{ totalPrice.toLocaleString() }}
               </div>
               <div class="text-body-2 text-disabled">参考总价 (JPY)</div>
@@ -84,91 +84,79 @@
 
       <!-- 移動端：上下佈局 -->
       <div v-else>
-        <div class="d-flex flex-wrap align-center justify-center pa-4">
-          <v-pie
+        <div class="flex flex-wrap items-center justify-center p-4">
+          <UiDonutChart
             :items="pieChartItems"
-            :legend="{ position: 'bottom' }"
-            class="pa-2"
-            gap="2"
-            inner-cut="70"
+            legend-position="bottom"
+            class="p-2"
+            :gap="2"
+            :inner-cut="70"
             item-key="id"
-            rounded="2"
-            :hover-scale="0"
+            rounded
             :size="200"
-            :animation="{ duration: 1000, easing: 'easeInOutCubic' }"
-            hide-slice
             reveal
           >
             <template #center>
               <div class="text-center">
-                <div class="text-h4 font-weight-bold">
+                <div class="text-h4 font-bold">
                   {{ totalCardCount }}
                 </div>
                 <div class="text-disabled text-body-2 mt-1">张卡</div>
               </div>
             </template>
             <template #legend="{ items, toggle, isActive }">
-              <div>
-                <v-list class="bg-transparent" density="compact">
-                  <v-list-item
-                    v-for="item in items"
-                    :key="item.key"
-                    :class="['px-2 my-1', { 'opacity-40': !isActive(item) }]"
-                    class="ga-6 h-100"
-                    :title="item.title"
-                    rounded="lg"
-                    link
-                    @click="toggle(item)"
-                  >
-                    <template #prepend>
-                      <v-avatar
-                        :color="item.color"
-                        :size="20"
-                        class="mr-3"
-                        rounded="circle"
-                      ></v-avatar>
-                    </template>
-                    <template #append>
-                      <div class="font-weight-bold">{{ item.value }}</div>
-                    </template>
-                  </v-list-item>
-                </v-list>
-              </div>
+              <UiList class="bg-transparent" density="compact">
+                <UiListItem
+                  v-for="item in items"
+                  :key="item.key"
+                  :class="['px-2 my-0.5 gap-6', { 'opacity-40': !isActive(item) }]"
+                  :title="item.title"
+                  rounded="lg"
+                  link
+                  @click="toggle(item)"
+                >
+                  <template #prepend>
+                    <UiAvatar :color="item.color" :size="20" rounded="circle" />
+                  </template>
+                  <template #append>
+                    <div class="font-bold">{{ item.value }}</div>
+                  </template>
+                </UiListItem>
+              </UiList>
             </template>
-          </v-pie>
+          </UiDonutChart>
         </div>
-        <v-divider></v-divider>
-        <v-card-text class="d-flex text-center py-4">
-          <div class="flex-1 px-2 w-100">
-            <div class="text-h5 font-weight-bold mb-1">{{ eventCardCount }}</div>
+        <UiDivider />
+        <div class="flex text-center py-4 px-2">
+          <div class="flex-1 px-2">
+            <div class="text-h5 font-bold mb-1">{{ eventCardCount }}</div>
             <div class="text-body-2 text-disabled">事件卡</div>
           </div>
-          <v-divider vertical></v-divider>
-          <div class="flex-1 px-2 w-100">
-            <div class="text-h5 font-weight-bold mb-1">{{ climaxCardCount }}</div>
+          <UiDivider vertical />
+          <div class="flex-1 px-2">
+            <div class="text-h5 font-bold mb-1">{{ climaxCardCount }}</div>
             <div class="text-body-2 text-disabled">高潮卡</div>
           </div>
-          <v-divider vertical></v-divider>
-          <div class="flex-1 px-2 w-100">
-            <div class="text-h5 font-weight-bold mb-1">{{ totalSoulCount }}</div>
+          <UiDivider vertical />
+          <div class="flex-1 px-2">
+            <div class="text-h5 font-bold mb-1">{{ totalSoulCount }}</div>
             <div class="text-body-2 text-disabled">触发魂标</div>
           </div>
-        </v-card-text>
+        </div>
         <div v-if="totalPrice > 0" class="text-center pb-6 pt-0">
-          <div class="text-h5 font-weight-bold mb-1 text-currency font-DINCond">
+          <div class="text-h5 font-bold mb-1 text-currency font-DINCond">
             {{ totalPrice.toLocaleString() }}
           </div>
           <div class="text-body-2 text-disabled">参考总价 (JPY)</div>
         </div>
       </div>
-    </v-card>
+    </UiCard>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { useDisplay } from 'vuetify'
-import { VPie } from 'vuetify/labs/VPie'
+import { useDisplay } from '@/composables/useDisplay'
 import { useUIStore } from '@/stores/ui'
 import { usePriceStore } from '@/stores/price'
 import { getCardSeriesId } from '@/utils/card'

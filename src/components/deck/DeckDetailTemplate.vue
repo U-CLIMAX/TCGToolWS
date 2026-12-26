@@ -1,7 +1,7 @@
 <template>
-  <div class="h-100" style="position: relative">
+  <div class="h-full relative">
     <!-- Progressive Header Blur -->
-    <transition name="fade">
+    <Transition name="ui-fade">
       <div
         v-if="embedded"
         class="header-progressive-blur rounded-3md"
@@ -9,11 +9,11 @@
           '--header-height': `${headerOffsetHeight}px`,
         }"
       ></div>
-    </transition>
+    </Transition>
 
-    <v-container fluid class="h-100 pa-0">
+    <div class="h-full w-full">
       <div
-        class="d-flex flex-column h-100 overflow-hidden"
+        class="flex flex-col h-full overflow-hidden"
         :class="{ 'gallery-content--hidden': isTauri && !smAndUp && isModalVisible }"
       >
         <div
@@ -32,100 +32,99 @@
               }"
             >
               <template v-if="embedded">
-                <v-btn
-                  icon
+                <UiBtn
+                  icon="i-mdi:content-save-outline"
                   color="primary"
                   :variant="smAndUp || isGallery ? 'text' : 'elevated'"
-                  :density="smAndUp ? 'compact' : 'default'"
-                  @click="openSaveDialog"
+                  :size="smAndUp ? 'small' : 'default'"
                   :disabled="!deck"
-                >
-                  <v-icon size="24" icon="i-mdi:content-save-outline" />
-                </v-btn>
-                <v-btn
-                  icon
+                  @click="openSaveDialog"
+                />
+                <UiBtn
+                  v-ui-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
+                  icon="i-mdi:link-variant"
                   :variant="smAndUp || isGallery ? 'text' : 'elevated'"
-                  :density="smAndUp ? 'compact' : 'default'"
+                  :size="smAndUp ? 'small' : 'default'"
                   :disabled="!deck || !deckKey"
                   @click="handleCopyDeckKey"
-                  v-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
-                >
-                  <v-icon size="24" icon="i-mdi:link-variant" />
-                </v-btn>
+                />
               </template>
               <template v-else-if="smAndUp">
-                <v-btn
+                <UiBtn
+                  v-ui-tooltip:bottom="{ text: '储存卡组', disabled: isTouch }"
                   icon="i-mdi:content-save-outline"
                   variant="text"
-                  density="compact"
+                  size="small"
                   :disabled="!deck"
                   @click="openSaveDialog"
-                  v-tooltip:bottom="{ text: '储存卡组', disabled: isTouch }"
-                ></v-btn>
-                <v-btn
+                />
+                <UiBtn
+                  v-ui-tooltip:bottom="{ text: '汇出卡组', disabled: isTouch }"
                   icon="i-mdi:export-variant"
                   variant="text"
-                  density="compact"
+                  size="small"
                   :disabled="!deck"
                   @click="openExportDialog"
-                  v-tooltip:bottom="{ text: '汇出卡组', disabled: isTouch }"
-                ></v-btn>
-                <v-btn
+                />
+                <UiBtn
+                  v-ui-tooltip:bottom="{ text: '复制分享链接', disabled: isTouch }"
                   icon="i-mdi:link"
                   variant="text"
-                  density="compact"
+                  size="small"
                   :disabled="!deck || !deckKey"
                   @click="handleShareCard"
-                  v-tooltip:bottom="{ text: '复制分享链接', disabled: isTouch }"
-                ></v-btn>
-                <v-btn
+                />
+                <UiBtn
+                  v-ui-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
                   icon="i-mdi:link-variant"
                   variant="text"
-                  density="compact"
+                  size="small"
                   :disabled="!deck || !deckKey"
                   @click="handleCopyDeckKey"
-                  v-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
-                ></v-btn>
-                <v-btn
+                />
+                <UiBtn
                   v-if="userRole !== 0"
+                  v-ui-tooltip:bottom="{ text: '起手模拟', disabled: isTouch }"
                   icon="i-mdi:dice-multiple"
                   variant="text"
-                  density="compact"
+                  size="small"
                   :disabled="!deck"
                   @click="isSimulatorDialogVisible = true"
-                  v-tooltip:bottom="{ text: '起手模拟', disabled: isTouch }"
-                ></v-btn>
+                />
               </template>
               <template v-else>
-                <v-btn icon elevation="1" @click="showMoreActionsBottomSheet = true">
-                  <v-icon size="24" icon="i-mdi:dots-vertical" />
-                </v-btn>
+                <UiBtn
+                  icon="i-mdi:dots-vertical"
+                  variant="elevated"
+                  @click="showMoreActionsBottomSheet = true"
+                />
               </template>
             </div>
 
             <!-- 中間 -->
-            <div class="header-center d-flex align-center">
-              <h1 v-if="deck" class="text-h6 text-sm-h5 text-truncate">
-                {{ deckTitle }}
-                <v-tooltip activator="parent" location="bottom" open-on-click>
-                  {{ deckTitle }}
-                </v-tooltip>
-              </h1>
-              <h1 v-else class="text-h6 text-sm-h5 text-truncate">N/A</h1>
+            <div class="header-center flex items-center">
+              <UiTooltip v-if="deck" :text="deckTitle" location="bottom" open-on-click>
+                <template #activator="{ props }">
+                  <h1 v-bind="props" class="text-h6 sm:text-h5 truncate">
+                    {{ deckTitle }}
+                  </h1>
+                </template>
+              </UiTooltip>
+              <h1 v-else class="text-h6 sm:text-h5 truncate">N/A</h1>
 
-              <v-fade-transition>
-                <div v-if="priceStore.isLoading" class="ml-2 d-flex align-center flex-shrink-0">
-                  <v-progress-circular
+              <Transition name="ui-fade">
+                <div v-if="priceStore.isLoading" class="ml-2 flex items-center shrink-0">
+                  <UiProgressCircular
                     indeterminate
                     :size="smAndUp ? 18 : 14"
                     :width="2"
                     color="primary"
-                  ></v-progress-circular>
+                  />
                   <span v-if="smAndUp" class="text-caption ml-1 text-medium-emphasis">
                     价格加载中
                   </span>
                 </div>
-              </v-fade-transition>
+              </Transition>
             </div>
 
             <!-- 右側 -->
@@ -138,67 +137,62 @@
               }"
             >
               <template v-if="embedded">
-                <v-btn
-                  icon
+                <UiBtn
+                  v-ui-tooltip:bottom="{ text: '前往分享页面', disabled: isTouch }"
+                  icon="i-mdi:open-in-new"
                   variant="text"
-                  density="compact"
+                  size="small"
                   :to="deckKey ? { name: 'ShareDeckDetail', params: { key: deckKey } } : undefined"
                   :disabled="!deckKey"
-                  v-tooltip:bottom="{ text: '前往分享页面', disabled: isTouch }"
-                >
-                  <v-icon size="24" icon="i-mdi:open-in-new" />
-                </v-btn>
+                />
               </template>
               <template v-else-if="smAndUp">
-                <div style="width: 120px" class="header-select">
-                  <v-select
+                <div class="w-30">
+                  <UiSelect
                     v-model="groupBy"
                     :items="groupByOptions"
-                    label="分类"
+                    placeholder="分类"
                     density="compact"
                     variant="outlined"
                     rounded="pill"
                     hide-details
                     :disabled="!deck"
-                    :menu-props="uiStore.menuProps"
-                  ></v-select>
+                    :menu-class="uiStore.menuClass"
+                  />
                 </div>
               </template>
               <template v-else>
-                <v-btn
-                  icon
+                <UiBtn
+                  icon="i-mdi:format-list-bulleted-type"
                   :variant="smAndUp ? 'text' : 'elevated'"
-                  :density="smAndUp ? 'compact' : 'default'"
+                  :size="smAndUp ? 'small' : 'default'"
                   @click="showBottomSheet = true"
-                >
-                  <v-icon size="24" icon="i-mdi:format-list-bulleted-type" />
-                </v-btn>
+                />
               </template>
             </div>
           </div>
         </div>
 
         <div
-          class="h-100 overflow-y-auto themed-scrollbar"
+          class="h-full overflow-y-auto themed-scrollbar relative"
           :class="{ 'gallery-content--hidden': isTauri && !smAndUp && isModalVisible }"
           :style="{
             'paddingTop': `${headerOffsetHeight}px`,
             '--sb-margin-top': `${headerOffsetHeight - 18}px`,
           }"
-          style="position: relative"
         >
-          <div v-if="deck?.article_link && embedded" class="d-flex justify-center px-4 pt-1 pb-2">
-            <v-btn
+          <div v-if="deck?.article_link && embedded" class="flex justify-center px-4 pt-1 pb-2">
+            <UiBtn
               color="primary"
               variant="tonal"
               rounded="pill"
               size="small"
-              class="font-weight-medium text-none"
+              class="font-medium"
               prepend-icon="i-mdi:newspaper-variant-outline"
               @click="copyArticleLink(deck.article_link)"
             >
               复制文章 / 视频链接
-            </v-btn>
+            </UiBtn>
           </div>
 
           <DeckCardList
@@ -224,40 +218,44 @@
           />
         </div>
       </div>
-    </v-container>
+    </div>
 
     <!-- Auth Alert Dialog -->
     <AuthAlertDialog v-model="isAuthAlertOpen" />
 
     <!-- Save Deck Dialog -->
-    <v-dialog
+    <UiDialog
       v-model="isSaveDialogOpen"
       :fullscreen="!smAndUp"
       max-width="500px"
-      @update:model-value="closeSaveDialog"
+      @update:model-value="(val) => !val && closeSaveDialog()"
     >
-      <v-card class="d-flex flex-column pa-2" :class="{ 'rounded-2lg': smAndUp }" max-height="85vh">
-        <v-card-title>储存卡组</v-card-title>
+      <UiCard
+        class="flex flex-col p-2"
+        :class="smAndUp ? 'rounded-2lg max-h-[85vh]' : 'h-full rounded-none'"
+      >
+        <div class="px-4 py-3 text-h6 font-medium">储存卡组</div>
 
-        <v-card-text class="d-flex flex-column flex-grow-1 overflow-hidden">
-          <v-text-field
+        <div class="px-4 py-2 flex flex-col flex-1 min-h-0 overflow-hidden">
+          <UiInput
             v-model="deckName"
             label="卡组名称"
-            :counter="10"
-            maxlength="20"
+            :counter="20"
+            :maxlength="20"
             variant="outlined"
             density="compact"
             hide-details="auto"
-            class="mb-2 flex-grow-0"
-          ></v-text-field>
+            class="mb-2 shrink-0"
+          />
 
-          <v-combobox
+          <UiCombobox
             v-model="deckTags"
             :items="allExistingTags"
             label="卡组标签"
             multiple
             chips
             closable-chips
+            creatable
             variant="outlined"
             density="compact"
             :rules="[
@@ -265,20 +263,16 @@
               (v) => !v || v.every((tag) => tag.length <= 5) || '每个标签最多 5 个字',
             ]"
             hide-details="auto"
-            class="mb-4 flex-grow-0"
+            class="mb-4 shrink-0"
             placeholder="添加标签 (按回车新建)"
-            :menu-props="{ contentClass: 'themed-scrollbar scrollbar-gutter-auto' }"
-          ></v-combobox>
+            menu-class="themed-scrollbar scrollbar-gutter-auto"
+          />
 
-          <p class="text-subtitle-1 mb-2 flex-grow-0">选择封面</p>
+          <p class="text-subtitle-1 mb-2 shrink-0">选择封面</p>
 
-          <v-sheet
-            class="overflow-y-auto pa-2 rounded themed-scrollbar flex-grow-1"
-            color="default"
-            style="min-height: 0"
-          >
-            <v-row dense>
-              <v-col v-for="card in Object.values(cards)" :key="card.id" cols="4" lg="3">
+          <div class="overflow-y-auto p-2 rounded themed-scrollbar flex-1 min-h-0 bg-default">
+            <div class="grid grid-cols-3 lg:grid-cols-4 gap-2">
+              <div v-for="card in Object.values(cards)" :key="card.id">
                 <div
                   class="cover-card-container"
                   @click="selectedCoverCardId = { id: card.id, cardIdPrefix: card.cardIdPrefix }"
@@ -288,88 +282,82 @@
                     rounded="lg"
                     class="preload-img"
                     :class="{
-                      'selected-cover': selectedCoverCardId.id === card.id,
+                      'selected-cover': selectedCoverCardId?.id === card.id,
                       'clickable': true,
                     }"
                   />
                 </div>
-              </v-col>
-            </v-row>
-          </v-sheet>
-        </v-card-text>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        <v-card-actions class="flex-grow-0 mx-4">
-          <v-btn text="取消" @click="isSaveDialogOpen = false"></v-btn>
-          <v-btn
+        <div class="flex items-center justify-end gap-2 px-4 py-3 shrink-0">
+          <UiBtn variant="text" text="取消" @click="isSaveDialogOpen = false" />
+          <UiBtn
             color="primary"
             variant="tonal"
             text="确定"
-            @click="handleSaveClick"
             :disabled="
               !deckName.trim() ||
               !selectedCoverCardId ||
               (deckTags && (deckTags.length > 2 || deckTags.some((tag) => tag.length > 5)))
             "
-          >
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+            @click="handleSaveClick"
+          />
+        </div>
+      </UiCard>
+    </UiDialog>
 
-    <v-bottom-sheet v-model="showBottomSheet">
-      <v-list :class="{ 'glass-sheet': hasBackgroundImage }" rounded="t-xl">
-        <v-list-subheader>分类</v-list-subheader>
-        <v-list-item
+    <UiBottomSheet v-model="showBottomSheet">
+      <UiList :class="{ 'glass-sheet': hasBackgroundImage }" class="rounded-t-xl pb-4">
+        <div class="px-4 py-2 text-caption font-semibold text-medium-emphasis">分类</div>
+        <UiListItem
           v-for="option in groupByOptions"
           :key="option.value"
-          :value="option.value"
+          :title="option.title"
           :active="groupBy === option.value"
           @click="selectGroupBy(option.value)"
-        >
-          <v-list-item-title>{{ option.title }}</v-list-item-title>
-        </v-list-item>
-      </v-list>
-    </v-bottom-sheet>
+        />
+      </UiList>
+    </UiBottomSheet>
 
-    <v-bottom-sheet v-model="showMoreActionsBottomSheet">
-      <v-list :class="{ 'glass-sheet': hasBackgroundImage }" rounded="t-xl">
-        <v-list-subheader>更多操作</v-list-subheader>
-        <v-list-item :disabled="!deck" @click="handleSaveFromBottomSheet">
-          <template #prepend>
-            <v-icon icon="i-mdi:content-save-outline" />
-          </template>
-          <v-list-item-title>储存卡组</v-list-item-title>
-        </v-list-item>
-        <v-list-item
+    <UiBottomSheet v-model="showMoreActionsBottomSheet">
+      <UiList :class="{ 'glass-sheet': hasBackgroundImage }" class="rounded-t-xl pb-4">
+        <div class="px-4 py-2 text-caption font-semibold text-medium-emphasis">更多操作</div>
+        <UiListItem
+          title="储存卡组"
+          prepend-icon="i-mdi:content-save-outline"
+          :disabled="!deck"
+          @click="handleSaveFromBottomSheet"
+        />
+        <UiListItem
           v-if="userRole !== 0"
+          title="起手模拟"
+          prepend-icon="i-mdi:dice-multiple"
           :disabled="!deck"
           @click="handleSimulatorFromBottomSheet"
-        >
-          <template #prepend>
-            <v-icon icon="i-mdi:dice-multiple" />
-          </template>
-          <v-list-item-title>起手模拟</v-list-item-title>
-        </v-list-item>
-        <v-list-item :disabled="!deck || !deckKey" @click="handleShareFromBottomSheet">
-          <template #prepend>
-            <v-icon icon="i-mdi:link" />
-          </template>
-          <v-list-item-title>复制分享链接</v-list-item-title>
-        </v-list-item>
-        <v-list-item :disabled="!deck || !deckKey" @click="handleCopyDeckKeyFromBottomSheet">
-          <template #prepend>
-            <v-icon icon="i-mdi:link-variant" />
-          </template>
-          <v-list-item-title>复制卡组代码</v-list-item-title>
-        </v-list-item>
-        <v-list-item :disabled="!deck" @click="handleExportFromBottomSheet">
-          <template #prepend>
-            <v-icon icon="i-mdi:export-variant" />
-          </template>
-          <v-list-item-title>汇出卡组</v-list-item-title>
-        </v-list-item>
-      </v-list>
-    </v-bottom-sheet>
+        />
+        <UiListItem
+          title="复制分享链接"
+          prepend-icon="i-mdi:link"
+          :disabled="!deck || !deckKey"
+          @click="handleShareFromBottomSheet"
+        />
+        <UiListItem
+          title="复制卡组代码"
+          prepend-icon="i-mdi:link-variant"
+          :disabled="!deck || !deckKey"
+          @click="handleCopyDeckKeyFromBottomSheet"
+        />
+        <UiListItem
+          title="汇出卡组"
+          prepend-icon="i-mdi:export-variant"
+          :disabled="!deck"
+          @click="handleExportFromBottomSheet"
+        />
+      </UiList>
+    </UiBottomSheet>
 
     <DeckExportDialog
       v-model="exportDialog"
@@ -387,23 +375,23 @@
     />
 
     <!-- Save Location Choice Dialog -->
-    <v-dialog v-model="isSaveLocationDialogOpen" max-width="360" persistent>
-      <v-card class="rounded-2lg pa-3">
-        <v-card-title class="text-subtitle-1 font-weight-bold d-flex align-center ga-2">
-          <v-icon icon="i-mdi:content-save-outline" color="primary" />
+    <UiDialog v-model="isSaveLocationDialogOpen" max-width="360" persistent>
+      <UiCard class="rounded-2lg p-3">
+        <div class="text-subtitle-1 font-bold flex items-center gap-2 px-3 py-2">
+          <UiIcon icon="i-mdi:content-save-outline" color="primary" :size="20" />
           选择保存位置
-        </v-card-title>
-        <v-card-text class="text-body-2 text-medium-emphasis pt-1 pb-3">
+        </div>
+        <div class="text-body-2 text-medium-emphasis px-3 pt-1 pb-3">
           请选择将此卡组保存至云端还是本地设备：
-          <div v-if="!canSaveToCloud" class="text-caption text-warning d-flex align-center mt-2">
-            <v-icon icon="i-mdi:alert-circle-outline" size="14" class="mr-1" />
+          <div v-if="!canSaveToCloud" class="text-caption text-warning flex items-center mt-2">
+            <UiIcon icon="i-mdi:alert-circle-outline" :size="14" class="mr-1" />
             <span>{{
               !authStore.isOnline ? '离线模式下仅支持保存到本地' : '未登录状态下仅支持保存到本地'
             }}</span>
           </div>
-        </v-card-text>
-        <v-card-actions class="d-flex flex-column ga-2 px-3 pb-2">
-          <v-btn
+        </div>
+        <div class="flex flex-col gap-2 px-3 pb-2">
+          <UiBtn
             block
             color="primary"
             variant="flat"
@@ -412,34 +400,34 @@
             @click="confirmSaveWithTarget('cloud')"
           >
             保存至云端
-          </v-btn>
-          <v-btn
+          </UiBtn>
+          <UiBtn
             block
             variant="tonal"
             prepend-icon="i-mdi:folder-outline"
             @click="confirmSaveWithTarget('local')"
           >
             保存至本地
-          </v-btn>
-          <v-btn
+          </UiBtn>
+          <UiBtn
             block
             variant="text"
-            density="compact"
+            size="small"
             class="text-medium-emphasis"
             @click="isSaveLocationDialogOpen = false"
           >
             取消
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+          </UiBtn>
+        </div>
+      </UiCard>
+    </UiDialog>
   </div>
 </template>
 
 <script setup>
 import { computed, ref, onUnmounted, onMounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { storeToRefs } from 'pinia'
 import { useDeckGrouping } from '@/composables/useDeckGrouping'
 import { getCardSeriesId } from '@/utils/card'
@@ -811,21 +799,5 @@ const showBottomSheet = ref(false)
 .cover-card-container .selected-cover {
   border-color: rgb(216, 102, 102);
   box-shadow: 0 0 10px 3px rgba(223, 137, 137, 0.6);
-}
-
-.header-select :deep(.v-field__input) {
-  min-height: 32px !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  font-size: 0.8125rem;
-  display: flex;
-  align-items: center;
-}
-
-.header-select :deep(.v-field__append-inner) {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  height: 32px;
-  align-items: center;
 }
 </style>

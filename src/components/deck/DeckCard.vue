@@ -1,6 +1,6 @@
 <template>
   <div
-    class="position-relative"
+    class="relative"
     @touchstart="handleTouchStart"
     @touchmove="handleTouchMove"
     @touchend="handleTouchEnd"
@@ -24,17 +24,17 @@
         aspect-ratio="1"
         position="top"
         rounded="3md"
-        class="align-end preload-img"
+        class="items-end preload-img"
       >
         <div
           v-if="imageUrl"
           class="action-background"
           :class="{ 'action-background-visible': isHovering && !isTouch }"
-        ></div>
-        <div :class="{ 'title-background': !isEditing, 'full-mask': isEditing }"></div>
+        />
+        <div :class="{ 'title-background': !isEditing, 'full-mask': isEditing }" />
         <div v-if="isEditing" class="editing-text">编辑中</div>
         <div class="deck-title">
-          <div v-if="deck.tags && deck.tags.length > 0" class="d-flex flex-wrap ga-1 mb-1">
+          <div v-if="deck.tags && deck.tags.length > 0" class="flex flex-wrap gap-1 mb-1">
             <span
               v-for="tag in deck.tags"
               :key="tag"
@@ -86,120 +86,92 @@
       </div>
     </Transition>
 
-    <v-menu
-      v-if="isTouch"
-      v-model="isActionMenuOpen"
-      target="parent"
-      location="bottom center"
-      origin="auto"
-      offset="6"
-      min-width="140"
-      :scrim="true"
-      :open-on-click="false"
-      :open-on-hover="false"
-      :close-on-content-click="false"
-    >
-      <v-list rounded="3md" elevation="6" density="compact" class="pa-1">
-        <v-list-item
+    <UiBottomSheet v-if="isTouch" v-model="isActionMenuOpen">
+      <UiList class="p-2 pb-4" density="compact" nav>
+        <UiListItem
           v-if="deckKey !== 'local' && deck.isLocal && onUploadCloud"
+          link
           rounded="md"
-          density="compact"
-          class="px-2"
           @click="handleActionMenuUploadCloud"
         >
-          <div class="d-flex align-center ga-2">
-            <v-icon color="cyan-accent-2" icon="i-mdi:cloud-upload-outline" size="18" />
-            <span class="text-caption font-weight-medium">上传云端</span>
+          <div class="flex items-center gap-2">
+            <UiIcon color="cyan-accent-2" icon="i-mdi:cloud-upload-outline" :size="18" />
+            <span class="text-sm font-medium">上传云端</span>
           </div>
-        </v-list-item>
+        </UiListItem>
 
-        <v-list-item
-          v-if="deckKey !== 'local'"
-          rounded="md"
-          density="compact"
-          class="px-2"
-          @click="handleActionMenuEditTags"
-        >
-          <div class="d-flex align-center ga-2">
-            <v-icon color="teal-accent-3" icon="i-mdi:tag-edit" size="18" />
-            <span class="text-caption font-weight-medium">编辑标签</span>
+        <UiListItem v-if="deckKey !== 'local'" link rounded="md" @click="handleActionMenuEditTags">
+          <div class="flex items-center gap-2">
+            <UiIcon color="teal-accent-3" icon="i-mdi:tag-edit" :size="18" />
+            <span class="text-sm font-medium">编辑标签</span>
           </div>
-        </v-list-item>
+        </UiListItem>
 
-        <v-list-item rounded="md" density="compact" class="px-2" @click="handleActionMenuDelete">
-          <div class="d-flex align-center ga-2">
-            <v-icon color="red-accent-3" icon="i-mdi:trash-can-outline" size="18" />
-            <span class="text-caption font-weight-medium">删除卡组</span>
+        <UiListItem link rounded="md" @click="handleActionMenuDelete">
+          <div class="flex items-center gap-2">
+            <UiIcon color="red-accent-3" icon="i-mdi:trash-can-outline" :size="18" />
+            <span class="text-sm font-medium">删除卡组</span>
           </div>
-        </v-list-item>
-      </v-list>
-    </v-menu>
+        </UiListItem>
+      </UiList>
+    </UiBottomSheet>
 
-    <v-dialog v-if="isDeleteDialogOpen" v-model="isDeleteDialogOpen" max-width="400">
-      <v-card class="rounded-2lg pa-2">
-        <v-card-title>删除卡组</v-card-title>
-        <v-card-text class="text-body-2 text-medium-emphasis"
-          >确定要删除卡组 "{{ deck.name }}" 吗？此操作无法撤销。
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn text="取消" @click="isDeleteDialogOpen = false"></v-btn>
-          <v-btn
-            color="pink-accent-3"
-            variant="tonal"
-            text="删除"
-            @click="confirmDeleteDeck"
-          ></v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <UiDialog v-if="isDeleteDialogOpen" v-model="isDeleteDialogOpen" :max-width="400">
+      <UiCard rounded="2lg" class="p-2">
+        <div class="px-4 pt-3 pb-2 text-h6 font-semibold">删除卡组</div>
+        <div class="px-4 py-2 text-body-2 text-medium-emphasis">
+          确定要删除卡组 "{{ deck.name }}" 吗？此操作无法撤销。
+        </div>
+        <div class="flex justify-end gap-2 px-4 py-2">
+          <UiBtn variant="text" text="取消" @click="isDeleteDialogOpen = false" />
+          <UiBtn color="pink-accent-3" variant="tonal" text="删除" @click="confirmDeleteDeck" />
+        </div>
+      </UiCard>
+    </UiDialog>
 
-    <v-dialog v-if="isUploadDialogOpen" v-model="isUploadDialogOpen" max-width="400">
-      <v-card class="rounded-2lg pa-2">
-        <v-card-title>上传至云端</v-card-title>
-        <v-card-text class="text-body-2 text-medium-emphasis"
-          >确定要将卡组 "{{ deck.name }}" 上传至云端吗？上传后卡组将同步至云端并从本地移除。
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn text="取消" @click="isUploadDialogOpen = false"></v-btn>
-          <v-btn color="primary" variant="tonal" text="上传" @click="confirmUploadDeck"></v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <UiDialog v-if="isUploadDialogOpen" v-model="isUploadDialogOpen" :max-width="400">
+      <UiCard rounded="2lg" class="p-2">
+        <div class="px-4 pt-3 pb-2 text-h6 font-semibold">上传至云端</div>
+        <div class="px-4 py-2 text-body-2 text-medium-emphasis">
+          确定要将卡组 "{{ deck.name }}" 上传至云端吗？上传后卡组将同步至云端并从本地移除。
+        </div>
+        <div class="flex justify-end gap-2 px-4 py-2">
+          <UiBtn variant="text" text="取消" @click="isUploadDialogOpen = false" />
+          <UiBtn color="primary" variant="tonal" text="上传" @click="confirmUploadDeck" />
+        </div>
+      </UiCard>
+    </UiDialog>
 
-    <v-dialog v-if="isTagsDialogOpen" v-model="isTagsDialogOpen" max-width="450">
-      <v-card class="rounded-2lg pa-3">
-        <v-card-title class="d-flex align-center">
-          <v-icon icon="i-mdi:tag-multiple" class="mr-2" color="primary" />
+    <UiDialog v-if="isTagsDialogOpen" v-model="isTagsDialogOpen" :max-width="450">
+      <UiCard rounded="2lg" class="p-3">
+        <div class="px-3 pt-2 pb-1 text-h6 font-semibold flex items-center">
+          <UiIcon icon="i-mdi:tag-multiple" class="mr-2" color="primary" />
           编辑卡组标签
-        </v-card-title>
-        <v-card-text class="pt-2">
+        </div>
+        <div class="px-3 py-2">
           <div class="text-caption text-medium-emphasis mb-3">
             输入标签名称按回车添加，或从已有标签中选择。
           </div>
-          <v-combobox
+          <UiCombobox
             v-model="editTags"
             :items="allExistingTags"
             label="卡组标签"
+            creatable
             multiple
             chips
             closable-chips
-            variant="outlined"
             density="comfortable"
             placeholder="添加标签"
             :rules="[
               (v) => !v || v.length <= 2 || '最多只能选择 2 个标签',
               (v) => !v || v.every((tag) => tag.length <= 5) || '每个标签最多 5 个字',
             ]"
-            hide-details="auto"
-            :menu-props="{ contentClass: 'themed-scrollbar scrollbar-gutter-auto' }"
+            menu-class="themed-scrollbar scrollbar-gutter-auto"
           />
-        </v-card-text>
-        <v-card-actions class="px-6 pb-2">
-          <v-spacer />
-          <v-btn variant="text" @click="isTagsDialogOpen = false">取消</v-btn>
-          <v-btn
+        </div>
+        <div class="flex justify-end gap-2 px-4 pb-2 pt-2">
+          <UiBtn variant="text" @click="isTagsDialogOpen = false">取消</UiBtn>
+          <UiBtn
             color="primary"
             variant="tonal"
             :loading="isSavingTags"
@@ -207,10 +179,10 @@
             @click="saveTags"
           >
             保存
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+          </UiBtn>
+        </div>
+      </UiCard>
+    </UiDialog>
   </div>
 </template>
 
@@ -456,8 +428,8 @@ const handleActionMenuDelete = () => {
   justify-content: center;
   padding: 2px 8px;
   border-radius: 9999px;
-  background-color: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary, 255, 255, 255));
+  background-color: rgb(var(--ui-primary));
+  color: rgb(var(--ui-on-primary, 255, 255, 255));
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;

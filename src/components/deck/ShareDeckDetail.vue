@@ -1,14 +1,14 @@
 <template>
-  <div class="h-100 position-relative">
+  <div class="h-full relative">
     <!-- 数据加载中，展示居中加载指示器遮罩 -->
-    <v-fade-transition>
+    <Transition name="ui-fade">
       <div
         v-if="embedded && showEmbeddedLoader"
-        class="d-flex align-center justify-center position-absolute fill-height w-100"
+        class="flex items-center justify-center absolute inset-0"
       >
         <DualULoader variant="swap" :size="88" />
       </div>
-    </v-fade-transition>
+    </Transition>
 
     <!-- 挂载 DeckDetailTemplate（常驻布局保持预热，加载中透明隐藏且禁止交互） -->
     <DeckDetailTemplate

@@ -8,26 +8,23 @@
     @keydown.enter="navigateToDeckDetail"
     @keydown.space.prevent="navigateToDeckDetail"
   >
-    <div class="d-flex flex-column h-100">
-      <div class="d-flex flex-row flex-grow-1 pt-4">
+    <div class="flex flex-col h-full">
+      <div class="flex flex-row flex-1 pt-4">
         <div class="cover-section px-3">
           <CardImage
             :card="deck?.cover_cards_id"
-            class="h-100 preload-img"
+            class="h-full preload-img"
             :aspect-ratio="400 / 559"
           />
         </div>
 
-        <div class="content-section d-flex flex-column pr-3">
-          <div class="d-flex justify-space-between align-start mb-1">
-            <h3
-              class="text-h6 font-weight-bold text-truncate text-high-emphasis mr-2"
-              style="line-height: 1.2"
-            >
+        <div class="content-section flex flex-col pr-3">
+          <div class="flex justify-between items-start mb-1">
+            <h3 class="text-h6 font-bold truncate text-high-emphasis mr-2" style="line-height: 1.2">
               {{ deck.deck_name || '未命名卡组' }}
             </h3>
 
-            <div v-if="isMine" class="d-flex align-center flex-shrink-0 ga-1">
+            <div v-if="isMine" class="flex items-center shrink-0 gap-1">
               <button
                 type="button"
                 class="action-btn text-primary"
@@ -47,15 +44,15 @@
             </div>
             <div
               v-else
-              class="d-flex align-center text-caption text-medium-emphasis flex-shrink-0 mt-auto"
+              class="flex items-center text-caption text-medium-emphasis shrink-0 mt-auto"
             >
               <i class="i-mdi:clock-time-eight-outline text-caption mr-1" />
               {{ timeAgo }}
             </div>
           </div>
 
-          <div class="d-flex align-center mb-2 mt-auto">
-            <span class="text-body-2 text-medium-emphasis text-truncate">{{
+          <div class="flex items-center mb-2 mt-auto">
+            <span class="text-body-2 text-medium-emphasis truncate">{{
               seriesName.replace('[cn]', '')
             }}</span>
           </div>
@@ -70,19 +67,19 @@
                   :card="cx"
                   :aspect-ratio="false"
                   contain
-                  class="h-100 w-100 preload-img"
+                  class="h-full w-full preload-img"
                 />
               </div>
             </div>
-            <div v-else class="text-caption text-disabled d-flex align-center justify-center h-100">
+            <div v-else class="text-caption text-disabled flex items-center justify-center h-full">
               无高潮卡
             </div>
           </div>
         </div>
       </div>
 
-      <div class="d-flex align-center justify-space-between pt-1 pb-3 px-3 ga-2">
-        <div v-if="deck.tournament_type" class="d-flex align-center ga-1 mt-auto overflow-hidden">
+      <div class="flex items-center justify-between pt-1 pb-3 px-3 gap-2">
+        <div v-if="deck.tournament_type" class="flex items-center gap-1 mt-auto overflow-hidden">
           <div class="info-pill">
             <span class="type-dot"></span>
             {{ tournamentText }}
@@ -94,14 +91,14 @@
             {{ participantText }}
           </span>
         </div>
-        <div class="d-flex align-center ga-2 flex-shrink-0 ml-auto">
+        <div class="flex items-center gap-2 shrink-0 ml-auto">
           <i
             v-if="deck.article_link"
             class="i-mdi:newspaper-variant-outline text-caption mt-1"
-            style="color: rgba(var(--v-theme-on-surface), 0.5)"
+            style="color: rgba(var(--ui-on-surface), 0.5)"
           />
           <div
-            class="rating-display d-flex align-center"
+            class="rating-display flex items-center"
             :aria-label="`评分: ${deck.rating_avg || 0}`"
           >
             <i
@@ -239,7 +236,7 @@ const navigateToDeckDetail = () => {
 }
 
 .action-btn:hover {
-  background-color: rgba(var(--v-theme-on-surface), 0.08);
+  background-color: rgba(var(--ui-on-surface), 0.08);
 }
 
 .rating-display {
@@ -259,7 +256,7 @@ const navigateToDeckDetail = () => {
 
 /* 上位卡組特殊樣式 */
 .is-top-tier {
-  background: rgb(var(--v-theme-surface)) center / cover no-repeat;
+  background: rgb(var(--ui-surface)) center / cover no-repeat;
 }
 
 .is-top-tier .rating-display {
@@ -271,15 +268,15 @@ const navigateToDeckDetail = () => {
   background-image: linear-gradient(160deg, #fff6d1 10%, #f5c344 50%, #c98e1e 90%);
 }
 
-.v-theme--light .is-top-tier .star-icon {
+[data-theme='light'] .is-top-tier .star-icon {
   background-image: linear-gradient(160deg, #fffde6 5%, #ffd63b 50%, #f59e0b 95%);
 }
 
-.v-theme--light .is-top-tier {
+[data-theme='light'] .is-top-tier {
   background-image: url('@/assets/ui/top-tier-bg-light.webp');
 }
 
-.v-theme--dark .is-top-tier {
+[data-theme='dark'] .is-top-tier {
   background-image: url('@/assets/ui/top-tier-bg-dark.webp');
 }
 
@@ -333,10 +330,10 @@ const navigateToDeckDetail = () => {
   align-items: center;
   padding: 0 8px;
   border-radius: 12px;
-  background-color: rgba(var(--v-theme-surface), 0.8);
+  background-color: rgba(var(--ui-surface), 0.8);
   backdrop-filter: blur(4px) saturate(180%);
   -webkit-backdrop-filter: blur(4px) saturate(180%);
-  border: 1px solid rgba(var(--v-theme-primary), 0.3);
+  border: 1px solid rgba(var(--ui-primary), 0.3);
   font-size: 0.65rem;
   font-weight: 700;
   height: 18px;
@@ -354,7 +351,7 @@ const navigateToDeckDetail = () => {
 }
 
 .participant-text {
-  color: rgba(var(--v-theme-on-surface), 0.5);
+  color: rgba(var(--ui-on-surface), 0.5);
   font-size: 0.65rem;
   font-weight: 500;
 }

@@ -1,12 +1,12 @@
 <template>
   <div>
     <div
-      class="px-4 pb-4 w-100 h-100 centered-content"
+      class="px-4 pb-4 w-full h-full centered-content"
       :class="{
         'gallery-content--hidden': isTauri && !smAndUp && isModalVisible,
       }"
     >
-      <v-fab-transition>
+      <Transition name="ui-fab">
         <DeckStatsDashboard
           v-if="
             route.name !== 'DecksGallery' && (uiStore.showStatsDashboard || shouldForceElementsOpen)
@@ -21,10 +21,10 @@
           :initial-rating-count="ratingCount"
           :initial-rating-breakdown="ratingBreakdown"
         />
-      </v-fab-transition>
+      </Transition>
 
-      <v-fade-transition>
-        <div v-show="showCards" :class="{ 'd-none': !showCards }">
+      <Transition name="ui-fade">
+        <div v-show="showCards" :class="{ hidden: !showCards }">
           <div v-for="([groupName, group], index) in displayGroupedCards" :key="groupName">
             <div class="group-header" :class="{ 'mt-3': index > 0 }">
               <span>
@@ -32,15 +32,15 @@
               </span>
 
               <!-- 卡片數量 -->
-              <div class="d-flex align-center ga-2">
-                <v-icon size="14" icon="i-mdi:cards" />
+              <div class="flex items-center gap-2">
+                <UiIcon :size="14" icon="i-mdi:cards" />
                 <span>
                   {{ group.reduce((sum, item) => sum + item.quantity, 0) }}
                 </span>
               </div>
 
               <!-- 魂標數量 -->
-              <div class="d-flex align-center ga-2">
+              <div class="flex items-center gap-2">
                 <img
                   :src="WsIcon"
                   width="14"
@@ -58,8 +58,18 @@
                 </span>
               </div>
             </div>
-            <transition-group tag="div" class="v-row v-row--dense ma-0" name="card-fade" appear>
-              <v-col
+            <transition-group
+              tag="div"
+              class="grid gap-2 m-0"
+              :class="
+                route.name !== 'DecksGallery'
+                  ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6'
+                  : 'grid-cols-3 sm:grid-cols-4'
+              "
+              name="card-fade"
+              appear
+            >
+              <div
                 v-for="(item, itemIndex) in group"
                 :key="item.id"
                 v-memo="[
@@ -73,83 +83,74 @@
                   uiStore.showCardPrices,
                   priceStore.isLoading,
                 ]"
-                cols="4"
-                sm="3"
-                :md="route.name !== 'DecksGallery' ? 2 : undefined"
                 :style="{ '--stagger-index': itemIndex }"
               >
-                <v-tooltip :text="item.id" location="top center" :disabled="isTouch">
-                  <template v-slot:activator="{ props }">
-                    <div
-                      v-if="
-                        authStore.isOnline &&
-                        (uiStore.showCardPrices || shouldForceElementsOpen) &&
-                        route.meta.showCardPrice &&
-                        !priceStore.isLoading &&
-                        groupHasPriceMap.get(groupName)
-                      "
-                      class="price-container d-flex align-center justify-center font-DINCond font-weight-bold text-currency"
-                      :class="{ 'text-h6': smAndUp }"
-                    >
-                      <template v-if="getItemPrice(item)">
-                        <span class="price-icon d-inline-flex mr-1">
-                          <v-icon size="12" icon="i-mdi:currency-jpy" />
-                        </span>
-                        {{ getItemPrice(item) }}
-                      </template>
-                    </div>
-                    <div
-                      v-bind="props"
-                      class="card-container deck-detail-card"
-                      :class="{
-                        'diff-added': item.diffStatus === 'added',
-                        'diff-removed': item.diffStatus === 'removed',
-                        'diff-increased': item.diffStatus === 'increased',
-                        'diff-decreased': item.diffStatus === 'decreased',
-                      }"
-                      @click="$emit('card-click', item)"
-                    >
-                      <div
-                        v-if="item.diffStatus"
-                        class="diff-label"
-                        :class="`diff-label-${item.diffStatus}`"
-                      >
-                        <span v-if="item.diffStatus === 'added'">+新增</span>
-                        <span v-else-if="item.diffStatus === 'removed'">-移除</span>
-                        <span v-else-if="item.diffStatus === 'increased'">↑</span>
-                        <span v-else-if="item.diffStatus === 'decreased'">↓</span>
-                      </div>
-                      <CardImage :card="item" rounded="3md" class="preload-img" />
-                      <div
-                        class="quantity-badge"
-                        :class="{
-                          'diff-increased': item.diffStatus === 'increased',
-                          'diff-decreased': item.diffStatus === 'decreased',
-                        }"
-                      >
-                        {{ item.quantity }}
-                      </div>
-                    </div>
+                <div
+                  v-if="
+                    authStore.isOnline &&
+                    (uiStore.showCardPrices || shouldForceElementsOpen) &&
+                    route.meta.showCardPrice &&
+                    !priceStore.isLoading &&
+                    groupHasPriceMap.get(groupName)
+                  "
+                  class="price-container flex items-center justify-center font-DINCond font-bold text-currency"
+                  :class="{ 'text-h6': smAndUp }"
+                >
+                  <template v-if="getItemPrice(item)">
+                    <span class="price-icon inline-flex mr-1">
+                      <UiIcon :size="12" icon="i-mdi:currency-jpy" />
+                    </span>
+                    {{ getItemPrice(item) }}
                   </template>
-                </v-tooltip>
-              </v-col>
+                </div>
+                <div
+                  class="card-container deck-detail-card"
+                  :class="{
+                    'diff-added': item.diffStatus === 'added',
+                    'diff-removed': item.diffStatus === 'removed',
+                    'diff-increased': item.diffStatus === 'increased',
+                    'diff-decreased': item.diffStatus === 'decreased',
+                  }"
+                  v-ui-tooltip:top-center="{ text: item.id, disabled: isTouch }"
+                  @click="$emit('card-click', item)"
+                >
+                  <div
+                    v-if="item.diffStatus"
+                    class="diff-label"
+                    :class="`diff-label-${item.diffStatus}`"
+                  >
+                    <span v-if="item.diffStatus === 'added'">+新增</span>
+                    <span v-else-if="item.diffStatus === 'removed'">-移除</span>
+                    <span v-else-if="item.diffStatus === 'increased'">↑</span>
+                    <span v-else-if="item.diffStatus === 'decreased'">↓</span>
+                  </div>
+                  <CardImage :card="item" rounded="3md" class="preload-img" />
+                  <div
+                    class="quantity-badge"
+                    :class="{
+                      'diff-increased': item.diffStatus === 'increased',
+                      'diff-decreased': item.diffStatus === 'decreased',
+                    }"
+                  >
+                    {{ item.quantity }}
+                  </div>
+                </div>
+              </div>
             </transition-group>
           </div>
         </div>
-      </v-fade-transition>
+      </Transition>
     </div>
 
-    <v-dialog
+    <UiDialog
       :model-value="isModalVisible"
-      @update:model-value="$emit('update:isModalVisible', $event)"
-      :transition="isTauri && !smAndUp ? false : 'fade-transition'"
-      eager
       :fullscreen="!smAndUp"
       :max-width="!smAndUp ? undefined : smAndDown ? '85%' : '1050px'"
-      :max-height="!smAndUp ? undefined : '95%'"
-      :close-on-back="!smAndUp && !embed ? true : false"
+      :close-on-back="!smAndUp && !embed"
+      @update:model-value="$emit('update:isModalVisible', $event)"
     >
       <CardDetailModal
+        :open="isModalVisible"
         :card="selectedCard || {}"
         :price="selectedCardPrice"
         :price-update-times="priceUpdateTimes"
@@ -161,15 +162,15 @@
         @prev-card="$emit('prev-card')"
         @next-card="$emit('next-card')"
       />
-    </v-dialog>
+    </UiDialog>
   </div>
 </template>
 
 <script setup>
 import { computed, ref, watch, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { useTheme } from 'vuetify'
-import { useDisplay } from 'vuetify'
+import { useTheme } from '@/composables/useTheme'
+import { useDisplay } from '@/composables/useDisplay'
 import { useDevice } from '@/composables/useDevice'
 import { usePriceStore } from '@/stores/price'
 import { useAuthStore } from '@/stores/auth'
@@ -240,7 +241,7 @@ const props = defineProps({
 defineEmits(['card-click', 'update:isModalVisible', 'show-new-card', 'prev-card', 'next-card'])
 
 const { smAndUp, smAndDown } = useDisplay()
-const theme = useTheme()
+const { isDark } = useTheme()
 const uiStore = useUIStore()
 const priceStore = usePriceStore()
 const authStore = useAuthStore()
@@ -272,7 +273,7 @@ onUnmounted(() => {
 })
 
 const iconFilterStyle = computed(() => {
-  return theme.global.name.value === 'dark' ? 'none' : 'invert(1)'
+  return isDark.value ? 'none' : 'invert(1)'
 })
 
 const colorMap = {
@@ -328,14 +329,14 @@ const groupHasPriceMap = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  background-color: rgba(var(--v-theme-surface), 0.7);
+  background-color: rgba(var(--ui-surface), 0.7);
   backdrop-filter: blur(4px) saturate(180%);
   -webkit-backdrop-filter: blur(4px) saturate(180%); /* Safari 支援 */
   padding: 4px 12px;
   border-radius: 16px;
   margin-bottom: 4px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  color: rgb(var(--v-theme-on-surface));
+  border: 1px solid rgba(var(--ui-border-color), var(--ui-border-opacity));
+  color: rgb(var(--ui-on-surface));
   font-size: 0.875rem;
 }
 
@@ -363,7 +364,7 @@ const groupHasPriceMap = computed(() => {
   position: absolute;
   bottom: 8px;
   right: 8px;
-  background-color: rgb(var(--v-theme-primary));
+  background-color: rgb(var(--ui-primary));
   color: white;
   border-radius: 50%;
   padding: 0 6px;
@@ -412,28 +413,28 @@ const groupHasPriceMap = computed(() => {
 /* 容器邊框 */
 .diff-added,
 .diff-increased {
-  border: 2px solid rgb(var(--v-theme-success));
+  border: 2px solid rgb(var(--ui-success));
   border-radius: 14px;
 }
 
 /* "新增" 獨有的容器樣式 (透明度、光暈) */
 .diff-added {
   opacity: 0.68;
-  box-shadow: 0 0 12px rgba(var(--v-theme-success), 0.4);
+  box-shadow: 0 0 12px rgba(var(--ui-success), 0.4);
 }
 
 /* 數量標記變色 */
 .quantity-badge.diff-increased {
-  background-color: rgb(var(--v-theme-success));
-  box-shadow: 0 0 8px 2px rgba(var(--v-theme-success), 0.7);
+  background-color: rgb(var(--ui-success));
+  box-shadow: 0 0 8px 2px rgba(var(--ui-success), 0.7);
 }
 
 /* 左上角標籤變色 */
 .diff-label-added {
-  background-color: rgba(var(--v-theme-success), 0.9);
+  background-color: rgba(var(--ui-success), 0.9);
 }
 .diff-label-increased {
-  background-color: rgba(var(--v-theme-success), 0.9);
+  background-color: rgba(var(--ui-success), 0.9);
 }
 
 /* 移除 / 減少 (Error / Red) */
@@ -441,7 +442,7 @@ const groupHasPriceMap = computed(() => {
 /* 容器邊框 */
 .diff-removed,
 .diff-decreased {
-  border: 2px solid rgb(var(--v-theme-error));
+  border: 2px solid rgb(var(--ui-error));
   border-radius: 14px;
 }
 
@@ -466,8 +467,8 @@ const groupHasPriceMap = computed(() => {
   background: linear-gradient(
     45deg,
     transparent 48%,
-    rgba(var(--v-theme-error), 0.8) 48%,
-    rgba(var(--v-theme-error), 0.8) 52%,
+    rgba(var(--ui-error), 0.8) 48%,
+    rgba(var(--ui-error), 0.8) 52%,
     transparent 52%
   );
   pointer-events: none;
@@ -476,22 +477,22 @@ const groupHasPriceMap = computed(() => {
 
 /* 數量標記變色 */
 .quantity-badge.diff-decreased {
-  background-color: rgb(var(--v-theme-error));
-  box-shadow: 0 0 8px 2px rgba(var(--v-theme-error), 0.7);
+  background-color: rgb(var(--ui-error));
+  box-shadow: 0 0 8px 2px rgba(var(--ui-error), 0.7);
 }
 
 /* 左上角標籤變色 */
 .diff-label-removed {
-  background-color: rgba(var(--v-theme-error), 0.9);
+  background-color: rgba(var(--ui-error), 0.9);
 }
 .diff-label-decreased {
-  background-color: rgba(var(--v-theme-error), 0.9);
+  background-color: rgba(var(--ui-error), 0.9);
 }
 
 .price-container {
   min-height: 32px;
   width: 100%;
-  --price-outline: color-mix(in srgb, rgb(var(--v-theme-currency)) 75%, black);
+  --price-outline: color-mix(in srgb, rgb(var(--ui-currency)) 75%, black);
   -webkit-text-stroke: 2px var(--price-outline);
   paint-order: stroke fill;
 }

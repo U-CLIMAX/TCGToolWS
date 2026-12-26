@@ -1,7 +1,7 @@
 <template>
   <span
     ref="triggerRef"
-    class="inline-flex"
+    class="inline-flex min-w-0 max-w-full"
     @mouseenter="onEnter"
     @mouseleave="onLeave"
     @focusin="onEnter"

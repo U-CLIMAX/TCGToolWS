@@ -1,95 +1,82 @@
 <template>
-  <v-dialog
+  <UiDialog
     :model-value="modelValue"
-    max-width="450"
+    :max-width="450"
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <v-card class="rounded-2lg pa-2">
-      <template #prepend>
-        <v-icon color="primary" :icon="isEdit ? 'i-mdi:pencil' : 'i-mdi:view-grid-plus'" />
-        <v-card-title class="pl-2">{{ isEdit ? '编辑分享信息' : '分享到卡组广场' }}</v-card-title>
-      </template>
+    <UiCard rounded="2lg" class="p-3">
+      <div class="flex items-center gap-2 px-3 pt-2 pb-3">
+        <UiIcon color="primary" :icon="isEdit ? 'i-mdi:pencil' : 'i-mdi:view-grid-plus'" />
+        <span class="text-h6 font-semibold">{{ isEdit ? '编辑分享信息' : '分享到卡组广场' }}</span>
+      </div>
 
-      <v-card-text class="pb-2">
-        <v-text-field
+      <div class="px-3 pb-2 flex flex-col gap-3">
+        <UiInput
           v-model="localForm.deckName"
           label="卡组名称"
           variant="outlined"
           density="compact"
-          class="mb-4"
           :rules="[deckNameRule]"
-          hide-details="auto"
-        ></v-text-field>
+        />
 
-        <v-text-field
+        <UiInput
           v-model="localForm.articleLink"
           label="Bilibili文章/视频 (可选)"
           placeholder="https://www.bilibili.com/..."
           variant="outlined"
           density="compact"
-          class="mb-4"
           :rules="[articleLinkRule]"
           clearable
           prepend-inner-icon="i-mdi:link-variant"
-          hide-details="auto"
-        ></v-text-field>
+        />
 
-        <v-switch
+        <UiSwitch
           v-model="localForm.includeTournamentInfo"
           label="添加比赛信息 (如店赛、WGP等)"
           color="primary"
-          density="compact"
-          inset
-          class="mb-2"
-        ></v-switch>
+        />
 
-        <v-expand-transition>
-          <div v-if="localForm.includeTournamentInfo">
-            <v-select
+        <div class="ui-expand" :class="{ 'ui-expand--open': localForm.includeTournamentInfo }">
+          <div class="flex flex-col gap-3 pt-1">
+            <UiSelect
               v-model="localForm.tournamentType"
               :items="tournamentTypeOptions"
               label="比赛类型"
-              variant="outlined"
               density="compact"
-              class="mb-4"
               hide-details
-            ></v-select>
+            />
 
-            <v-select
+            <UiSelect
               v-model="localForm.participantCount"
               :items="participantCountOptions"
               label="参赛人数"
-              variant="outlined"
               density="compact"
-              class="mb-4"
               hide-details
-            ></v-select>
+            />
 
-            <v-select
+            <UiSelect
               v-model="localForm.placement"
               :items="placementOptions"
               label="获得名次"
-              variant="outlined"
               density="compact"
               hide-details
-            ></v-select>
+            />
           </div>
-        </v-expand-transition>
-      </v-card-text>
+        </div>
+      </div>
 
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn text="取消" @click="$emit('update:modelValue', false)"></v-btn>
-        <v-btn
+      <div class="flex justify-end gap-2 px-3 pt-3 pb-1">
+        <UiBtn variant="text" text="取消" @click="$emit('update:modelValue', false)" />
+        <UiBtn
           color="primary"
           variant="tonal"
           :text="isEdit ? '确认修改' : '确认分享'"
-          @click="handleConfirm"
           :disabled="!localForm.deckName.trim() || !isFormValid || !isFormChanged"
-        ></v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+          @click="handleConfirm"
+        />
+      </div>
+    </UiCard>
+  </UiDialog>
 </template>
 
 <script setup>

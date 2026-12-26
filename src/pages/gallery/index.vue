@@ -1,23 +1,16 @@
 <template>
-  <v-container fluid class="h-100 pa-0 d-flex flex-column">
-    <v-navigation-drawer
+  <div class="h-full w-full flex flex-col">
+    <UiDrawer
       v-model="drawer"
       location="right"
       temporary
       :width="drawerWidth"
-      :class="{
-        'glass-sheet--low': hasBackgroundImage,
-        'rounded-3md mt-7 mb-3 h-auto': smAndUp,
-        'mr-4': drawer && smAndUp,
-        'mobile-drawer-fade': !smAndUp,
-      }"
-      :style="{
-        top: smAndUp ? '50px' : '0px',
-        transition: isTauri && !smAndUp ? 'none !important' : undefined,
-      }"
-      touchless
       :close-on-back="false"
-      :disable-route-watcher="true"
+      :transition="isTauri && !smAndUp ? '' : !smAndUp ? 'ui-fade' : 'ui-drawer'"
+      :content-class="[
+        hasBackgroundImage ? 'glass-sheet--low' : '',
+        smAndUp ? 'rounded-3md mt-[78px] mb-3 mr-4 !h-[calc(100dvh-90px)]' : '',
+      ]"
     >
       <ShareDeckDetail
         :deck-key="selectedDeckKey || ''"
@@ -25,7 +18,7 @@
         v-model:is-modal-visible="isCardDetailOpen"
         @close="drawer = false"
       />
-    </v-navigation-drawer>
+    </UiDrawer>
 
     <VirtualGrid
       ref="virtualGridRef"
@@ -33,235 +26,215 @@
       item-key="key"
       :resolve-grid="resolveGalleryGrid"
       :estimate-row-height="estimateGalleryRowHeight"
-      content-class="v-container pt-4 px-3"
+      content-class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] pt-4 px-3"
       :has-more="galleryStore.pagination.hasMore"
       :loading="galleryStore.isLoading"
-      class="h-100 themed-scrollbar py-4"
+      class="h-full themed-scrollbar py-4"
       :class="{ 'gallery-content--hidden': isTauri && !smAndUp && drawer }"
       :style="{ '--sb-margin-top': '27px' }"
       @load-more="loadMore"
     >
       <template #before>
-        <v-container class="pa-0" :class="{ 'mt-3': smAndUp }">
-          <div class="d-flex justify-center px-3">
-            <v-row class="w-100" style="max-width: 1280px">
-              <v-col cols="12">
-                <v-sheet
-                  class="search-container w-100 pa-4 pa-sm-5"
-                  :class="{ 'glass-sheet': hasBackgroundImage }"
-                  rounded="xl"
-                  elevation="2"
+        <div
+          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px]"
+          :class="{ 'mt-3': smAndUp }"
+        >
+          <div class="flex justify-center px-3">
+            <div class="w-full max-w-[1280px]">
+              <div
+                class="search-container w-full p-4 sm:p-5 rounded-xl elevation-2"
+                :class="hasBackgroundImage ? 'glass-sheet' : 'bg-surface'"
+              >
+                <div
+                  class="flex flex-col md:flex-row justify-between items-start md:items-center mb-5 gap-3"
                 >
-                  <div
-                    class="d-flex flex-column flex-md-row justify-space-between align-start align-md-center mb-5 ga-3"
-                  >
-                    <div class="d-flex align-center ga-3">
-                      <v-icon :icon="DeckGalleryIcon" color="primary" size="32" />
-                      <div>
-                        <div class="text-h6 font-weight-bold" style="line-height: 1.2">
-                          卡组广场
-                        </div>
-                        <div class="text-caption text-medium-emphasis d-none d-sm-block">
-                          浏览并搜索玩家分享的热门卡组
-                        </div>
+                  <div class="flex items-center gap-3">
+                    <UiIcon :icon="DeckGalleryIcon" color="primary" :size="32" />
+                    <div>
+                      <div class="text-h6 font-bold" style="line-height: 1.2">卡组广场</div>
+                      <div class="text-caption text-medium-emphasis hidden sm:block">
+                        浏览并搜索玩家分享的热门卡组
                       </div>
-                    </div>
-
-                    <div
-                      class="d-flex ga-2 align-center flex-sm-grow-0 flex-grow-1 w-100 w-sm-auto"
-                    >
-                      <InsetTabs
-                        v-model="localFilters.source"
-                        :options="sourceOptions"
-                        class="gallery-source-tabs"
-                        @update:model-value="handleSearch"
-                      >
-                        <template #tab-item="{ option }">
-                          <v-icon
-                            :icon="option.value === 'mine' ? 'i-mdi:account-star' : 'i-mdi:earth'"
-                            start
-                          />
-                          {{ option.title }}
-                        </template>
-                      </InsetTabs>
                     </div>
                   </div>
 
-                  <v-row dense class="align-center">
-                    <v-col cols="12" class="mb-2">
-                      <InsetTabs
-                        v-model="localFilters.gameType"
-                        :options="GAME_TYPE_OPTIONS"
-                        :color="selectedGameColor"
-                        @update:model-value="onGameTypeChange"
-                      />
-                    </v-col>
+                  <div class="flex gap-2 items-center sm:grow-0 grow w-full sm:w-auto">
+                    <InsetTabs
+                      v-model="localFilters.source"
+                      :options="sourceOptions"
+                      class="gallery-source-tabs"
+                      @update:model-value="handleSearch"
+                    >
+                      <template #tab-item="{ option }">
+                        <UiIcon
+                          :icon="option.value === 'mine' ? 'i-mdi:account-star' : 'i-mdi:earth'"
+                          :size="16"
+                          class="mr-1"
+                        />
+                        {{ option.title }}
+                      </template>
+                    </InsetTabs>
+                  </div>
+                </div>
 
-                    <v-col cols="12" md="6" lg="5" class="d-flex ga-2">
-                      <v-btn
-                        :color="localFilters.hasArticle ? 'blue-accent-2' : 'grey-btn'"
-                        :variant="localFilters.hasArticle ? 'flat' : 'tonal'"
-                        rounded="pill"
-                        height="48"
-                        width="48"
-                        :icon="
-                          localFilters.hasArticle
-                            ? 'i-mdi:newspaper-variant'
-                            : 'i-mdi:newspaper-variant-outline'
-                        "
-                        elevation="0"
-                        @click="toggleHasArticle"
-                        v-tooltip:bottom="{
-                          text: localFilters.hasArticle
-                            ? '显示全部卡组'
-                            : '仅显示有文章/视频的卡组',
-                          disabled: isTouch,
-                        }"
-                      />
+                <div class="grid grid-cols-12 gap-2 items-center">
+                  <div class="col-span-12 mb-1">
+                    <InsetTabs
+                      v-model="localFilters.gameType"
+                      :options="GAME_TYPE_OPTIONS"
+                      :color="selectedGameColor"
+                      @update:model-value="onGameTypeChange"
+                    />
+                  </div>
 
-                      <v-btn
-                        :color="isAdvancedFilterOpen ? 'blue-accent-2' : 'grey-btn'"
-                        :variant="isAdvancedFilterOpen ? 'flat' : 'tonal'"
-                        rounded="pill"
-                        height="48"
-                        width="48"
-                        icon="i-mdi:trophy-variant-outline"
-                        elevation="0"
-                        @click="toggleAdvancedFilter"
-                        v-tooltip:bottom="{
-                          text: isAdvancedFilterOpen ? '显示全部卡组' : '仅显示上位卡组',
-                          disabled: isTouch,
-                        }"
-                      />
+                  <div class="col-span-12 md:col-span-6 lg:col-span-5 flex items-center gap-2">
+                    <UiBtn
+                      v-ui-tooltip:bottom="{
+                        text: localFilters.hasArticle ? '显示全部卡组' : '仅显示有文章/视频的卡组',
+                        disabled: isTouch,
+                      }"
+                      :color="localFilters.hasArticle ? 'blue-accent-2' : 'grey-btn'"
+                      :variant="localFilters.hasArticle ? 'flat' : 'tonal'"
+                      rounded="pill"
+                      :icon="
+                        localFilters.hasArticle
+                          ? 'i-mdi:newspaper-variant'
+                          : 'i-mdi:newspaper-variant-outline'
+                      "
+                      class="!h-12 !w-12 shrink-0"
+                      @click="toggleHasArticle"
+                    />
 
-                      <v-select
-                        v-model="localFilters.sort"
-                        :items="SORT_OPTIONS"
-                        item-title="title"
-                        item-value="value"
-                        variant="solo-filled"
-                        flat
-                        rounded="pill"
-                        density="comfortable"
-                        hide-details
-                        prepend-inner-icon="i-mdi:sort"
-                        class="flex-grow-1"
-                        :menu-props="uiStore.menuProps"
-                        @update:model-value="handleSearch"
-                      />
-                    </v-col>
+                    <UiBtn
+                      v-ui-tooltip:bottom="{
+                        text: isAdvancedFilterOpen ? '显示全部卡组' : '仅显示上位卡组',
+                        disabled: isTouch,
+                      }"
+                      :color="isAdvancedFilterOpen ? 'blue-accent-2' : 'grey-btn'"
+                      :variant="isAdvancedFilterOpen ? 'flat' : 'tonal'"
+                      rounded="pill"
+                      icon="i-mdi:trophy-variant-outline"
+                      class="!h-12 !w-12 shrink-0"
+                      @click="toggleAdvancedFilter"
+                    />
 
-                    <v-col cols="12" md="6" lg="7" class="d-flex ga-2">
-                      <v-autocomplete
-                        v-model="localFilters.seriesId"
-                        :items="galleryStore.seriesOptions"
-                        item-title="title"
-                        item-value="value"
-                        label="搜索作品系列..."
-                        variant="solo-filled"
-                        flat
-                        rounded="pill"
-                        density="comfortable"
-                        hide-details
-                        clearable
-                        prepend-inner-icon="i-mdi:magnify"
-                        class="flex-grow-1"
-                        :menu-props="uiStore.menuProps"
-                        @update:model-value="handleSearch"
-                      />
+                    <UiSelect
+                      v-model="localFilters.sort"
+                      :items="SORT_OPTIONS"
+                      item-title="title"
+                      item-value="value"
+                      variant="solo-filled"
+                      rounded="pill"
+                      density="comfortable"
+                      hide-details
+                      prepend-inner-icon="i-mdi:sort"
+                      class="flex-1 min-w-0"
+                      :menu-class="uiStore.menuClass"
+                      @update:model-value="handleSearch"
+                    />
+                  </div>
 
-                      <v-btn
-                        variant="tonal"
-                        rounded="pill"
-                        color="grey-btn"
-                        height="48"
-                        width="48"
-                        icon="i-mdi:refresh"
-                        elevation="0"
-                        @click="resetFilters"
-                      />
-                    </v-col>
-                  </v-row>
+                  <div class="col-span-12 md:col-span-6 lg:col-span-7 flex items-center gap-2">
+                    <UiCombobox
+                      v-model="localFilters.seriesId"
+                      :items="galleryStore.seriesOptions"
+                      item-title="title"
+                      item-value="value"
+                      placeholder="搜索作品系列..."
+                      variant="solo-filled"
+                      rounded="pill"
+                      density="comfortable"
+                      hide-details
+                      clearable
+                      prepend-inner-icon="i-mdi:magnify"
+                      class="flex-1 min-w-0"
+                      :menu-class="uiStore.menuClass"
+                      @update:model-value="handleSearch"
+                    />
 
-                  <!-- 进阶比赛筛选面板 -->
-                  <v-expand-transition>
-                    <div v-show="isAdvancedFilterOpen">
-                      <div class="mt-4 pt-4 border-top">
-                        <v-row dense>
-                          <v-col cols="12" sm="4">
-                            <v-select
-                              v-model="localFilters.tournamentType"
-                              :items="TOURNAMENT_TYPE_OPTIONS"
-                              label="比赛类型"
-                              variant="solo-filled"
-                              flat
-                              rounded="pill"
-                              density="compact"
-                              hide-details
-                              prepend-inner-icon="i-mdi:trophy-outline"
-                              :menu-props="uiStore.menuProps"
-                              @update:model-value="handleSearch"
-                            />
-                          </v-col>
+                    <UiBtn
+                      variant="tonal"
+                      rounded="pill"
+                      color="grey-btn"
+                      icon="i-mdi:refresh"
+                      class="!h-12 !w-12 shrink-0"
+                      @click="resetFilters"
+                    />
+                  </div>
+                </div>
 
-                          <v-col cols="12" sm="4">
-                            <v-select
-                              v-model="localFilters.participantCount"
-                              :items="PARTICIPANT_COUNT_OPTIONS"
-                              label="参赛人数"
-                              variant="solo-filled"
-                              flat
-                              rounded="pill"
-                              density="compact"
-                              hide-details
-                              prepend-inner-icon="i-mdi:account-group-outline"
-                              :menu-props="uiStore.menuProps"
-                              @update:model-value="handleSearch"
-                            />
-                          </v-col>
+                <!-- 进阶比赛筛选面板 -->
+                <Transition name="ui-expand">
+                  <div v-show="isAdvancedFilterOpen">
+                    <div class="mt-4 pt-4 border-top">
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <UiSelect
+                          v-model="localFilters.tournamentType"
+                          :items="TOURNAMENT_TYPE_OPTIONS"
+                          placeholder="比赛类型"
+                          variant="solo-filled"
+                          rounded="pill"
+                          density="compact"
+                          hide-details
+                          prepend-inner-icon="i-mdi:trophy-outline"
+                          :menu-class="uiStore.menuClass"
+                          @update:model-value="handleSearch"
+                        />
 
-                          <v-col cols="12" sm="4">
-                            <v-select
-                              v-model="localFilters.placement"
-                              :items="PLACEMENT_OPTIONS"
-                              label="获得名次"
-                              variant="solo-filled"
-                              flat
-                              rounded="pill"
-                              density="compact"
-                              hide-details
-                              prepend-inner-icon="i-mdi:medal-outline"
-                              :menu-props="uiStore.menuProps"
-                              @update:model-value="handleSearch"
-                            />
-                          </v-col>
-                        </v-row>
+                        <UiSelect
+                          v-model="localFilters.participantCount"
+                          :items="PARTICIPANT_COUNT_OPTIONS"
+                          placeholder="参赛人数"
+                          variant="solo-filled"
+                          rounded="pill"
+                          density="compact"
+                          hide-details
+                          prepend-inner-icon="i-mdi:account-group-outline"
+                          :menu-class="uiStore.menuClass"
+                          @update:model-value="handleSearch"
+                        />
+
+                        <UiSelect
+                          v-model="localFilters.placement"
+                          :items="PLACEMENT_OPTIONS"
+                          placeholder="获得名次"
+                          variant="solo-filled"
+                          rounded="pill"
+                          density="compact"
+                          hide-details
+                          prepend-inner-icon="i-mdi:medal-outline"
+                          :menu-class="uiStore.menuClass"
+                          @update:model-value="handleSearch"
+                        />
                       </div>
                     </div>
-                  </v-expand-transition>
-                </v-sheet>
-              </v-col>
-            </v-row>
+                  </div>
+                </Transition>
+              </div>
+            </div>
           </div>
-        </v-container>
+        </div>
 
-        <v-container v-if="isMineSource" class="pt-4 pb-0 px-3">
+        <div
+          v-if="isMineSource"
+          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] pt-4 pb-0 px-3"
+        >
           <div class="group-header">
-            <div class="d-flex align-center ga-2">
-              <v-icon :icon="DeckGalleryIcon" size="24" />
+            <div class="flex items-center gap-2">
+              <UiIcon :icon="DeckGalleryIcon" :size="24" />
               <span>
                 {{ galleryStore.userDeckCount }} /
                 {{ maxDecks === Infinity ? '∞' : maxDecks }}
               </span>
               <span
                 v-if="maxDecks !== Infinity && galleryStore.userDeckCount >= maxDecks"
-                class="text-error font-weight-bold"
+                class="text-error font-bold"
               >
                 已达上限
               </span>
             </div>
           </div>
-        </v-container>
+        </div>
       </template>
 
       <template #default="{ item }">
@@ -282,19 +255,18 @@
       </template>
     </VirtualGrid>
 
-    <v-dialog v-model="isDeleteDialogOpen" max-width="320">
-      <v-card class="rounded-2lg pa-2">
-        <v-card-title>确认删除</v-card-title>
-        <v-card-text class="text-body-2 text-medium-emphasis">
+    <UiDialog v-model="isDeleteDialogOpen" max-width="320">
+      <UiCard class="rounded-2lg p-2">
+        <div class="px-4 py-3 text-h6 font-medium">确认删除</div>
+        <div class="px-4 pb-3 text-body-2 text-medium-emphasis">
           确定要从广场移除此卡组吗？此操作无法撤销。
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn variant="text" @click="isDeleteDialogOpen = false">取消</v-btn>
-          <v-btn color="error" variant="tonal" class="px-4" @click="confirmDelete">删除</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+        </div>
+        <div class="flex items-center justify-end gap-2 px-4 py-2">
+          <UiBtn variant="text" @click="isDeleteDialogOpen = false">取消</UiBtn>
+          <UiBtn color="error" variant="tonal" class="px-4" @click="confirmDelete">删除</UiBtn>
+        </div>
+      </UiCard>
+    </UiDialog>
 
     <ShareToGalleryDialog
       v-if="isEditDialogVisible"
@@ -305,7 +277,7 @@
     />
 
     <BackToTopButton :scroll-container="scrollContainer" />
-  </v-container>
+  </div>
 </template>
 
 <script setup>
@@ -319,7 +291,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useSnackbar } from '@/composables/useSnackbar'
 import { useDeckExport } from '@/composables/useDeckExport'
 import { useDevice } from '@/composables/useDevice'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { GAME_TYPE_OPTIONS } from '@/maps/game-types'
 import { isTauri } from '@/utils/isTauri'
 
@@ -623,40 +595,18 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  background-color: rgba(var(--v-theme-surface), 0.7);
+  background-color: rgba(var(--ui-surface), 0.7);
   backdrop-filter: blur(4px) saturate(180%);
   -webkit-backdrop-filter: blur(4px) saturate(180%);
   padding: 4px 12px;
   border-radius: 16px;
   margin-bottom: 4px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  color: rgb(var(--v-theme-on-surface));
+  border: 1px solid rgba(var(--ui-border-color), var(--ui-border-opacity));
+  color: rgb(var(--ui-on-surface));
   font-size: 0.875rem;
 }
 
 .border-top {
-  border-top: 1px solid rgba(var(--v-border-color), 0.1);
-}
-
-:deep(.v-navigation-drawer__scrim) {
-  position: fixed;
-}
-
-:deep(.mobile-drawer-fade) {
-  transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-:deep(.mobile-drawer-fade.v-navigation-drawer--right) {
-  transform: none !important;
-}
-
-:deep(.mobile-drawer-fade:not(.v-navigation-drawer--active)) {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  visibility: hidden !important;
-}
-
-:deep(.mobile-drawer-fade.v-navigation-drawer--active) {
-  opacity: 1 !important;
+  border-top: 1px solid rgba(var(--ui-border-color), 0.1);
 }
 </style>

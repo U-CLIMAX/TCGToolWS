@@ -1,6 +1,6 @@
 <template>
   <Teleport v-if="temporary" to="body">
-    <Transition name="ui-drawer">
+    <Transition :name="transition">
       <div
         v-if="modelValue"
         data-ui-overlay="drawer"
@@ -17,7 +17,7 @@
             location === 'right' ? 'ui-drawer-panel--right' : 'ui-drawer-panel--left',
             contentClass,
           ]"
-          :style="{ width: resolvedWidth, maxWidth: '90vw' }"
+          :style="[{ width: resolvedWidth, maxWidth }, contentStyle]"
         >
           <slot />
         </aside>
@@ -63,6 +63,18 @@ const props = defineProps({
   contentClass: {
     type: [String, Array, Object],
     default: '',
+  },
+  contentStyle: {
+    type: [String, Object, Array],
+    default: undefined,
+  },
+  maxWidth: {
+    type: String,
+    default: '100vw',
+  },
+  transition: {
+    type: String,
+    default: 'ui-drawer',
   },
 })
 

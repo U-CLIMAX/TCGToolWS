@@ -1,73 +1,74 @@
 <template>
-  <v-container fluid class="h-100 pa-0 d-flex flex-column">
+  <div class="h-full w-full flex flex-col">
     <VirtualGrid
       ref="virtualGridRef"
       :items="displayedDecks"
       item-key="key"
       :resolve-grid="resolveDeckGrid"
       :estimate-row-height="estimateDeckRowHeight"
-      content-class="v-container deck-grid-wrap"
+      content-class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] deck-grid-wrap"
       :has-more="!isLocalMode && initialLoadingComplete && deckStore.pagination.hasMore"
       :loading="!isLocalMode && deckStore.isLoading"
-      class="h-100 themed-scrollbar py-4"
+      class="h-full themed-scrollbar py-4"
       :style="{ '--sb-margin-top': '27px' }"
       @load-more="loadMore"
     >
       <template #before>
         <!-- Header Area (Search & Filters) -->
-        <v-container class="pa-0" :class="{ 'mt-3': smAndUp }">
-          <div class="d-flex justify-center px-3">
-            <v-sheet
-              class="search-container w-100 pa-4 pa-sm-5"
-              :class="{ 'glass-sheet': hasBackgroundImage }"
-              rounded="xl"
-              elevation="2"
+        <div
+          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px]"
+          :class="{ 'mt-3': smAndUp }"
+        >
+          <div class="flex justify-center px-3">
+            <div
+              class="search-container w-full p-4 sm:p-5 rounded-xl elevation-2"
+              :class="hasBackgroundImage ? 'glass-sheet' : 'bg-surface'"
             >
               <!-- 標題區域 -->
               <div
-                class="d-flex flex-column flex-sm-row justify-space-between align-start align-sm-center mb-4 ga-3"
+                class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3"
               >
-                <div class="d-flex align-center ga-3">
-                  <v-icon :icon="DeckIcon" color="primary" size="32" />
+                <div class="flex items-center gap-3">
+                  <UiIcon :icon="DeckIcon" color="primary" :size="32" />
                   <div>
-                    <div class="d-flex align-center ga-2" style="line-height: 1.2">
-                      <span class="text-h6 font-weight-bold">
+                    <div class="flex items-center gap-2" style="line-height: 1.2">
+                      <span class="text-h6 font-bold">
                         我的卡组
                         <span
                           v-if="!authStore.isAuthenticated || !authStore.isOnline"
-                          class="text-subtitle-1 font-weight-medium text-medium-emphasis"
+                          class="text-subtitle-1 font-medium text-medium-emphasis"
                         >
                           （本地卡组）
                         </span>
                       </span>
-                      <v-chip
+                      <UiChip
                         v-if="!authStore.isOnline"
                         size="x-small"
                         color="warning"
                         variant="tonal"
-                        label
                         prepend-icon="i-mdi:cloud-off-outline"
-                        class="font-weight-medium rounded-pill"
+                        class="font-medium rounded-pill"
                       >
                         离线模式
-                      </v-chip>
+                      </UiChip>
                     </div>
-                    <div class="text-caption font-weight-light">管理并搜索您收藏的卡组</div>
+                    <div class="text-caption font-light">管理并搜索您收藏的卡组</div>
                   </div>
                 </div>
 
                 <!-- 卡組來源切換 (在線且已登入時提供切換) -->
                 <div
                   v-if="authStore.isAuthenticated && authStore.isOnline"
-                  class="d-flex ga-2 align-center flex-sm-grow-0 flex-grow-1 w-100 w-sm-auto"
+                  class="flex gap-2 items-center sm:grow-0 grow w-full sm:w-auto"
                 >
                   <InsetTabs v-model="deckSourceMode" :options="deckSourceOptions">
                     <template #tab-item="{ option }">
-                      <v-icon
+                      <UiIcon
                         :icon="
                           option.value === 'cloud' ? 'i-mdi:cloud-outline' : 'i-mdi:folder-outline'
                         "
-                        start
+                        :size="16"
+                        class="mr-1"
                       />
                       {{ option.title }}
                     </template>
@@ -76,106 +77,101 @@
               </div>
 
               <!-- 搜尋與篩選區域 -->
-              <v-row dense>
-                <v-col cols="12">
-                  <InsetTabs
-                    v-model="selectedGameType"
-                    :options="GAME_TYPE_OPTIONS"
-                    :color="selectedGameColor"
-                    @update:model-value="onGameTypeChange"
-                  />
-                </v-col>
-              </v-row>
+              <div class="flex flex-col gap-2">
+                <InsetTabs
+                  v-model="selectedGameType"
+                  :options="GAME_TYPE_OPTIONS"
+                  :color="selectedGameColor"
+                  @update:model-value="onGameTypeChange"
+                />
 
-              <v-row dense>
-                <v-col cols="12" sm="7">
-                  <v-text-field
-                    v-model="deckNameSearchTerm"
-                    label="搜索卡组名称"
-                    variant="solo-filled"
-                    flat
-                    rounded="pill"
-                    density="comfortable"
-                    append-inner-icon="i-mdi:magnify"
-                    hide-details
-                  />
-                </v-col>
-                <v-col cols="12" sm="5">
-                  <v-autocomplete
-                    v-model="selectedSeries"
-                    :items="availableSeriesOptions"
-                    item-title="title"
-                    item-value="value"
-                    label="筛选系列"
-                    variant="solo-filled"
-                    flat
-                    rounded="pill"
-                    density="comfortable"
-                    hide-details
-                    clearable
-                    :menu-props="uiStore.menuProps"
-                    @update:model-value="handleSearch"
-                  />
-                </v-col>
-              </v-row>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div class="sm:col-span-7">
+                    <UiInput
+                      v-model="deckNameSearchTerm"
+                      placeholder="搜索卡组名称"
+                      variant="solo-filled"
+                      rounded="pill"
+                      density="comfortable"
+                      append-inner-icon="i-mdi:magnify"
+                      hide-details
+                    />
+                  </div>
+                  <div class="sm:col-span-5">
+                    <UiCombobox
+                      v-model="selectedSeries"
+                      :items="availableSeriesOptions"
+                      item-title="title"
+                      item-value="value"
+                      placeholder="筛选系列"
+                      variant="solo-filled"
+                      rounded="pill"
+                      density="comfortable"
+                      hide-details
+                      clearable
+                      :menu-class="uiStore.menuClass"
+                      @update:model-value="handleSearch"
+                    />
+                  </div>
+                </div>
 
-              <v-row dense class="mb-2">
-                <v-col cols="12">
-                  <v-autocomplete
+                <div class="mb-1">
+                  <UiCombobox
                     v-model="selectedTags"
                     :items="allAvailableTags"
-                    label="筛选标签"
+                    placeholder="筛选标签"
                     multiple
                     chips
                     closable-chips
                     variant="solo-filled"
-                    flat
                     rounded="pill"
                     density="comfortable"
                     hide-details
                     clearable
-                    :menu-props="uiStore.menuProps"
+                    :menu-class="uiStore.menuClass"
                     @update:model-value="handleSearch"
                   />
-                </v-col>
-              </v-row>
+                </div>
+              </div>
 
-              <v-btn
+              <UiBtn
                 v-if="authStore.isOnline"
                 block
                 variant="flat"
                 rounded="pill"
                 color="primary"
                 prepend-icon="i-mdi:import"
-                height="44"
-                class="mt-2"
+                class="mt-2 h-11"
                 @click="showDeckCodeDialog = true"
               >
                 通过卡组代码查看
-              </v-btn>
-            </v-sheet>
+              </UiBtn>
+            </div>
           </div>
-        </v-container>
+        </div>
 
         <!-- Group Header -->
-        <v-container v-if="initialLoadingComplete || isLocalMode" class="pa-0">
+        <div
+          v-if="initialLoadingComplete || isLocalMode"
+          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px]"
+        >
           <div class="group-header">
-            <div class="d-flex align-center ga-4 flex-wrap">
-              <div class="d-flex align-center ga-2">
-                <v-icon :icon="DeckIcon" size="24" />
+            <div class="flex items-center gap-4 flex-wrap">
+              <div class="flex items-center gap-2">
+                <UiIcon :icon="DeckIcon" :size="24" />
                 <span>{{ currentDeckCount }} / {{ maxDecks === Infinity ? '∞' : maxDecks }}</span>
                 <span
                   v-if="maxDecks !== Infinity && currentDeckCount >= maxDecks"
-                  class="text-error font-weight-bold"
+                  class="text-error font-bold"
                 >
                   已达上限
                 </span>
               </div>
 
-              <div class="d-flex align-center ga-3 text-caption text-medium-emphasis">
-                <div v-for="opt in GAME_TYPE_OPTIONS" :key="opt.value" class="d-flex align-center">
+              <div class="flex items-center gap-3 text-caption text-medium-emphasis">
+                <div v-for="opt in GAME_TYPE_OPTIONS" :key="opt.value" class="flex items-center">
                   <span class="mr-1">{{ opt.title }}:</span>
-                  <span class="font-weight-bold text-high-emphasis">
+                  <span class="font-bold text-high-emphasis">
                     {{ currentGameTypeCounts[opt.value] || 0 }}
                   </span>
                 </div>
@@ -184,12 +180,12 @@
           </div>
           <div
             v-if="isTouch"
-            class="text-caption font-weight-medium ml-3 mt-1 mb-2 d-flex align-center ga-1"
+            class="text-caption font-medium ml-3 mt-1 mb-2 flex items-center gap-1"
           >
-            <v-icon icon="i-mdi:gesture-tap-hold" size="14" />
+            <UiIcon icon="i-mdi:gesture-tap-hold" :size="14" />
             <span>提示：长按卡组可开启管理功能</span>
           </div>
-        </v-container>
+        </div>
       </template>
 
       <template #default="{ item }">
@@ -217,53 +213,48 @@
     </VirtualGrid>
 
     <!-- Code Dialog -->
-    <v-dialog v-model="showDeckCodeDialog" max-width="600px">
-      <v-card class="rounded-2lg pa-2">
-        <v-card-title>输入卡组代码</v-card-title>
-        <v-card-text>
-          <v-row dense>
-            <v-col cols="12" sm="6">
-              <v-select
-                v-model="deckCodeSource"
-                :items="SOURCE_OPTIONS"
-                item-title="title"
-                item-value="value"
-                label="代码来源"
-                variant="outlined"
-                density="compact"
-                hide-details
-              />
-            </v-col>
-            <v-col cols="12" sm="6">
-              <v-text-field
-                v-model="deckCode"
-                label="卡组代码"
-                variant="outlined"
-                density="compact"
-                hide-details
-                autofocus
-                @keydown.enter="navigateToSharedDeck"
-              />
-            </v-col>
-          </v-row>
-        </v-card-text>
-        <v-card-actions class="pr-5">
-          <v-spacer />
-          <v-btn variant="text" @click="showDeckCodeDialog = false">取消</v-btn>
-          <v-btn color="primary" variant="tonal" :disabled="!deckCode" @click="navigateToSharedDeck"
-            >确定</v-btn
+    <UiDialog v-model="showDeckCodeDialog" max-width="600px">
+      <UiCard class="rounded-2lg p-2">
+        <div class="px-4 py-3 text-h6 font-medium">输入卡组代码</div>
+        <div class="px-4 py-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <UiSelect
+              v-model="deckCodeSource"
+              :items="SOURCE_OPTIONS"
+              item-title="title"
+              item-value="value"
+              label="代码来源"
+              variant="outlined"
+              density="compact"
+              hide-details
+            />
+            <UiInput
+              v-model="deckCode"
+              label="卡组代码"
+              variant="outlined"
+              density="compact"
+              hide-details
+              autofocus
+              @keydown.enter="navigateToSharedDeck"
+            />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 px-5 py-3">
+          <UiBtn variant="text" @click="showDeckCodeDialog = false">取消</UiBtn>
+          <UiBtn color="primary" variant="tonal" :disabled="!deckCode" @click="navigateToSharedDeck"
+            >确定</UiBtn
           >
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+        </div>
+      </UiCard>
+    </UiDialog>
 
     <BackToTopButton :scroll-container="scrollContainer" />
-  </v-container>
+  </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useRouter } from 'vue-router'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
@@ -684,7 +675,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  background-color: rgba(var(--v-theme-surface), 0.7);
+  background-color: rgba(var(--ui-surface), 0.7);
   backdrop-filter: blur(4px) saturate(180%);
   -webkit-backdrop-filter: blur(4px) saturate(180%);
   padding: 4px 12px;
@@ -692,8 +683,8 @@ onUnmounted(() => {
   margin-bottom: 4px;
   margin-top: 12px;
   margin-left: 12px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  color: rgb(var(--v-theme-on-surface));
+  border: 1px solid rgba(var(--ui-border-color), var(--ui-border-opacity));
+  color: rgb(var(--ui-on-surface));
   font-size: 0.875rem;
 }
 
