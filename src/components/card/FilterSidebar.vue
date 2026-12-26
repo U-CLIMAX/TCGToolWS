@@ -583,10 +583,6 @@ const toggleSearchMode = () => {
 </script>
 
 <style scoped>
-.v-select {
-  flex: none !important;
-}
-
 .color-pill {
   display: inline-flex;
   align-items: center;
@@ -799,6 +795,6 @@ const toggleSearchMode = () => {
   line-height: 1.4;
   white-space: nowrap;
   background-color: rgb(var(--ui-primary));
-  color: rgb(var(--v-theme-on-primary));
+  color: rgb(var(--ui-on-primary));
 }
 </style>

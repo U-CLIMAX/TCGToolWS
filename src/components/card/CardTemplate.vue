@@ -1,17 +1,17 @@
 <template>
   <div
-    class="detail-card d-flex flex-column w-100 rounded-2lg"
+    class="detail-card flex flex-col w-full rounded-2lg"
     :class="{ 'glass-card': hasBackgroundImage, 'bg-surface': !hasBackgroundImage }"
     role="button"
     tabindex="0"
     @click="handleCardClick"
   >
-    <div class="ma-1" style="position: relative">
+    <div class="m-1 relative">
       <CardImage :card="card" rounded="3md" class="preload-img">
         <!-- 浮动操作按钮 -->
         <div
           v-if="!smAndDown && !isTouch && !isGlobalSearch"
-          class="card-actions d-flex flex-row-reverse"
+          class="card-actions flex flex-row-reverse"
         >
           <button
             type="button"
@@ -46,39 +46,36 @@
       </CardImage>
     </div>
 
-    <div v-show="!isTableMode || !smAndDown" class="card-content pt-0 pa-2">
-      <div class="d-flex justify-space-between align-center mb-1">
-        <div class="text-caption text-medium-emphasis text-md-body-2 text-truncate">
+    <div v-show="!isTableMode || !smAndDown" class="card-content p-2 pt-0">
+      <div class="flex justify-between items-center mb-1">
+        <div class="text-caption text-medium-emphasis md:text-body-2 truncate">
           {{ card.id }}
         </div>
-        <div
-          v-if="cardPrice"
-          class="text-body-2 font-weight-bold font-DINCond text-primary text-truncate"
-        >
+        <div v-if="cardPrice" class="text-body-2 font-bold font-DINCond text-primary truncate">
           {{ cardPrice }} 円
         </div>
       </div>
-      <h3 class="text-subtitle-2 text-md-subtitle-1 text-truncate">{{ card.name }}</h3>
+      <h3 class="text-subtitle-2 md:text-subtitle-1 truncate">{{ card.name }}</h3>
 
       <!-- 卡片属性区域：纯 CSS Grid 0fr->1fr 平滑过渡 -->
       <div class="card-stats-wrapper" :class="{ 'is-collapsed': isTableMode }">
         <div class="card-stats-inner">
           <div class="card-stats-grid pt-2 text-center">
-            <div class="pa-0">
-              <div class="text-caption text-disabled font-weight-light">种类</div>
-              <div class="text-body-2 font-weight-medium">{{ card.type }}</div>
+            <div>
+              <div class="text-caption text-disabled font-light">种类</div>
+              <div class="text-body-2 font-medium">{{ card.type }}</div>
             </div>
-            <div class="pa-0">
-              <div class="text-caption text-disabled font-weight-light">灵魂值</div>
-              <div class="text-body-2 font-weight-medium">{{ card.soul }}</div>
+            <div>
+              <div class="text-caption text-disabled font-light">灵魂值</div>
+              <div class="text-body-2 font-medium">{{ card.soul }}</div>
             </div>
-            <div class="pa-0 pt-1">
-              <div class="text-caption text-disabled font-weight-light">等级</div>
-              <div class="text-body-2 font-weight-medium">{{ card.level }}</div>
+            <div class="pt-1">
+              <div class="text-caption text-disabled font-light">等级</div>
+              <div class="text-body-2 font-medium">{{ card.level }}</div>
             </div>
-            <div class="pa-0 pt-1">
-              <div class="text-caption text-disabled font-weight-light">战斗力</div>
-              <div class="text-body-2 font-weight-medium">{{ card.power }}</div>
+            <div class="pt-1">
+              <div class="text-caption text-disabled font-light">战斗力</div>
+              <div class="text-body-2 font-medium">{{ card.power }}</div>
             </div>
           </div>
         </div>
@@ -129,7 +126,7 @@ const handleCardClick = () => {
 .detail-card {
   contain: layout style;
   position: relative;
-  color: rgb(var(--v-theme-on-surface));
+  color: rgb(var(--ui-on-surface));
   transition:
     transform 0.2s ease-in-out,
     box-shadow 0.2s ease-in-out;
@@ -213,8 +210,8 @@ const handleCardClick = () => {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-color: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
+  background-color: rgb(var(--ui-primary));
+  color: rgb(var(--ui-on-primary));
   font-weight: bold;
   border: 2px solid white;
   user-select: none;

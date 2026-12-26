@@ -1,70 +1,69 @@
 <template>
-  <v-container fluid class="download-view pa-0 h-100 d-flex flex-column">
-    <div class="h-100 overflow-y-auto themed-scrollbar" :style="{ '--sb-margin-top': '27px' }">
-      <v-container
-        class="download-content mx-auto"
+  <div class="download-view h-full flex flex-col">
+    <div class="h-full overflow-y-auto themed-scrollbar" :style="{ '--sb-margin-top': '27px' }">
+      <div
+        class="download-content mx-auto w-full"
         :class="smAndUp ? 'pt-10 pb-12 px-6' : 'download-content--mobile pt-6 px-4'"
       >
         <!-- Centered Hero Stage -->
-        <div class="text-center mb-8 mb-sm-10">
-          <div class="hero-emblem mx-auto mb-5 d-flex align-center justify-center">
+        <div class="text-center mb-8 sm:mb-10">
+          <div class="hero-emblem mx-auto mb-5 flex items-center justify-center">
             <img src="/icons/icon-192x192.png" alt="U-CLIMAX" class="hero-emblem-img" />
           </div>
 
-          <h1
-            :class="smAndUp ? 'text-h3' : 'text-h4'"
-            class="font-weight-bold text-high-emphasis mb-2"
-          >
+          <h1 :class="smAndUp ? 'text-h3' : 'text-h4'" class="font-bold text-high-emphasis mb-2">
             获取 U-CLIMAX
           </h1>
-          <p class="text-body-1 text-medium-emphasis mx-auto mb-0" style="max-width: 580px">
+          <p class="text-body-1 text-medium-emphasis mx-auto mb-0 max-w-[580px]">
             免安装且轻量的网页应用，或支持云端同步与按需离线的原生客户端，按需自由选择
           </p>
         </div>
 
         <!-- Flagship Two-Column Comparison & Action Stage -->
-        <v-row class="mb-6" justify="center">
+        <div
+          class="grid grid-cols-1 gap-6 mb-6"
+          :class="isTauri ? 'md:max-w-2xl md:mx-auto' : 'md:grid-cols-2'"
+        >
           <!-- PWA Web App Card (Web only) -->
-          <v-col v-if="!isTauri" cols="12" md="6" class="d-flex">
-            <v-card
-              class="edition-card edition-card--pwa w-100 rounded-2lg d-flex flex-column pa-6"
+          <div v-if="!isTauri" class="flex">
+            <UiCard
+              class="edition-card edition-card--pwa w-full rounded-2lg flex flex-col p-6"
               :class="{ 'glass-card': hasBackgroundImage }"
               elevation="2"
             >
               <!-- Card Header -->
-              <div class="d-flex align-start justify-space-between ga-3 mb-5">
-                <div class="d-flex align-center ga-3">
-                  <v-avatar color="teal-darken-1" variant="tonal" size="48" class="rounded-xl">
-                    <v-icon icon="i-mdi:web" size="26" />
-                  </v-avatar>
+              <div class="flex items-start justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                  <UiAvatar color="teal-darken-1" variant="tonal" :size="48" class="!rounded-xl">
+                    <UiIcon icon="i-mdi:web" :size="26" />
+                  </UiAvatar>
                   <div>
-                    <div class="text-h6 font-weight-bold">PWA 网页应用</div>
+                    <div class="text-h6 font-bold">PWA 网页应用</div>
                     <div class="text-caption text-medium-emphasis">免下载安装包 · 全平台通用</div>
                   </div>
                 </div>
-                <v-chip
+                <UiChip
                   :color="isInstalled ? 'success' : 'teal'"
                   size="small"
                   variant="tonal"
-                  rounded="pill"
-                  class="font-weight-bold flex-shrink-0"
+                  class="font-bold shrink-0"
                 >
                   {{ isInstalled ? '已安装' : '即时更新' }}
-                </v-chip>
+                </UiChip>
               </div>
 
               <!-- Highlights -->
-              <div class="d-flex flex-column ga-4 mb-6">
+              <div class="flex flex-col gap-4 mb-6">
                 <div
                   v-for="item in PWA_HIGHLIGHTS"
                   :key="item.title"
-                  class="d-flex align-start ga-3"
+                  class="flex items-start gap-3"
                 >
-                  <v-avatar color="teal-darken-1" variant="tonal" size="34" class="flex-shrink-0">
-                    <v-icon :icon="item.icon" size="18" />
-                  </v-avatar>
+                  <UiAvatar color="teal-darken-1" variant="tonal" :size="34" class="shrink-0">
+                    <UiIcon :icon="item.icon" :size="18" />
+                  </UiAvatar>
                   <div>
-                    <div class="text-body-2 font-weight-bold">{{ item.title }}</div>
+                    <div class="text-body-2 font-bold">{{ item.title }}</div>
                     <div class="text-caption text-medium-emphasis">{{ item.desc }}</div>
                   </div>
                 </div>
@@ -72,134 +71,124 @@
 
               <!-- Bottom Action -->
               <div class="mt-auto pt-2">
-                <v-btn
+                <UiBtn
                   :color="pwaButtonConfig.color"
                   :variant="isInstalled ? 'tonal' : 'flat'"
                   :disabled="isInstalled"
                   :loading="isInstalling"
                   :prepend-icon="pwaButtonConfig.icon"
-                  height="46"
                   rounded="pill"
                   block
-                  class="text-none font-weight-bold"
+                  class="h-[46px] font-bold"
                   @click="handlePwaInstall"
                 >
                   {{ pwaButtonConfig.text }}
-                </v-btn>
+                </UiBtn>
               </div>
-            </v-card>
-          </v-col>
+            </UiCard>
+          </div>
 
           <!-- Native Client Card -->
-          <v-col cols="12" :md="isTauri ? 8 : 6" class="d-flex">
-            <v-card
-              class="edition-card edition-card--native w-100 rounded-2lg d-flex flex-column pa-6"
+          <div class="flex">
+            <UiCard
+              class="edition-card edition-card--native w-full rounded-2lg flex flex-col p-6"
               :class="{ 'glass-card': hasBackgroundImage }"
               elevation="2"
             >
               <!-- Card Header -->
-              <div class="d-flex align-start justify-space-between ga-3 mb-5">
-                <div class="d-flex align-center ga-3">
-                  <v-avatar
+              <div class="flex items-start justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                  <UiAvatar
                     color="light-blue-darken-1"
                     variant="tonal"
-                    size="48"
-                    class="rounded-xl"
+                    :size="48"
+                    class="!rounded-xl"
                   >
-                    <v-icon icon="i-mdi:devices" size="26" />
-                  </v-avatar>
+                    <UiIcon icon="i-mdi:devices" :size="26" />
+                  </UiAvatar>
                   <div>
-                    <div class="text-h6 font-weight-bold">原生客户端</div>
+                    <div class="text-h6 font-bold">原生客户端</div>
                     <div class="text-caption text-medium-emphasis">
                       Windows 10/11 · Android 7.0+
                     </div>
                   </div>
                 </div>
-                <v-chip
-                  color="light-blue"
-                  size="small"
-                  variant="tonal"
-                  rounded="pill"
-                  class="font-weight-bold flex-shrink-0"
-                >
+                <UiChip color="light-blue" size="small" variant="tonal" class="font-bold shrink-0">
                   按需离线 · 云同步
-                </v-chip>
+                </UiChip>
               </div>
 
               <!-- Highlights -->
-              <div class="d-flex flex-column ga-4 mb-6">
+              <div class="flex flex-col gap-4 mb-6">
                 <div
                   v-for="item in NATIVE_HIGHLIGHTS"
                   :key="item.title"
-                  class="d-flex align-start ga-3"
+                  class="flex items-start gap-3"
                 >
-                  <v-avatar
-                    color="light-blue-darken-1"
-                    variant="tonal"
-                    size="34"
-                    class="flex-shrink-0"
-                  >
-                    <v-icon :icon="item.icon" size="18" />
-                  </v-avatar>
+                  <UiAvatar color="light-blue-darken-1" variant="tonal" :size="34" class="shrink-0">
+                    <UiIcon :icon="item.icon" :size="18" />
+                  </UiAvatar>
                   <div>
-                    <div class="text-body-2 font-weight-bold">{{ item.title }}</div>
+                    <div class="text-body-2 font-bold">{{ item.title }}</div>
                     <div class="text-caption text-medium-emphasis">{{ item.desc }}</div>
                   </div>
                 </div>
               </div>
 
               <!-- Bottom Download Channels -->
-              <div class="mt-auto pt-2 d-flex flex-column flex-sm-row align-sm-center ga-2">
-                <v-btn
-                  height="46"
+              <div class="mt-auto pt-2 flex flex-col sm:flex-row sm:items-center gap-2">
+                <UiBtn
                   variant="flat"
                   rounded="pill"
-                  class="gitcode-btn flex-grow-1 text-none font-weight-bold px-5"
+                  class="gitcode-btn flex-1 h-[46px] font-bold px-5"
                   @click="openUrl('https://gitcode.com/zhuang39/TCGToolWS/releases')"
                 >
                   <template #prepend>
-                    <v-icon :icon="gitcodeIcon" size="18" class="gitcode-btn-icon" />
+                    <UiIcon :icon="gitcodeIcon" :size="18" class="gitcode-btn-icon" />
                   </template>
                   <span>GitCode 下载</span>
-                  <span class="rec-badge font-weight-bold ml-2 px-2 rounded-pill"> 推荐 </span>
-                </v-btn>
+                  <span class="rec-badge font-bold ml-2 px-2 rounded-pill">推荐</span>
+                </UiBtn>
 
-                <v-btn
-                  variant="text"
-                  height="46"
+                <UiBtn
+                  variant="outlined"
                   rounded="pill"
-                  class="border text-none font-weight-medium px-4 flex-shrink-0"
+                  class="h-[46px] font-medium px-4 shrink-0"
                   prepend-icon="i-mdi:github"
                   @click="openUrl('https://github.com/U-CLIMAX/TCGToolWS/releases')"
                 >
                   GitHub
-                  <v-icon icon="i-mdi:open-in-new" size="14" class="ml-1 opacity-60" />
-                </v-btn>
+                  <UiIcon icon="i-mdi:open-in-new" :size="14" class="ml-1 opacity-60" />
+                </UiBtn>
               </div>
-            </v-card>
-          </v-col>
-        </v-row>
+            </UiCard>
+          </div>
+        </div>
 
         <!-- Compact Installation Tips Panel -->
-        <v-card class="rounded-2lg border pa-5" :class="{ 'glass-card': hasBackgroundImage }" flat>
-          <div class="d-flex align-center ga-2 mb-4">
-            <v-icon icon="i-mdi:information-outline" color="primary" size="18" />
-            <span class="text-subtitle-2 font-weight-bold">安装与使用说明</span>
+        <UiCard
+          class="rounded-2lg ui-border p-5"
+          :class="{ 'glass-card': hasBackgroundImage }"
+          elevation="0"
+        >
+          <div class="flex items-center gap-2 mb-4">
+            <UiIcon icon="i-mdi:information-outline" color="primary" :size="18" />
+            <span class="text-subtitle-2 font-bold">安装与使用说明</span>
           </div>
 
-          <v-row>
-            <v-col v-for="tip in INSTALL_TIPS" :key="tip.title" cols="12" md="4">
-              <div class="d-flex align-center ga-2 mb-1">
-                <v-icon :icon="tip.icon" :color="tip.color" size="18" />
-                <span class="text-body-2 font-weight-bold">{{ tip.title }}</span>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div v-for="tip in INSTALL_TIPS" :key="tip.title">
+              <div class="flex items-center gap-2 mb-1">
+                <UiIcon :icon="tip.icon" :color="tip.color" :size="18" />
+                <span class="text-body-2 font-bold">{{ tip.title }}</span>
               </div>
               <p class="text-caption text-medium-emphasis mb-0" style="line-height: 1.6">
                 {{ tip.desc }}
               </p>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-container>
+            </div>
+          </div>
+        </UiCard>
+      </div>
     </div>
 
     <PwaInstallGuideDialog
@@ -208,12 +197,12 @@
       :mode="platform.guideMode"
       :is-ipad="platform.isIpad"
     />
-  </v-container>
+  </div>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
 import { isTauri } from '@/utils/isTauri'
@@ -369,11 +358,11 @@ const openUrl = (url) => {
 </script>
 
 <style scoped>
-.v-theme--light .download-view {
+[data-theme='light'] .download-view {
   background-color: rgba(243, 241, 241, 0.7);
 }
 
-.v-theme--dark .download-view {
+[data-theme='dark'] .download-view {
   background-color: rgba(44, 43, 43, 0.7);
 }
 
@@ -389,8 +378,8 @@ const openUrl = (url) => {
   width: 76px;
   height: 76px;
   border-radius: 22px;
-  background: rgba(var(--v-theme-surface), 0.85);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+  background: rgba(var(--ui-surface), 0.85);
+  border: 1px solid rgba(var(--ui-on-surface), 0.1);
   box-shadow:
     0 12px 32px rgba(0, 188, 212, 0.18),
     0 4px 12px rgba(0, 0, 0, 0.12);
@@ -403,7 +392,7 @@ const openUrl = (url) => {
 }
 
 .edition-card {
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+  border: 1px solid rgba(var(--ui-on-surface), 0.08);
   transition:
     transform 0.22s ease,
     border-color 0.22s ease,
@@ -431,18 +420,18 @@ const openUrl = (url) => {
   border-color: rgba(3, 169, 244, 0.45);
 }
 
-.v-theme--light .gitcode-btn {
-  background-color: #18181b;
-  color: #ffffff;
+[data-theme='light'] .gitcode-btn {
+  background-color: #18181b !important;
+  color: #ffffff !important;
 }
 
-.v-theme--light .gitcode-btn-icon {
+[data-theme='light'] .gitcode-btn-icon {
   filter: brightness(0) invert(1);
 }
 
-.v-theme--dark .gitcode-btn {
-  background-color: #f4f4f5;
-  color: #18181b;
+[data-theme='dark'] .gitcode-btn {
+  background-color: #f4f4f5 !important;
+  color: #18181b !important;
 }
 
 .gitcode-btn .rec-badge {
@@ -451,7 +440,7 @@ const openUrl = (url) => {
   background: rgba(255, 255, 255, 0.16);
 }
 
-.v-theme--dark .gitcode-btn .rec-badge {
+[data-theme='dark'] .gitcode-btn .rec-badge {
   background: rgba(24, 24, 27, 0.1);
 }
 </style>

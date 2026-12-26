@@ -1,175 +1,175 @@
 <template>
-  <v-container fluid class="community-view h-100 pa-0 d-flex flex-column">
+  <div class="community-view h-full flex flex-col">
     <VirtualGrid
       ref="virtualGridRef"
       :items="gridItems"
       item-key="id"
       :resolve-grid="resolveCommunityGrid"
       :estimate-row-height="estimateCommunityRowHeight"
-      content-class="v-container pt-4 px-3"
+      content-class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] pt-4 px-3"
       :grid-class="{ 'filtering-fade': isFiltering }"
-      class="h-100 themed-scrollbar py-4"
+      class="h-full themed-scrollbar py-4"
       :style="{ '--sb-margin-top': '27px' }"
     >
       <template #before>
         <!-- Header Area -->
-        <v-container class="pa-0 flex-grow-0" :class="{ 'mt-4': smAndUp }">
-          <div class="d-flex justify-center px-3">
-            <v-row class="w-100">
-              <v-col cols="12">
-                <div
-                  class="header-section d-flex align-center mb-8"
-                  :class="smAndUp ? 'ga-4' : 'ga-3 mb-4'"
+        <div
+          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] shrink-0 px-3"
+          :class="{ 'mt-4': smAndUp }"
+        >
+          <div
+            class="header-section flex items-center"
+            :class="smAndUp ? 'gap-4 mb-8' : 'gap-3 mb-4'"
+          >
+            <UiAvatar
+              color="light-blue-accent-3"
+              :size="smAndUp ? 77 : 56"
+              class="rounded-circle shadow-sm p-2"
+            >
+              <UiIcon :icon="crowdIcon" :size="smAndUp ? 56 : 40" />
+            </UiAvatar>
+            <div>
+              <h1 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-bold mb-1">
+                WS 玩家社群查询
+              </h1>
+              <p :class="smAndUp ? 'text-subtitle-1' : 'text-body-2'">
+                查看 ws 玩家与店家交流群信息
+              </p>
+              <div class="text-caption text-medium-emphasis -mt-1 opacity-80">
+                数据来源：银龙的TCG上位搬运
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Filter -->
+          <div class="w-full py-4">
+            <div class="grid grid-cols-12 mb-4">
+              <div class="col-span-12 sm:col-span-6 xl:col-span-3">
+                <UiInput
+                  v-model="filters.search"
+                  placeholder="搜索群聊名称"
+                  variant="outlined"
+                  rounded="pill"
+                  color="primary"
+                  hide-details
+                  clearable
+                  @update:model-value="handleSearch"
                 >
-                  <v-avatar
-                    color="light-blue-accent-3"
-                    :size="smAndUp ? 77 : 56"
-                    class="rounded-circle shadow-sm pa-2"
-                  >
-                    <v-icon :icon="crowdIcon" class="w-100 h-100" />
-                  </v-avatar>
-                  <div>
-                    <h1 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-weight-bold mb-1">
-                      WS 玩家社群查询
-                    </h1>
-                    <p :class="smAndUp ? 'text-subtitle-1' : 'text-body-2'">
-                      查看 ws 玩家与店家交流群信息
-                    </p>
-                    <div class="text-caption text-medium-emphasis mt-n1" style="opacity: 0.8">
-                      数据来源：银龙的TCG上位搬运
-                    </div>
+                  <template #prepend-inner>
+                    <UiIcon color="primary" icon="i-mdi:magnify" :size="20" />
+                  </template>
+                </UiInput>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="w-full sm:w-auto sm:min-w-[260px]">
+                <div
+                  class="flex items-center border-2 border-solid border-primary rounded-pill p-1.5"
+                >
+                  <div class="flex items-center px-4 shrink-0 gap-1.5">
+                    <UiIcon
+                      icon="i-mdi:map-marker-outline"
+                      :size="18"
+                      class="text-medium-emphasis"
+                    />
+                    <span class="text-body-1 text-medium-emphasis">省市</span>
+                  </div>
+
+                  <div class="flex-1 min-w-[120px] community-province-wrap">
+                    <UiCombobox
+                      v-model="filters.province"
+                      :items="provinces"
+                      placeholder="全国"
+                      variant="solo-filled"
+                      rounded="pill"
+                      density="compact"
+                      hide-details
+                      clearable
+                      :menu-class="uiStore.menuClass"
+                      @update:model-value="handleProvinceChange"
+                    />
                   </div>
                 </div>
+              </div>
 
-                <!-- Search & Filter -->
-                <div class="w-100 py-4">
-                  <v-row class="mb-4">
-                    <v-col cols="12" sm="6" xl="3">
-                      <v-text-field
-                        v-model="filters.search"
-                        placeholder="搜索群聊名称"
-                        variant="outlined"
-                        flat
-                        rounded="pill"
-                        color="primary"
-                        hide-details
-                        clearable
-                        @update:model-value="handleSearch"
-                      >
-                        <template #prepend-inner>
-                          <v-icon color="primary" icon="i-mdi:magnify" />
-                        </template>
-                      </v-text-field>
-                    </v-col>
-                  </v-row>
+              <div class="w-full sm:w-44">
+                <UiCombobox
+                  v-model="filters.city"
+                  :items="cities"
+                  placeholder="城市"
+                  variant="solo-filled"
+                  rounded="pill"
+                  density="compact"
+                  hide-details
+                  clearable
+                  :disabled="!filters.province || cities.length === 0"
+                  :menu-class="uiStore.menuClass"
+                  @update:model-value="handleCityChange"
+                />
+              </div>
 
-                  <v-row dense class="align-center ga-2">
-                    <v-col cols="12" sm="5" md="3" xl="2">
-                      <div
-                        class="d-flex align-center pa-1 border-md border-primary rounded-pill pa-2"
-                      >
-                        <div class="d-flex align-center px-6 flex-shrink-0 ga-2">
-                          <v-icon icon="i-mdi:map-marker-outline" class="text-medium-emphasis" />
-                          <span class="text-body-1 text-medium-emphasis">省市</span>
-                        </div>
-
-                        <v-autocomplete
-                          v-model="filters.province"
-                          :items="provinces"
-                          label="全国"
-                          variant="solo"
-                          flat
-                          rounded="pill"
-                          density="compact"
-                          hide-details
-                          clearable
-                          bg-color="primary"
-                          :menu-props="uiStore.menuProps"
-                          @update:model-value="handleProvinceChange"
-                        />
-                      </div>
-                    </v-col>
-
-                    <v-col cols="12" sm="3" md="2" xl="1">
-                      <v-autocomplete
-                        v-model="filters.city"
-                        :items="cities"
-                        label="城市"
-                        variant="solo-filled"
-                        flat
-                        rounded="pill"
-                        density="compact"
-                        hide-details
-                        clearable
-                        :bg-color="isDark ? 'grey-lighten-2' : 'grey-lighten-3'"
-                        :disabled="!filters.province || cities.length === 0"
-                        :menu-props="uiStore.menuProps"
-                        @update:model-value="handleCityChange"
-                      />
-                    </v-col>
-
-                    <v-col cols="12" sm="3" md="2" xl="1" class="flex-grow-1">
-                      <v-autocomplete
-                        v-model="filters.district"
-                        :items="districts"
-                        label="区域"
-                        variant="solo-filled"
-                        flat
-                        rounded="pill"
-                        density="compact"
-                        hide-details
-                        clearable
-                        :bg-color="isDark ? 'grey-lighten-4' : 'grey-lighten-3'"
-                        :disabled="
-                          !filters.province ||
-                          (cities.length > 0 && !filters.city) ||
-                          districts.length === 0
-                        "
-                        :menu-props="uiStore.menuProps"
-                        @update:model-value="handleSearch"
-                      />
-                    </v-col>
-                  </v-row>
-                </div>
-              </v-col>
-            </v-row>
+              <div class="w-full sm:w-44">
+                <UiCombobox
+                  v-model="filters.district"
+                  :items="districts"
+                  placeholder="区域"
+                  variant="solo-filled"
+                  rounded="pill"
+                  density="compact"
+                  hide-details
+                  clearable
+                  :disabled="
+                    !filters.province ||
+                    (cities.length > 0 && !filters.city) ||
+                    districts.length === 0
+                  "
+                  :menu-class="uiStore.menuClass"
+                  @update:model-value="handleSearch"
+                />
+              </div>
+            </div>
           </div>
-        </v-container>
+        </div>
       </template>
 
       <template #default="{ item }">
         <!-- 问卷调查卡片 (始终在首位) -->
-        <v-card
+        <div
           v-if="item.__isSurvey"
-          height="160"
-          class="position-relative overflow-hidden survey-card w-100"
-          rounded="xl"
-          elevation="0"
+          class="h-40 relative overflow-hidden survey-card w-full rounded-xl"
         >
-          <v-card-text class="pa-5 d-flex flex-column h-100 position-relative z-1">
-            <div class="d-flex justify-space-between align-start mb-1">
+          <div class="p-5 flex flex-col h-full relative z-1">
+            <div class="flex justify-between items-start mb-1">
               <div>
-                <div class="text-h6 font-weight-bold text-white mb-1">填写问卷</div>
-                <div class="text-white">用于上传群组信息</div>
+                <div class="text-h6 font-bold text-white mb-1">填写问卷</div>
+                <div class="text-white text-body-2">用于上传群组信息</div>
               </div>
-              <v-icon color="white" size="13" class="pt-3" icon="i-mdi:arrow-collapse-up" />
+              <UiIcon color="white" :size="13" class="pt-3" icon="i-mdi:arrow-collapse-up" />
             </div>
 
-            <div class="mt-auto d-flex justify-space-between align-end">
+            <div class="mt-auto flex justify-between items-end">
               <div class="text-caption text-white pr-3 my-auto">
                 各地区TCG社群团体联系方式收集表
               </div>
-              <v-btn elevation="2" rounded="pill" color="white" slim @click.prevent="openSurvey">
-                <v-icon color="primary" size="32" icon="i-mdi:arrow-right-thin" />
-              </v-btn>
+              <UiBtn
+                variant="elevated"
+                rounded="pill"
+                color="white"
+                size="small"
+                class="!px-3"
+                @click.prevent="openSurvey"
+              >
+                <UiIcon color="primary" :size="28" icon="i-mdi:arrow-right-thin" />
+              </UiBtn>
             </div>
-          </v-card-text>
-        </v-card>
+          </div>
+        </div>
 
         <!-- 社区卡片 -->
         <div
           v-else
-          class="community-card bg-surface position-relative overflow-hidden w-100 rounded-xl"
+          class="community-card bg-surface relative overflow-hidden w-full rounded-xl"
           :class="{ 'glass-card': hasBackgroundImage }"
         >
           <i
@@ -181,29 +181,27 @@
             aria-hidden="true"
           />
 
-          <div class="pa-4 d-flex flex-column h-100 position-relative z-1">
-            <div class="d-flex ga-2 mb-2">
+          <div class="p-4 flex flex-col h-full relative z-1">
+            <div class="flex gap-2 mb-2">
               <span class="community-chip">{{ item.province }}</span>
               <span v-if="item.district" class="community-chip">{{ item.district }}</span>
             </div>
 
             <div class="mb-6">
               <div
-                class="text-subtitle-1 font-weight-bold text-medium-emphasis pr-4"
+                class="text-subtitle-1 font-bold text-medium-emphasis pr-4"
                 style="line-height: 1.2"
               >
                 {{ item.name }}
               </div>
             </div>
 
-            <div
-              class="rounded-lg pa-2 mt-auto d-flex align-center position-relative community-contact-bar"
-            >
-              <div class="flex-grow-1 overflow-hidden px-1">
+            <div class="rounded-lg p-2 mt-auto flex items-center relative community-contact-bar">
+              <div class="flex-1 overflow-hidden px-1">
                 <div class="text-caption text-medium-emphasis" style="font-size: 10px !important">
                   {{ item.contactLabel }}
                 </div>
-                <div class="text-h6 text-truncate text-medium-emphasis font-DINCond">
+                <div class="text-h6 truncate text-medium-emphasis font-DINCond">
                   {{ item.contactInfo }}
                 </div>
               </div>
@@ -214,7 +212,7 @@
                 aria-label="复制联系方式"
                 @click="copyContact(item.contactInfo)"
               >
-                <i class="i-mdi:content-copy" style="font-size: 16px" />
+                <i class="i-mdi:content-copy text-[16px]" />
               </button>
             </div>
           </div>
@@ -229,12 +227,13 @@
     </VirtualGrid>
 
     <BackToTopButton :scroll-container="scrollContainer" />
-  </v-container>
+  </div>
 </template>
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue'
-import { useDisplay, useTheme } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
+import { useTheme } from '@/composables/useTheme'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
 import { useUIStore } from '@/stores/ui'
@@ -306,11 +305,10 @@ const allItems = parseCSV()
 const provinces = Array.from(new Set(allItems.map((i) => i.province).filter(Boolean))).sort()
 
 const uiStore = useUIStore()
-const theme = useTheme()
+const { isDark } = useTheme()
 const { smAndUp } = useDisplay()
 const { triggerSnackbar } = useSnackbar()
 
-const isDark = computed(() => theme.global.current.value.dark)
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
 
 const virtualGridRef = ref(null)
@@ -418,11 +416,11 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.v-theme--light .community-view {
+[data-theme='light'] .community-view {
   background-color: rgba(243, 241, 241, 0.7);
 }
 
-.v-theme--dark .community-view {
+[data-theme='dark'] .community-view {
   background-color: rgba(44, 43, 43, 0.7);
 }
 
@@ -467,16 +465,16 @@ onUnmounted(() => {
   font-weight: 700;
   border-radius: 9999px;
   background-color: #eceff1;
-  color: rgb(var(--v-theme-primary));
+  color: rgb(var(--ui-primary));
   line-height: 1.2;
 }
 
-.v-theme--dark .community-chip {
+[data-theme='dark'] .community-chip {
   background-color: rgba(255, 255, 255, 0.08);
 }
 
 .community-contact-bar {
-  background-color: rgba(var(--v-theme-surface), 0.3);
+  background-color: rgba(var(--ui-surface), 0.3);
   backdrop-filter: blur(6px);
 }
 
@@ -488,7 +486,7 @@ onUnmounted(() => {
   height: 24px;
   border-radius: 50%;
   border: none;
-  background-color: rgb(var(--v-theme-primary));
+  background-color: rgb(var(--ui-primary));
   color: #ffffff;
   cursor: pointer;
   flex-shrink: 0;

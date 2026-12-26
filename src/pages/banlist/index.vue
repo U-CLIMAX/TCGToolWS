@@ -1,170 +1,153 @@
 <template>
-  <v-container fluid class="banlist-view pa-0 h-100 d-flex flex-column">
+  <div class="banlist-view h-full flex flex-col">
     <div
-      class="h-100 overflow-y-auto themed-scrollbar"
-      :style="{ '--sb-margin-top': '27px' }"
       ref="scrollContainerRef"
+      class="h-full overflow-y-auto themed-scrollbar"
+      :style="{ '--sb-margin-top': '27px' }"
     >
-      <v-container
-        class="h-100 pa-0 flex-grow-0"
-        :class="{ 'mt-8': smAndUp, 'pa-4 pb-0': !smAndUp }"
+      <div
+        class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px]"
+        :class="smAndUp ? 'mt-8 px-4 pb-12' : 'p-4 pb-10'"
       >
-        <div class="d-flex justify-center px-3">
-          <v-row class="w-100">
-            <v-col cols="12">
-              <div class="d-flex align-center mb-8" :class="smAndUp ? 'ga-4' : 'ga-3 mb-4'">
-                <v-avatar
-                  color="light-blue-accent-3"
-                  :size="smAndUp ? 77 : 56"
-                  class="rounded-circle shadow-sm pa-2"
-                >
-                  <v-icon :icon="banListIcon" class="w-100 h-100" />
-                </v-avatar>
-                <div>
-                  <h1 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-weight-bold mb-1">
-                    限制卡表
-                  </h1>
-                  <div class="text-caption text-medium-emphasis mt-n1">标准构筑，系列限制构筑</div>
-                  <div class="text-caption text-medium-emphasis" style="opacity: 0.8">
-                    [{{ deckRestrictionsLastUpdated }}]表更新
-                  </div>
-                </div>
+        <div class="px-3">
+          <div class="flex items-center" :class="smAndUp ? 'gap-4 mb-8' : 'gap-3 mb-4'">
+            <UiAvatar
+              color="light-blue-accent-3"
+              :size="smAndUp ? 77 : 56"
+              class="rounded-circle shadow-sm p-2"
+            >
+              <UiIcon :icon="banListIcon" :size="smAndUp ? 56 : 40" />
+            </UiAvatar>
+            <div>
+              <h1 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-bold mb-1">限制卡表</h1>
+              <div class="text-caption text-medium-emphasis -mt-1">标准构筑，系列限制构筑</div>
+              <div class="text-caption text-medium-emphasis opacity-80">
+                [{{ deckRestrictionsLastUpdated }}]表更新
               </div>
-              <v-divider
-                :class="smAndUp ? 'mb-8' : 'mb-0'"
-                :length="smAndUp ? '60%' : '100%'"
-                thickness="3"
-              ></v-divider>
+            </div>
+          </div>
 
-              <div class="d-flex flex-wrap align-center ga-4 mt-8 mb-4">
-                <!-- 游戏种类选择 -->
-                <div class="flex-grow-1 flex-sm-grow-0">
-                  <InsetTabs
-                    v-model="activeGame"
-                    :options="GAME_TYPE_OPTIONS"
-                    :color="GAME_TYPE_OPTIONS.find((o) => o.value === activeGame)?.color"
-                    @update:model-value="onGameChange"
-                  />
-                </div>
+          <div
+            class="h-[3px] bg-[rgba(var(--ui-border-color),var(--ui-border-opacity))]"
+            :class="smAndUp ? 'mb-8' : 'mb-0'"
+            :style="{ width: smAndUp ? '60%' : '100%' }"
+          />
 
-                <!-- 系列选择 -->
-                <div class="flex-grow-1 flex-sm-grow-0" style="min-width: 250px">
-                  <v-autocomplete
-                    v-model="selectedSeries"
-                    :items="filterOptions"
-                    label="系列"
-                    variant="outlined"
-                    density="compact"
-                    hide-details
-                    rounded="pill"
-                    class="w-100"
-                    clearable
-                    :menu-props="uiStore.menuProps"
-                  ></v-autocomplete>
-                </div>
-              </div>
-            </v-col>
+          <div class="flex flex-wrap items-center gap-4 mt-8 mb-4">
+            <!-- 游戏种类选择 -->
+            <div class="grow sm:grow-0">
+              <InsetTabs
+                v-model="activeGame"
+                :options="GAME_TYPE_OPTIONS"
+                :color="GAME_TYPE_OPTIONS.find((o) => o.value === activeGame)?.color"
+                @update:model-value="onGameChange"
+              />
+            </div>
 
-            <v-col cols="12" class="px-0">
+            <!-- 系列选择 -->
+            <div class="grow sm:grow-0 min-w-[250px]">
+              <UiCombobox
+                v-model="selectedSeries"
+                :items="filterOptions"
+                placeholder="系列"
+                variant="outlined"
+                density="compact"
+                hide-details
+                rounded="pill"
+                class="w-full"
+                clearable
+                :menu-class="uiStore.menuClass"
+              />
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <div
+              v-if="filteredBanlistData.length === 0"
+              class="text-center text-medium-emphasis mt-10"
+            >
+              暂无限制卡表
+            </div>
+            <div v-else class="banlist-masonry w-full">
               <div
-                v-if="filteredBanlistData.length === 0"
-                class="text-center text-medium-emphasis mt-10"
+                v-for="series in filteredBanlistData"
+                :key="series.id"
+                class="masonry-item"
+                :class="{ 'mb-10': !smAndUp }"
               >
-                暂无限制卡表
-              </div>
-              <div v-else class="banlist-masonry w-100">
-                <div
-                  v-for="series in filteredBanlistData"
-                  :key="series.id"
-                  class="masonry-item"
-                  :class="{ 'mb-10': !smAndUp }"
-                >
-                  <div class="px-2">
-                    <h2 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-weight-medium mb-3">
-                      {{ series.title }}
-                    </h2>
+                <div class="px-2">
+                  <h2 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-medium mb-3">
+                    {{ series.title }}
+                  </h2>
 
-                    <div v-for="(cat, idx) in series.categories" :key="idx" class="mb-8">
-                      <div
-                        class="d-inline-block text-white px-4 py-1 mb-4"
-                        :style="{
-                          backgroundColor: cat.color,
-                          borderRadius: '20px',
-                          fontSize: '14px',
-                          fontWeight: 'bold',
-                        }"
-                      >
-                        {{ cat.label }}
+                  <div v-for="(cat, idx) in series.categories" :key="idx" class="mb-8">
+                    <div
+                      class="inline-block text-white px-4 py-1 mb-4 font-bold"
+                      :style="{
+                        backgroundColor: cat.color,
+                        borderRadius: '20px',
+                        fontSize: '14px',
+                      }"
+                    >
+                      {{ cat.label }}
+                    </div>
+
+                    <div v-for="(group, gIdx) in cat.groups" :key="gIdx" class="mb-6">
+                      <div class="flex flex-wrap gap-3 mb-4">
+                        <CardImage
+                          v-for="card in group"
+                          :key="card.name"
+                          :src="card.image"
+                          :blur="card.lazyImage"
+                          rounded="lg"
+                          class="preload-img w-[100px] max-w-[100px]"
+                        />
                       </div>
 
-                      <div v-for="(group, gIdx) in cat.groups" :key="gIdx" class="mb-6">
-                        <div class="d-flex flex-wrap ga-3 mb-4">
-                          <CardImage
-                            v-for="card in group"
-                            :key="card.name"
-                            :src="card.image"
-                            :blur="card.lazyImage"
-                            rounded="lg"
-                            class="preload-img"
-                            style="width: 100px; max-width: 100px"
-                          />
-                        </div>
-
-                        <div class="d-flex mt-2">
-                          <div
-                            :style="{
-                              width: '6px',
-                              backgroundColor: cat.color,
-                              borderRadius: '3px',
-                            }"
-                            class="mr-3 flex-shrink-0"
-                          ></div>
-                          <div
-                            class="d-flex flex-column justify-center ga-1"
-                            style="min-height: 24px"
-                          >
-                            <template v-for="card in group" :key="card.name">
-                              <div class="d-flex flex-wrap align-center mb-1">
-                                <span
-                                  class="text-body-2 font-weight-bold mr-2"
-                                  style="line-height: 1.4"
-                                >
-                                  {{ card.name }}
-                                </span>
-                                <span
-                                  class="font-DINCond font-weight-light text-caption text-medium-emphasis"
-                                  style="line-height: 1.4"
-                                >
-                                  {{ card.ids.join(' / ') }}
-                                </span>
-                              </div>
-                              <div
-                                v-if="card.desc"
-                                class="mt-1 mb-2 pa-3 rounded-lg border"
-                                :class="
-                                  theme.global.current.value.dark
-                                    ? 'bg-grey-darken-3'
-                                    : 'bg-grey-lighten-4'
-                                "
-                                style="line-height: 1.5; font-size: 13px"
-                                v-html="card.desc"
-                              ></div>
-                            </template>
-                          </div>
+                      <div class="flex mt-2">
+                        <div
+                          :style="{
+                            width: '6px',
+                            backgroundColor: cat.color,
+                            borderRadius: '3px',
+                          }"
+                          class="mr-3 shrink-0"
+                        ></div>
+                        <div class="flex flex-col justify-center gap-1 min-h-6">
+                          <template v-for="card in group" :key="card.name">
+                            <div class="flex flex-wrap items-center mb-1">
+                              <span class="text-body-2 font-bold mr-2" style="line-height: 1.4">
+                                {{ card.name }}
+                              </span>
+                              <span
+                                class="font-DINCond font-light text-caption text-medium-emphasis"
+                                style="line-height: 1.4"
+                              >
+                                {{ card.ids.join(' / ') }}
+                              </span>
+                            </div>
+                            <div
+                              v-if="card.desc"
+                              class="mt-1 mb-2 p-3 rounded-lg ui-border"
+                              :class="isDark ? 'bg-grey-darken-3' : 'bg-grey-lighten-4'"
+                              style="line-height: 1.5; font-size: 13px"
+                              v-html="card.desc"
+                            ></div>
+                          </template>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </v-col>
-          </v-row>
+            </div>
+          </div>
         </div>
-      </v-container>
+      </div>
     </div>
 
     <BackToTopButton :scroll-container="scrollContainer" />
-  </v-container>
+  </div>
 </template>
 
 <script setup>
@@ -172,7 +155,8 @@ import { computed, ref, onMounted, nextTick } from 'vue'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
 import banListIcon from '@/assets/ui/banlist.svg'
-import { useDisplay, useTheme } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
+import { useTheme } from '@/composables/useTheme'
 import { deckRestrictionsLastUpdated, deckRestrictions } from '@/maps/deck-restrictions'
 import { ALL_SERIES_OPTIONS, GAME_TYPE_OPTIONS } from '@/maps/series-map'
 import { getCardUrls } from '@/utils/getCardImage'
@@ -197,7 +181,7 @@ useHead({
 })
 
 const { smAndUp } = useDisplay()
-const theme = useTheme()
+const { isDark } = useTheme()
 const uiStore = useUIStore()
 
 const scrollContainerRef = ref(null)
@@ -301,11 +285,11 @@ const filteredBanlistData = computed(() => {
 </script>
 
 <style scoped>
-.v-theme--light .banlist-view {
+[data-theme='light'] .banlist-view {
   background-color: rgba(243, 241, 241, 0.7);
 }
 
-.v-theme--dark .banlist-view {
+[data-theme='dark'] .banlist-view {
   background-color: rgba(44, 43, 43, 0.7);
 }
 

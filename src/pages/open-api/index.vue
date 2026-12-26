@@ -1,14 +1,14 @@
 <template>
-  <v-container fluid class="open-api-view pa-0 h-100 d-flex flex-column">
+  <div class="open-api-view h-full flex flex-col">
     <div
-      class="open-api-scroll h-100 overflow-y-auto themed-scrollbar"
+      class="open-api-scroll h-full overflow-y-auto themed-scrollbar"
       :style="smAndUp ? { '--sb-margin-top': '27px' } : undefined"
     >
       <div class="open-api-shell" :class="{ 'open-api-shell--mobile': !smAndUp }">
         <!-- Top Overview Card: Platform Identity + Today's Quota -->
         <header class="oa-card oa-hero" :class="cardSurfaceClass">
           <div class="oa-hero-brand">
-            <v-icon
+            <UiIcon
               :icon="apiIcon"
               color="light-blue-accent-3"
               :size="smAndUp ? 77 : 56"
@@ -107,9 +107,9 @@
                   <span class="oa-ep-method">{{ ep.method }}</span>
                   <code class="oa-ep-path">{{ ep.path }}</code>
                   <span class="oa-ep-summary">{{ ep.summary }}</span>
-                  <v-icon
+                  <UiIcon
                     :icon="openEndpoints[ep.id] ? 'i-mdi:chevron-up' : 'i-mdi:chevron-down'"
-                    size="18"
+                    :size="18"
                     class="oa-ep-chevron"
                   />
                 </button>
@@ -271,16 +271,16 @@
                     </div>
 
                     <div class="oa-pg-actions">
-                      <v-btn
+                      <UiBtn
                         color="primary"
+                        variant="flat"
                         rounded="pill"
                         size="small"
-                        class="text-none"
                         :loading="Boolean(playgroundLoading[ep.id])"
                         @click="runPlayground(ep)"
                       >
                         发送请求
-                      </v-btn>
+                      </UiBtn>
                       <span v-if="playgroundResult[ep.id]" class="oa-pg-status">
                         <span
                           class="oa-status-badge"
@@ -327,22 +327,23 @@
               </div>
 
               <div class="oa-btn-pair mt-4">
-                <v-btn
+                <UiBtn
                   variant="tonal"
                   rounded="pill"
-                  class="oa-btn-half text-none"
+                  class="oa-btn-half"
                   @click="copyText(oneTimeRawKey, 'API Key 已复制')"
                 >
                   复制密钥
-                </v-btn>
-                <v-btn
+                </UiBtn>
+                <UiBtn
                   color="primary"
+                  variant="flat"
                   rounded="pill"
-                  class="oa-btn-half text-none"
+                  class="oa-btn-half"
                   @click="dismissNewKey"
                 >
                   我已保存
-                </v-btn>
+                </UiBtn>
               </div>
             </template>
 
@@ -357,24 +358,25 @@
               </p>
 
               <div class="oa-btn-pair mt-5">
-                <v-btn
+                <UiBtn
                   variant="tonal"
                   rounded="pill"
-                  class="oa-btn-half text-none"
+                  class="oa-btn-half"
                   :disabled="keyMutating"
                   @click="keyCardState = 'default'"
                 >
                   取消
-                </v-btn>
-                <v-btn
+                </UiBtn>
+                <UiBtn
                   color="primary"
+                  variant="flat"
                   rounded="pill"
-                  class="oa-btn-half text-none"
+                  class="oa-btn-half"
                   :loading="keyMutating"
                   @click="generateKey"
                 >
                   确认重新生成
-                </v-btn>
+                </UiBtn>
               </div>
             </template>
 
@@ -390,18 +392,19 @@
                 {{ keyLoading ? '正在加载密钥状态...' : '尚未生成 API Key' }}
               </div>
 
-              <v-btn
+              <UiBtn
                 block
                 color="primary"
+                variant="flat"
                 rounded="pill"
                 size="large"
-                class="mt-4 text-none"
+                class="mt-4"
                 :loading="keyMutating"
                 :disabled="keyLoading"
                 @click="generateKey"
               >
                 + 生成 API Key
-              </v-btn>
+              </UiBtn>
             </template>
 
             <!-- State 4: Active / Disabled Key Management (masked only, no eye/copy buttons) -->
@@ -424,24 +427,25 @@
               <p class="oa-key-hint">密钥仅在生成时完整显示一次，请妥善保管。</p>
 
               <div class="oa-btn-pair mt-4">
-                <v-btn
+                <UiBtn
                   color="primary"
+                  variant="flat"
                   rounded="pill"
-                  class="oa-btn-half text-none"
+                  class="oa-btn-half"
                   :disabled="keyMutating"
                   @click="keyCardState = 'confirm'"
                 >
                   重新生成 Key
-                </v-btn>
-                <v-btn
+                </UiBtn>
+                <UiBtn
                   variant="tonal"
                   rounded="pill"
-                  class="oa-btn-half text-none"
+                  class="oa-btn-half"
                   :loading="keyMutating"
                   @click="toggleKeyActive"
                 >
                   {{ keyInfo.isActive ? '停用密钥' : '启用密钥' }}
-                </v-btn>
+                </UiBtn>
               </div>
             </template>
           </section>
@@ -478,40 +482,37 @@
       </div>
     </div>
 
-    <v-dialog v-model="seriesDialogOpen" max-width="640">
-      <v-card v-if="seriesDialogOpen" class="rounded-2lg pa-5">
-        <div class="d-flex align-center justify-space-between ga-2 mb-3">
-          <h3 class="text-subtitle-1 font-weight-bold ma-0">系列 ID 对照表 (JSON)</h3>
-          <v-btn
+    <UiDialog v-model="seriesDialogOpen" max-width="640">
+      <UiCard v-if="seriesDialogOpen" class="rounded-2lg p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-subtitle-1 font-bold m-0">系列 ID 对照表 (JSON)</h3>
+          <UiBtn
             icon="i-mdi:close"
             variant="text"
             size="small"
-            density="comfortable"
             aria-label="关闭"
             @click="seriesDialogOpen = false"
           />
         </div>
 
-        <div class="d-flex ga-1 mb-3">
-          <v-btn
+        <div class="flex gap-1 mb-3">
+          <UiBtn
             v-for="tab in SERIES_GAME_TABS"
             :key="tab.value"
             size="x-small"
             rounded="pill"
-            class="text-none"
             :variant="seriesDialogGame === tab.value ? 'tonal' : 'text'"
-            :color="seriesDialogGame === tab.value ? 'primary' : undefined"
+            :color="seriesDialogGame === tab.value ? 'primary' : ''"
             @click="seriesDialogGame = tab.value"
           >
             {{ tab.label }}
-          </v-btn>
+          </UiBtn>
         </div>
 
         <div class="oa-series-pre-wrap">
-          <v-btn
+          <UiBtn
             icon="i-mdi:content-copy"
             size="small"
-            density="comfortable"
             variant="text"
             class="oa-series-copy"
             aria-label="复制 JSON"
@@ -522,15 +523,15 @@
             class="oa-series-pre themed-scrollbar"
           ><code>{{ seriesMapLoading ? '正在加载系列对照表...' : seriesJsonText }}</code></pre>
         </div>
-      </v-card>
-    </v-dialog>
-  </v-container>
+      </UiCard>
+    </UiDialog>
+  </div>
 </template>
 
 <script setup>
 import { ref, shallowRef, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useSeoMeta } from '@unhead/vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUIStore } from '@/stores/ui'
@@ -908,7 +909,7 @@ onUnmounted(() => {
 
 <style scoped>
 /* Theme Tokens */
-.v-theme--light .open-api-view {
+[data-theme='light'] .open-api-view {
   --oa-surface: #ffffff;
   --oa-surface-soft: #f4f6fa;
   --oa-surface-open: linear-gradient(180deg, #f3f7ff 0%, #f8faff 100%);
@@ -923,7 +924,7 @@ onUnmounted(() => {
   --oa-accent-soft: rgba(0, 132, 255, 0.1);
 }
 
-.v-theme--dark .open-api-view {
+[data-theme='dark'] .open-api-view {
   --oa-surface: #1e212b;
   --oa-surface-soft: #262a36;
   --oa-surface-open: linear-gradient(180deg, rgba(0, 132, 255, 0.12) 0%, #222634 100%);

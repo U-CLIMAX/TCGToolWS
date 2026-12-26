@@ -1,7 +1,6 @@
 <template>
-  <v-container
-    fluid
-    class="home-view fill-height themed-scrollbar"
+  <div
+    class="home-view h-full themed-scrollbar"
     :class="{ 'overflow-hidden': splashStatus !== 'finished' }"
   >
     <SplashAnimation
@@ -115,16 +114,16 @@
         <div class="pc-phone-content">
           <img :src="pcPhoneImg.src" class="pc-phone-img preload-img" style="object-fit: cover" />
           <p class="pc-phone-text">支持网页端与手机端</p>
-          <v-btn
+          <UiBtn
             size="large"
             variant="flat"
             rounded="pill"
             prepend-icon="i-mdi:cloud-download"
             :to="{ name: 'Download' }"
-            class="glass-download-btn mt-2 font-weight-bold"
+            class="glass-download-btn mt-2 font-bold"
           >
             下载客户端
-          </v-btn>
+          </UiBtn>
         </div>
       </div>
 
@@ -165,25 +164,23 @@
         <p>我们致力于积极维护国内 ws 社区的健康环境，感谢您的理解与支持！</p>
       </div>
 
-      <v-sheet color="transparent" class="pa-4 mt-8">
-        <v-divider class="mb-4" color="white"></v-divider>
+      <div class="w-full bg-transparent p-4 mt-8">
+        <UiDivider class="mb-4 !border-white/25" />
 
-        <v-col v-once cols="12" class="text-caption text-grey-darken-1 text-center">
+        <div v-once class="text-caption text-grey-darken-1 text-center">
           <div>
             U-CLIMAX 是一个非官方粉丝工具，所有卡牌资料版权归 Bushiroad (武士道) 所有，本网站与
             Bushiroad 并无任何官方合作或授权关系。
           </div>
           <div class="mt-1">
             © 2025-{{ new Date().getFullYear() }} U-CLIMAX. All rights reserved.&nbsp;|&nbsp;
-            <a href="mailto:issues@uclimax.cn" class="text-grey-darken-1 text-decoration-underline">
-              问题反馈
-            </a>
+            <a href="mailto:issues@uclimax.cn" class="text-grey-darken-1 underline"> 问题反馈 </a>
             &nbsp;|&nbsp;
             <a
               href="https://beian.miit.gov.cn/"
               rel="noreferrer"
               target="_blank"
-              class="text-grey-darken-1 text-decoration-underline"
+              class="text-grey-darken-1 underline"
             >
               苏ICP备2026011045号-1
             </a>
@@ -192,26 +189,25 @@
               href="https://beian.mps.gov.cn/#/query/webSearch?code=32108802011327"
               rel="noreferrer"
               target="_blank"
-              class="text-grey-darken-1 text-decoration-underline"
+              class="text-grey-darken-1 underline"
               >苏公网安备32108802011327号</a
             >
           </div>
-        </v-col>
+        </div>
 
-        <v-col
-          cols="12"
-          class="my-4 text-grey-darken-1 align-center text-body-2"
-          :class="smAndDown ? 'd-flex flex-column  ga-2' : 'd-flex justify-center  ga-3'"
+        <div
+          class="my-4 text-grey-darken-1 items-center text-body-2"
+          :class="smAndDown ? 'flex flex-col gap-2' : 'flex justify-center gap-3'"
         >
-          <div class="d-flex align-center ga-1">
+          <div class="flex items-center gap-1">
             <a href="https://github.com/U-CLIMAX/TCGToolWS" target="_blank" style="color: inherit">
-              <v-icon icon="i-mdi:github" :size="20" />
+              <UiIcon icon="i-mdi:github" :size="20" />
             </a>
             Developed by
             <a
               href="https://github.com/FuseFairy"
               target="_blank"
-              class="text-grey-darken-1 text-decoration-underline"
+              class="text-grey-darken-1 underline"
             >
               Zhuang
             </a>
@@ -219,32 +215,32 @@
             <a
               href="https://github.com/Yuuzi261"
               target="_blank"
-              class="text-grey-darken-1 text-decoration-underline"
+              class="text-grey-darken-1 underline"
             >
               Yuuzi
             </a>
           </div>
 
-          <div class="d-flex align-center ga-1">
-            <v-icon icon="i-mdi:palette" :size="20" />
+          <div class="flex items-center gap-1">
+            <UiIcon icon="i-mdi:palette" :size="20" />
             <div>
               <a class="text-grey-darken-1"> Kamomim </a>
             </div>
           </div>
 
-          <div class="d-flex align-center ga-1">
-            <v-icon icon="i-mdi:translate" :size="20" />
+          <div class="flex items-center gap-1">
+            <UiIcon icon="i-mdi:translate" :size="20" />
             <a
               href="https://space.bilibili.com/3546826156280707"
               target="_blank"
-              class="text-grey-darken-1 text-decoration-underline"
+              class="text-grey-darken-1 underline"
               >Card-缪
             </a>
             &
             <span>U-CLIMAX项目组</span>
           </div>
-        </v-col>
-      </v-sheet>
+        </div>
+      </div>
     </div>
 
     <ImageZoomViewer
@@ -254,12 +250,12 @@
       @dialog-opened="stopAutoScroll"
       @dialog-closed="startAutoScroll"
     />
-  </v-container>
+  </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
 

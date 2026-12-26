@@ -1,32 +1,33 @@
 <template>
-  <v-container fluid class="releases-view pa-0 h-100 d-flex flex-column">
+  <div class="releases-view h-full flex flex-col">
     <div
       ref="scrollContainerRef"
-      class="releases-scroll h-100 overflow-y-auto themed-scrollbar"
+      class="releases-scroll h-full overflow-y-auto themed-scrollbar"
       :style="{ '--sb-margin-top': '27px' }"
     >
-      <v-container class="pa-0" :class="{ 'mt-8 pb-12': smAndUp, 'pa-4 pb-10': !smAndUp }">
+      <div
+        class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px]"
+        :class="smAndUp ? 'mt-8 pb-12 px-4' : 'p-4 pb-10'"
+      >
         <div class="px-3">
-          <div class="d-flex align-center" :class="smAndUp ? 'ga-4 mb-8' : 'ga-3 mb-4'">
-            <v-avatar
+          <div class="flex items-center" :class="smAndUp ? 'gap-4 mb-8' : 'gap-3 mb-4'">
+            <UiAvatar
               color="light-blue-accent-3"
               :size="smAndUp ? 77 : 56"
-              class="rounded-circle shadow-sm pa-2"
+              class="rounded-circle shadow-sm p-2"
             >
-              <v-icon :icon="calendarIcon" class="w-100 h-100" />
-            </v-avatar>
+              <UiIcon :icon="calendarIcon" :size="smAndUp ? 56 : 40" />
+            </UiAvatar>
             <div>
-              <h1 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-weight-bold mb-1">
-                发售时间
-              </h1>
-              <div class="text-caption text-medium-emphasis mt-n1">已确定发售时间系列</div>
+              <h1 :class="smAndUp ? 'text-h4' : 'text-h5'" class="font-bold mb-1">发售时间</h1>
+              <div class="text-caption text-medium-emphasis -mt-1">已确定发售时间系列</div>
             </div>
           </div>
 
-          <v-divider
+          <div
+            class="h-[3px] bg-[rgba(var(--ui-border-color),var(--ui-border-opacity))]"
             :class="smAndUp ? 'mb-6' : 'mb-4'"
-            :length="smAndUp ? '60%' : '100%'"
-            thickness="3"
+            :style="{ width: smAndUp ? '60%' : '100%' }"
           />
 
           <div v-if="!smAndUp" class="mb-5">
@@ -43,7 +44,7 @@
             class="text-center text-medium-emphasis py-16 px-4"
           >
             <div class="text-body-1 mb-3">{{ errorMessage }}</div>
-            <v-btn
+            <UiBtn
               variant="tonal"
               color="primary"
               rounded="pill"
@@ -51,7 +52,7 @@
               @click="fetchReleases"
             >
               重新加载
-            </v-btn>
+            </UiBtn>
           </div>
 
           <!-- Desktop: Two stacked draggable horizontal timelines (Row 1 WS, Row 2 WSR) -->
@@ -61,7 +62,7 @@
               :key="section.game"
               class="release-section mb-10"
             >
-              <h2 class="text-subtitle-1 font-weight-bold text-medium-emphasis mb-4">
+              <h2 class="text-subtitle-1 font-bold text-medium-emphasis mb-4">
                 {{ section.title }}
               </h2>
 
@@ -184,17 +185,17 @@
             </div>
           </template>
         </div>
-      </v-container>
+      </div>
     </div>
 
     <BackToTopButton :scroll-container="scrollContainerRef" />
-  </v-container>
+  </div>
 </template>
 
 <script setup>
 import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useSeoMeta, useHead } from '@unhead/vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useUIStore } from '@/stores/ui'
 import calendarIcon from '@/assets/ui/calendar.svg'
 import { apiFetch, getApiBaseUrl, getWebsiteUrl } from '@/utils/api'
@@ -361,11 +362,11 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.v-theme--light .releases-view {
+[data-theme='light'] .releases-view {
   background-color: rgba(243, 241, 241, 0.7);
 }
 
-.v-theme--dark .releases-view {
+[data-theme='dark'] .releases-view {
   background-color: rgba(44, 43, 43, 0.7);
 }
 
