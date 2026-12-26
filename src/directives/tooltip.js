@@ -2,10 +2,10 @@ import { attachFloating } from '@/utils/floating'
 
 /**
  * Lightweight floating tooltip directive replacing Vuetify's `v-tooltip` directive.
- * Registered as `v-ui-tooltip` during Stages 1-6 and renamed to `v-tooltip` in Stage 7.
+ * Registered as `v-tooltip` during Stages 1-6 and renamed to `v-tooltip` in Stage 7.
  * Supports:
- * - v-ui-tooltip="'Tooltip text'"
- * - v-ui-tooltip:top-center="{ text: '...', disabled: isTouch }"
+ * - v-tooltip="'Tooltip text'"
+ * - v-tooltip:top-center="{ text: '...', disabled: isTouch }"
  */
 
 let sharedTipEl = null

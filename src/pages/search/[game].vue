@@ -16,7 +16,7 @@
               size="small"
               variant="text"
               :disabled="globalSearchStore.isLoading"
-              v-ui-tooltip:bottom="{
+              v-tooltip:bottom="{
                 text: isFilterOpen ? '关闭搜索' : '开启搜索',
                 disabled: isTouch,
               }"
@@ -28,7 +28,7 @@
               size="small"
               variant="text"
               :disabled="globalSearchStore.isLoading"
-              v-ui-tooltip:bottom="{ text: '扫卡识别', disabled: isTouch }"
+              v-tooltip:bottom="{ text: '扫卡识别', disabled: isTouch }"
               @click="isScannerOpen = true"
             />
           </div>
@@ -47,7 +47,7 @@
               :style="{ cursor: isChipShowWarning ? 'help' : undefined }"
               :disabled="globalSearchStore.isLoading"
               :size="smAndUp ? 'default' : 'x-small'"
-              v-ui-tooltip:bottom="{
+              v-tooltip:bottom="{
                 text: '结果超过阈值，请尝试增加条件',
                 disabled: !isChipShowWarning,
               }"
@@ -69,7 +69,7 @@
               size="small"
               variant="text"
               :disabled="globalSearchStore.isLoading"
-              v-ui-tooltip:bottom="{
+              v-tooltip:bottom="{
                 text: isTableModeActive ? '切换预设模式' : '切换紧凑模式',
                 disabled: isTouch,
               }"

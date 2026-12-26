@@ -202,7 +202,7 @@
                   :aria-pressed="
                     isFilterable ? activeFilterStore.selectedTraits.includes(r) : undefined
                   "
-                  v-ui-tooltip:top="{
+                  v-tooltip:top="{
                     text: activeFilterStore.selectedTraits.includes(r)
                       ? '移除此特征筛选'
                       : '添加此特征筛选',

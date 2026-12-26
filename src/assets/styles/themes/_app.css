@@ -1,5 +1,4 @@
-[data-theme='light'],
-.v-theme--light {
+[data-theme='light'] {
   /* For scrollbar */
   --sb-track-color: transparent;
   --sb-thumb-color: #757272;
@@ -26,8 +25,7 @@
   --info-pill-color: #0288d1;
 }
 
-[data-theme='dark'],
-.v-theme--dark {
+[data-theme='dark'] {
   /* For scrollbar */
   --sb-track-color: transparent;
   --sb-thumb-color: #a09ca7;

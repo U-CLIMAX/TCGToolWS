@@ -82,7 +82,7 @@
               filterStore.searchMode === 'fuzzy' ? 'orange-lighten-2' : 'light-blue-lighten-2'
             "
             :disabled="!filterStore.keyword || filterStore.keyword.length < 2"
-            v-ui-tooltip:bottom="filterStore.searchMode === 'fuzzy' ? '模糊搜索' : '精准搜索'"
+            v-tooltip:bottom="filterStore.searchMode === 'fuzzy' ? '模糊搜索' : '精准搜索'"
             @click="toggleSearchMode"
           >
             <UiIcon

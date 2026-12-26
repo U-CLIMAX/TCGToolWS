@@ -6,7 +6,7 @@
     variant="text"
     size="small"
     class="ml-1 shrink-0"
-    v-ui-tooltip:bottom="{ text: btnTooltip, disabled: isTouch }"
+    v-tooltip:bottom="{ text: btnTooltip, disabled: isTouch }"
     @click="handleAction"
   />
 </template>

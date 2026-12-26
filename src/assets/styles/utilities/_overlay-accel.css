@@ -1,16 +1,3 @@
-/* Vuetify Overlay / Dialog GPU 合成層提升，避免彈窗展開時觸發底層重繪與 Alpha 混合卡頓 */
-.v-overlay__scrim {
-  will-change: opacity;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-.v-overlay__content {
-  will-change: transform, opacity;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
 /* 移動端彈窗/抽屜開啟時暫時隱藏底層內容，消除渲染與 Overdraw 開銷 */
 .gallery-content--hidden {
   visibility: hidden !important;

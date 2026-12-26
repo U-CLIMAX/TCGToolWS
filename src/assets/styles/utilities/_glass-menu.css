@@ -13,22 +13,9 @@
   overflow: hidden;
 }
 
-.glass-menu .v-sheet,
-.glass-menu .v-list,
-.glass-menu .v-card,
 .glass-menu .ui-list,
 .glass-menu .ui-card {
   background: transparent !important;
-}
-
-.glass-menu .v-list-item:hover > .v-list-item__overlay {
-  background-color: currentColor;
-  opacity: 0.15;
-}
-
-.glass-menu .v-list-item--active > .v-list-item__overlay {
-  background-color: currentColor;
-  opacity: 0.25;
 }
 
 .glass-menu .ui-list-item:hover {

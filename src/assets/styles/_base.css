@@ -31,8 +31,6 @@ body {
 input,
 textarea,
 [contenteditable='true'],
-[contenteditable='plaintext-only'],
-.v-field__input input,
-.v-field__input textarea {
+[contenteditable='plaintext-only'] {
   caret-color: auto;
 }

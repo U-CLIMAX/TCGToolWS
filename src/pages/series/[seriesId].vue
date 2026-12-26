@@ -17,7 +17,7 @@
               :icon="filterIcon"
               variant="text"
               size="small"
-              v-ui-tooltip:bottom="{
+              v-tooltip:bottom="{
                 text: isFilterOpen ? '关闭筛选' : '开启筛选',
                 disabled: isTouch,
               }"
@@ -75,7 +75,7 @@
               :icon="isTableModeActive ? 'i-mdi:grid' : 'i-mdi:grid-large'"
               variant="text"
               size="small"
-              v-ui-tooltip:bottom="{
+              v-tooltip:bottom="{
                 text: isTableModeActive ? '切换预设模式' : '切换紧凑模式',
                 disabled: isTouch,
               }"
@@ -93,7 +93,7 @@
                 :icon="isCardDeckOpen ? 'i-mdi:cards' : 'i-mdi:cards-outline'"
                 variant="text"
                 size="small"
-                v-ui-tooltip:bottom="{
+                v-tooltip:bottom="{
                   text: isCardDeckOpen ? '隐藏卡组' : '检视卡组',
                   disabled: isTouch,
                 }"

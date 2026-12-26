@@ -3,8 +3,7 @@ import { defineConfig, presetIcons, presetWind3 } from 'unocss'
 export default defineConfig({
   presets: [
     presetWind3({
-      // Disabled during Stages 1-6 to avoid clobbering unmigrated Vuetify styles.
-      // Minimal explicit reset (_reset.css) is activated in Stage 7.
+      // Explicit minimal reset is managed in src/assets/styles/_reset.css.
       preflight: false,
     }),
     presetIcons({
@@ -34,27 +33,27 @@ export default defineConfig({
       'circle': '50%',
     },
     colors: {
-      // Semantic theme tokens backed by RGB CSS variables (_tokens.css)
-      'background': 'rgb(var(--ui-background) / <alpha-value>)',
-      'surface': 'rgb(var(--ui-surface) / <alpha-value>)',
-      'on-surface': 'rgb(var(--ui-on-surface) / <alpha-value>)',
-      'surface-bright': 'rgb(var(--ui-surface-bright) / <alpha-value>)',
-      'surface-light': 'rgb(var(--ui-surface-light) / <alpha-value>)',
-      'surface-variant': 'rgb(var(--ui-surface-variant) / <alpha-value>)',
-      'on-surface-variant': 'rgb(var(--ui-on-surface-variant) / <alpha-value>)',
-      'primary': 'rgb(var(--ui-primary) / <alpha-value>)',
-      'primary-darken-1': 'rgb(var(--ui-primary-darken-1) / <alpha-value>)',
-      'secondary': 'rgb(var(--ui-secondary) / <alpha-value>)',
-      'secondary-darken-1': 'rgb(var(--ui-secondary-darken-1) / <alpha-value>)',
-      'error': 'rgb(var(--ui-error) / <alpha-value>)',
-      'info': 'rgb(var(--ui-info) / <alpha-value>)',
-      'success': 'rgb(var(--ui-success) / <alpha-value>)',
-      'warning': 'rgb(var(--ui-warning) / <alpha-value>)',
-      'default': 'rgb(var(--ui-default) / <alpha-value>)',
-      'ws-rose': 'rgb(var(--ui-ws-rose) / <alpha-value>)',
-      'ws-cn': 'rgb(var(--ui-ws-cn) / <alpha-value>)',
-      'grey-btn': 'rgb(var(--ui-grey-btn) / <alpha-value>)',
-      'currency': 'rgb(var(--ui-currency) / <alpha-value>)',
+      // Semantic theme tokens backed by comma-separated RGB CSS variables (_tokens.css)
+      'background': 'rgba(var(--ui-background), <alpha-value>)',
+      'surface': 'rgba(var(--ui-surface), <alpha-value>)',
+      'on-surface': 'rgba(var(--ui-on-surface), <alpha-value>)',
+      'surface-bright': 'rgba(var(--ui-surface-bright), <alpha-value>)',
+      'surface-light': 'rgba(var(--ui-surface-light), <alpha-value>)',
+      'surface-variant': 'rgba(var(--ui-surface-variant), <alpha-value>)',
+      'on-surface-variant': 'rgba(var(--ui-on-surface-variant), <alpha-value>)',
+      'primary': 'rgba(var(--ui-primary), <alpha-value>)',
+      'primary-darken-1': 'rgba(var(--ui-primary-darken-1), <alpha-value>)',
+      'secondary': 'rgba(var(--ui-secondary), <alpha-value>)',
+      'secondary-darken-1': 'rgba(var(--ui-secondary-darken-1), <alpha-value>)',
+      'error': 'rgba(var(--ui-error), <alpha-value>)',
+      'info': 'rgba(var(--ui-info), <alpha-value>)',
+      'success': 'rgba(var(--ui-success), <alpha-value>)',
+      'warning': 'rgba(var(--ui-warning), <alpha-value>)',
+      'default': 'rgba(var(--ui-default), <alpha-value>)',
+      'ws-rose': 'rgba(var(--ui-ws-rose), <alpha-value>)',
+      'ws-cn': 'rgba(var(--ui-ws-cn), <alpha-value>)',
+      'grey-btn': 'rgba(var(--ui-grey-btn), <alpha-value>)',
+      'currency': 'rgba(var(--ui-currency), <alpha-value>)',
 
       // Exact Material palette shades used across the codebase
       'amber': '#ffc107',
@@ -140,8 +139,5 @@ export default defineConfig({
       'border border-solid border-[rgba(var(--ui-border-color),var(--ui-border-opacity))]',
     'ui-focus-ring':
       'focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1',
-  },
-  content: {
-    filesystem: ['./node_modules/vuetify/lib/iconsets/mdi-unocss.js'],
   },
 })

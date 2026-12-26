@@ -89,7 +89,7 @@
 
                   <div class="col-span-12 md:col-span-6 lg:col-span-5 flex items-center gap-2">
                     <UiBtn
-                      v-ui-tooltip:bottom="{
+                      v-tooltip:bottom="{
                         text: localFilters.hasArticle ? '显示全部卡组' : '仅显示有文章/视频的卡组',
                         disabled: isTouch,
                       }"
@@ -106,7 +106,7 @@
                     />
 
                     <UiBtn
-                      v-ui-tooltip:bottom="{
+                      v-tooltip:bottom="{
                         text: isAdvancedFilterOpen ? '显示全部卡组' : '仅显示上位卡组',
                         disabled: isTouch,
                       }"

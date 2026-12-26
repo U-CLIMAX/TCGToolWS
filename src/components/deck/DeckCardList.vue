@@ -111,7 +111,7 @@
                     'diff-increased': item.diffStatus === 'increased',
                     'diff-decreased': item.diffStatus === 'decreased',
                   }"
-                  v-ui-tooltip:top-center="{ text: item.id, disabled: isTouch }"
+                  v-tooltip:top-center="{ text: item.id, disabled: isTouch }"
                   @click="$emit('card-click', item)"
                 >
                   <div

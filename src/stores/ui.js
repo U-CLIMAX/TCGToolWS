@@ -56,14 +56,6 @@ export const useUIStore = defineStore(
       return classes.join(' ')
     })
 
-    /**
-     * Computed properties for menu configuration based on background state (legacy Vuetify bridge)
-     */
-    const menuProps = computed(() => ({
-      contentClass: menuClass.value,
-      offset: 3,
-    }))
-
     // --- Actions ---
 
     /**
@@ -288,7 +280,6 @@ export const useUIStore = defineStore(
       clearBackgroundImage,
       restoreBackgroundImage,
       menuClass,
-      menuProps,
     }
   },
   {

@@ -14,10 +14,10 @@
   background-repeat: no-repeat;
 }
 
-.v-theme--light .app-vfx-background {
+[data-theme='light'] .app-vfx-background {
   background-image: url('@/assets/ui/vfx-white.webp');
 }
 
-.v-theme--dark .app-vfx-background {
+[data-theme='dark'] .app-vfx-background {
   background-image: url('@/assets/ui/vfx-black.webp');
 }

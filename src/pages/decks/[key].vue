@@ -19,7 +19,7 @@
             >
               <template v-if="smAndUp">
                 <UiBtn
-                  v-ui-tooltip:bottom="{ text: '汇出卡组', disabled: isTouch }"
+                  v-tooltip:bottom="{ text: '汇出卡组', disabled: isTouch }"
                   icon="i-mdi:export-variant"
                   variant="text"
                   size="small"
@@ -53,14 +53,14 @@
                 </UiMenu>
                 <UiBtn
                   v-if="deckStore.localDecks[deckKey]"
-                  v-ui-tooltip:bottom="{ text: '上传至云端', disabled: isTouch }"
+                  v-tooltip:bottom="{ text: '上传至云端', disabled: isTouch }"
                   icon="i-mdi:cloud-upload-outline"
                   variant="text"
                   size="small"
                   @click="handleUploadToCloud"
                 />
                 <UiBtn
-                  v-ui-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
+                  v-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
                   icon="i-mdi:link-variant"
                   variant="text"
                   size="small"
@@ -68,7 +68,7 @@
                   @click="handleCopyDeckKey"
                 />
                 <UiBtn
-                  v-ui-tooltip:bottom="{ text: '编辑卡组', disabled: isTouch }"
+                  v-tooltip:bottom="{ text: '编辑卡组', disabled: isTouch }"
                   icon="i-mdi:pencil"
                   variant="text"
                   size="small"
@@ -76,7 +76,7 @@
                 />
                 <UiBtn
                   v-if="userRole !== 0"
-                  v-ui-tooltip:bottom="{ text: '起手模拟', disabled: isTouch }"
+                  v-tooltip:bottom="{ text: '起手模拟', disabled: isTouch }"
                   icon="i-mdi:dice-multiple"
                   variant="text"
                   size="small"
@@ -84,7 +84,7 @@
                 />
                 <UiBtn
                   v-if="userRole !== 0 && !isLocalDeck"
-                  v-ui-tooltip:bottom="{ text: '卡组历史', disabled: isTouch }"
+                  v-tooltip:bottom="{ text: '卡组历史', disabled: isTouch }"
                   icon="i-mdi:history"
                   variant="text"
                   size="small"
@@ -166,7 +166,7 @@
               <template v-if="smAndUp">
                 <UiBtn
                   v-if="!isViewingHistory && isEditing && deckStore.editingDeckKey"
-                  v-ui-tooltip:bottom="{
+                  v-tooltip:bottom="{
                     text: showDifferences ? '隐藏差异' : '显示差异',
                     disabled: isTouch,
                   }"
@@ -179,7 +179,7 @@
                 />
                 <UiBtn
                   v-if="authStore.isOnline"
-                  v-ui-tooltip:bottom="{
+                  v-tooltip:bottom="{
                     text: uiStore.showCardPrices ? '隐藏价格' : '显示价格',
                     disabled: isTouch,
                   }"
@@ -189,7 +189,7 @@
                   @click="uiStore.showCardPrices = !uiStore.showCardPrices"
                 />
                 <UiBtn
-                  v-ui-tooltip:bottom="{
+                  v-tooltip:bottom="{
                     text: uiStore.showStatsDashboard ? '隐藏统计' : '显示统计',
                     disabled: isTouch,
                   }"

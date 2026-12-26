@@ -2,8 +2,6 @@ import { createApp } from 'vue'
 import { createHead } from '@unhead/vue/client'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
-import { createVuetify } from 'vuetify'
-import { aliases, mdi } from 'vuetify/iconsets/mdi-unocss'
 
 import App from './App.vue'
 import router from './router'
@@ -14,12 +12,11 @@ import { isTauri } from '@/utils/isTauri'
 import { IS_TAURI_BUILD } from '@/utils/assetUrl'
 import { initLocalRemoteData } from '@/utils/remoteData'
 import { initPwaInstallListener } from '@/composables/usePwaInstall'
-import { initAppTheme, registerVuetifyThemeBridge } from '@/composables/useTheme'
+import { initAppTheme } from '@/composables/useTheme'
 import { tooltipDirective } from '@/directives/tooltip'
 
 import 'virtual:uno.css'
 import '@/assets/styles/main.css'
-import 'vuetify/styles'
 
 const bootstrap = async () => {
   // Web 端專屬監聽與 PWA 註冊
@@ -64,57 +61,19 @@ const bootstrap = async () => {
   pinia.use(piniaVersioningPlugin)
   pinia.use(piniaPluginPersistedstate)
 
-  // 3. 配置 Vuetify
-  const vuetify = createVuetify({
-    icons: {
-      defaultSet: 'mdi',
-      aliases,
-      sets: {
-        mdi,
-      },
-    },
-    theme: {
-      defaultTheme: 'dark',
-      themes: {
-        light: {
-          colors: {
-            'default': '#EEEEEE',
-            'ws-rose': '#e85a6a',
-            'ws-cn': '#52CFCF',
-            'grey-btn': '#455A64',
-            'currency': '#F6C400',
-          },
-        },
-        dark: {
-          colors: {
-            'default': '#424242',
-            'ws-rose': '#FF8391',
-            'ws-cn': '#7ae3d2',
-            'grey-btn': '#ECEFF1',
-            'currency': '#FFD54F',
-          },
-        },
-      },
-    },
-  })
-
-  // 4. 註冊所有全域外掛與指令
+  // 3. 註冊所有全域外掛與指令
   app.use(head)
   app.use(pinia)
   app.use(router)
-  app.use(vuetify)
-  app.directive('ui-tooltip', tooltipDirective)
+  app.directive('tooltip', tooltipDirective)
 
-  // 5. 初始化 UI Store 與主題同步（階段 1-6 與 Vuetify 並存）
+  // 4. 初始化 UI Store 與主題同步
   const uiStore = useUIStore()
-  registerVuetifyThemeBridge((themeName) => {
-    vuetify.theme.change(themeName)
-  })
   initAppTheme(uiStore.theme)
   uiStore.setLoading(false)
   uiStore.restoreBackgroundImage()
 
-  // 6. 掛載應用
+  // 5. 掛載應用
   app.mount('#app')
 }
 

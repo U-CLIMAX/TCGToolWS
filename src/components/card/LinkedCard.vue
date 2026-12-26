@@ -1,7 +1,7 @@
 <template>
   <div
     class="linked-card rounded-lg"
-    v-ui-tooltip:top-center="{
+    v-tooltip:top-center="{
       text: card.name,
       disabled: isTouch,
     }"

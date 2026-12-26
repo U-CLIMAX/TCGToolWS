@@ -1,5 +1,5 @@
 .rwd-text-wapper {
-  background: rgb(var(--v-theme-surface));
+  background: rgb(var(--ui-surface));
   border-radius: clamp(0.6rem, 2.5vw, 1.5rem);
   display: flex;
   justify-content: center;
@@ -8,11 +8,7 @@
 }
 
 .glass_wapper {
-  background: linear-gradient(
-    135deg,
-    rgba(var(--v-theme-surface), 0.7),
-    rgba(var(--v-theme-surface), 0.3)
-  );
+  background: linear-gradient(135deg, rgba(var(--ui-surface), 0.7), rgba(var(--ui-surface), 0.3));
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -24,7 +20,7 @@
 .rwd-text {
   font-size: clamp(1.5rem, 4vw, 2.5rem);
   font-weight: bold;
-  color: rgba(var(--v-theme-on-surface), 0.45);
+  color: rgba(var(--ui-on-surface), 0.45);
   line-height: 1.2 !important;
 }
 

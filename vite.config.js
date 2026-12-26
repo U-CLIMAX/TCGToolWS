@@ -8,7 +8,6 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { visualizer } from 'rollup-plugin-visualizer'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import vue from '@vitejs/plugin-vue'
-import vuetify from 'vite-plugin-vuetify'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import svgLoader from 'vite-svg-loader'
 import lqip from 'vite-plugin-lqip'
@@ -123,11 +122,6 @@ export default defineConfig(({ mode }) => {
         exclude: isTauriBuild ? ['**/open-api/**'] : [],
       }),
       vue(),
-      vuetify({
-        styles: {
-          configFile: 'src/assets/styles/libs/_vuetify.scss',
-        },
-      }),
       vueDevTools(),
       lqip(),
       svgLoader({
@@ -235,7 +229,6 @@ export default defineConfig(({ mode }) => {
           codeSplitting: {
             groups: [
               { name: 'vendor', test: /\/(?:@vue|vue|vue-router|pinia|@unhead)\//, priority: 20 },
-              { name: 'ui', test: /\/vuetify\//, priority: 10 },
             ],
           },
         },

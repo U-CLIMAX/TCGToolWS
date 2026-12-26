@@ -32,7 +32,7 @@
           </UiChip>
           <UiBtn
             v-if="deckStore.restrictionViolations.length > 0"
-            v-ui-tooltip:top-center="{ text: '卡组包含限制卡片', disabled: isTouch }"
+            v-tooltip:top-center="{ text: '卡组包含限制卡片', disabled: isTouch }"
             icon="i-mdi:alert-circle"
             variant="text"
             color="error"
@@ -40,7 +40,7 @@
             @click="isRestrictionDialogOpen = true"
           />
           <UiBtn
-            v-ui-tooltip:top-center="{ text: '前往卡组页面', disabled: isTouch }"
+            v-tooltip:top-center="{ text: '前往卡组页面', disabled: isTouch }"
             :disabled="deckStore.totalCardCount <= 0"
             icon="i-mdi:open-in-new"
             variant="text"
@@ -89,7 +89,7 @@
         </div>
         <div class="shrink-0">
           <UiBtn
-            v-ui-tooltip:top-center="{
+            v-tooltip:top-center="{
               text: priceStore.isLoading ? '价格数据加载中...' : '一键升罕',
               disabled: isTouch,
             }"

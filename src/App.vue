@@ -936,7 +936,6 @@ watch(
 #app {
   position: relative;
   isolation: isolate;
-  --v-layout-top: 50px !important;
   --ui-layout-top: 50px;
 }
 
