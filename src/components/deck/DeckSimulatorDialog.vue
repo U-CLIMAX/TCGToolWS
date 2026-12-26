@@ -911,7 +911,7 @@
               <div class="text-caption font-bold text-medium-emphasis mb-2 flex items-center gap-1">
                 <span>3. 保留策略</span>
               </div>
-              <div class="flex flex-wrap gap-2 items-stretch">
+              <div class="flex flex-wrap gap-2 items-end">
                 <UiSelect
                   v-model="newRuleForm.limitType"
                   :items="[
@@ -919,6 +919,7 @@
                     { title: '全部保留', value: 'all' },
                     { title: '全部丢弃 (保留 0 张)', value: 'none' },
                   ]"
+                  label="保留方式"
                   density="compact"
                   variant="outlined"
                   hide-details

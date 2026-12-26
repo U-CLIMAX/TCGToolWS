@@ -77,12 +77,7 @@
               工具箱
             </UiBtn>
           </template>
-          <UiList
-            v-model:opened="desktopOpenedGroups"
-            density="compact"
-            class="rounded-3md min-w-44"
-            nav
-          >
+          <UiList v-model:opened="desktopOpenedGroups" density="compact" class="rounded-3md" nav>
             <!-- Nested Search Menu -->
             <UiListGroup
               value="search"
@@ -172,7 +167,7 @@
         v-if="!isHomeRoute && smAndUp"
         class="header-progressive-blur"
         :style="{
-          '--header-height': 'calc(var(--v-layout-top) + 40px)',
+          '--header-height': 'calc(var(--ui-layout-top) + 40px)',
         }"
       />
       <div v-else-if="isHomeRoute && smAndUp" class="home-header-progressive-blur" />
@@ -256,12 +251,7 @@
               </UiBadge>
             </UiBtn>
           </template>
-          <UiList
-            v-model:opened="mobileOpenedGroups"
-            density="compact"
-            class="rounded-3md min-w-44"
-            nav
-          >
+          <UiList v-model:opened="mobileOpenedGroups" density="compact" class="rounded-3md" nav>
             <!-- Notice at top right -->
             <div class="flex justify-end">
               <UiBtn icon variant="text" size="x-small" @click="openNoticeDialog">
@@ -701,9 +691,9 @@ const mainStyle = computed(() => ({
 }))
 
 const OVERLAY_SELECTOR =
-  '.bottom-sheet-overlay, [data-ui-overlay], .v-navigation-drawer, .v-overlay, .splash-overlay, [role="dialog"]'
+  '.bottom-sheet-overlay, [data-ui-overlay], .splash-overlay, [role="dialog"]'
 const INTERACTIVE_SELECTOR =
-  'button, a, input, textarea, select, label, [role="button"], [role="tab"], [contenteditable="true"], .ui-btn, .ui-chip, .ui-list-item, .v-btn, .v-field, .v-chip, .v-list-item, .v-card--link, .cursor-pointer'
+  'button, a, input, textarea, select, label, [role="button"], [role="tab"], [contenteditable="true"], .ui-btn, .ui-chip, .ui-list-item, .cursor-pointer'
 
 const setBottomNavHidden = (hidden, watchOverflow = false) => {
   if (isBottomNavHidden.value === hidden) return
@@ -1138,6 +1128,16 @@ watch(
 
 .home-route-btn {
   background-color: transparent !important;
+}
+
+.home-route-btn :deep(.ui-btn__overlay) {
+  opacity: 0 !important;
+}
+
+@media (hover: hover) {
+  .home-route-btn:hover :deep(.ui-btn__overlay) {
+    opacity: 0.12 !important;
+  }
 }
 
 /* Premium User (Role 1) - Light Theme */

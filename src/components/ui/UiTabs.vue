@@ -1,7 +1,7 @@
 <template>
   <div
     role="tablist"
-    class="flex items-center overflow-x-auto no-scrollbar border-b border-solid border-[rgba(var(--ui-border-color),var(--ui-border-opacity))]"
+    class="flex items-center overflow-x-auto no-scrollbar border-0 border-b border-solid border-[rgba(var(--ui-border-color),var(--ui-border-opacity))]"
     :class="grow ? 'w-full' : ''"
   >
     <slot />

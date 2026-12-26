@@ -14,6 +14,7 @@
 
 <script setup>
 import { computed, provide } from 'vue'
+import { getRoundedClass } from '@/utils/uiClasses'
 
 const BTN_TOGGLE_KEY = Symbol.for('ui-btn-toggle')
 
@@ -50,7 +51,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-const roundedClass = computed(() => `rounded-${props.rounded || 'lg'}`)
+const roundedClass = computed(() => getRoundedClass(props.rounded, 'rounded-lg'))
 
 const isSelected = (val) => {
   if (props.multiple) {

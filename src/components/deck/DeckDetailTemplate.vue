@@ -4,7 +4,8 @@
     <Transition name="ui-fade">
       <div
         v-if="embedded"
-        class="header-progressive-blur rounded-3md"
+        class="header-progressive-blur"
+        :class="{ 'rounded-3md': smAndUp }"
         :style="{
           '--header-height': `${headerOffsetHeight}px`,
         }"
@@ -36,7 +37,7 @@
                   icon="i-mdi:content-save-outline"
                   color="primary"
                   :variant="smAndUp || isGallery ? 'text' : 'elevated'"
-                  :size="smAndUp ? 'small' : 'default'"
+                  :density="smAndUp ? 'compact' : 'default'"
                   :disabled="!deck"
                   @click="openSaveDialog"
                 />
@@ -44,7 +45,7 @@
                   v-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
                   icon="i-mdi:link-variant"
                   :variant="smAndUp || isGallery ? 'text' : 'elevated'"
-                  :size="smAndUp ? 'small' : 'default'"
+                  :density="smAndUp ? 'compact' : 'default'"
                   :disabled="!deck || !deckKey"
                   @click="handleCopyDeckKey"
                 />
@@ -54,7 +55,7 @@
                   v-tooltip:bottom="{ text: '储存卡组', disabled: isTouch }"
                   icon="i-mdi:content-save-outline"
                   variant="text"
-                  size="small"
+                  density="compact"
                   :disabled="!deck"
                   @click="openSaveDialog"
                 />
@@ -62,7 +63,7 @@
                   v-tooltip:bottom="{ text: '汇出卡组', disabled: isTouch }"
                   icon="i-mdi:export-variant"
                   variant="text"
-                  size="small"
+                  density="compact"
                   :disabled="!deck"
                   @click="openExportDialog"
                 />
@@ -70,7 +71,7 @@
                   v-tooltip:bottom="{ text: '复制分享链接', disabled: isTouch }"
                   icon="i-mdi:link"
                   variant="text"
-                  size="small"
+                  density="compact"
                   :disabled="!deck || !deckKey"
                   @click="handleShareCard"
                 />
@@ -78,7 +79,7 @@
                   v-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
                   icon="i-mdi:link-variant"
                   variant="text"
-                  size="small"
+                  density="compact"
                   :disabled="!deck || !deckKey"
                   @click="handleCopyDeckKey"
                 />
@@ -87,7 +88,7 @@
                   v-tooltip:bottom="{ text: '起手模拟', disabled: isTouch }"
                   icon="i-mdi:dice-multiple"
                   variant="text"
-                  size="small"
+                  density="compact"
                   :disabled="!deck"
                   @click="isSimulatorDialogVisible = true"
                 />
@@ -141,7 +142,7 @@
                   v-tooltip:bottom="{ text: '前往分享页面', disabled: isTouch }"
                   icon="i-mdi:open-in-new"
                   variant="text"
-                  size="small"
+                  density="compact"
                   :to="deckKey ? { name: 'ShareDeckDetail', params: { key: deckKey } } : undefined"
                   :disabled="!deckKey"
                 />
@@ -175,7 +176,10 @@
 
         <div
           class="h-full overflow-y-auto themed-scrollbar relative"
-          :class="{ 'gallery-content--hidden': isTauri && !smAndUp && isModalVisible }"
+          :class="{
+            'bg-surface': embedded && !uiStore.backgroundImage,
+            'gallery-content--hidden': isTauri && !smAndUp && isModalVisible,
+          }"
           :style="{
             'paddingTop': `${headerOffsetHeight}px`,
             '--sb-margin-top': `${headerOffsetHeight - 18}px`,

@@ -6,7 +6,7 @@
         'gallery-content--hidden': isTauri && !smAndUp && isModalVisible,
       }"
     >
-      <Transition name="ui-fab">
+      <Transition name="ui-fab" mode="out-in">
         <DeckStatsDashboard
           v-if="
             route.name !== 'DecksGallery' && (uiStore.showStatsDashboard || shouldForceElementsOpen)

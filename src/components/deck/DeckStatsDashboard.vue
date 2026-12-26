@@ -16,7 +16,7 @@
             :gap="2"
             :inner-cut="70"
             item-key="id"
-            rounded
+            :rounded="2"
             :size="250"
             reveal
           >
@@ -28,19 +28,16 @@
                 <div class="text-disabled text-body-2 mt-1">张卡</div>
               </div>
             </template>
-            <template #legend="{ items, toggle, isActive }">
+            <template #legend="{ items }">
               <UiList class="bg-transparent" density="compact">
                 <UiListItem
                   v-for="item in items"
                   :key="item.key"
-                  link
-                  class="px-2 my-0.5 gap-4"
-                  :class="{ 'opacity-40': !isActive(item) }"
+                  class="px-2 my-1 gap-6"
                   rounded="lg"
-                  @click="toggle(item)"
                 >
                   <template #prepend>
-                    <UiAvatar :color="item.color" :size="20" rounded="circle" />
+                    <UiAvatar :color="item.color" :size="20" class="mr-3" rounded="circle" />
                   </template>
                   <span>{{ item.title }}</span>
                   <template #append>
@@ -92,7 +89,7 @@
             :gap="2"
             :inner-cut="70"
             item-key="id"
-            rounded
+            :rounded="2"
             :size="200"
             reveal
           >
@@ -104,16 +101,14 @@
                 <div class="text-disabled text-body-2 mt-1">张卡</div>
               </div>
             </template>
-            <template #legend="{ items, toggle, isActive }">
+            <template #legend="{ items }">
               <UiList class="bg-transparent" density="compact">
                 <UiListItem
                   v-for="item in items"
                   :key="item.key"
-                  :class="['px-2 my-0.5 gap-6', { 'opacity-40': !isActive(item) }]"
+                  class="px-2 my-0.5 gap-6"
                   :title="item.title"
                   rounded="lg"
-                  link
-                  @click="toggle(item)"
                 >
                   <template #prepend>
                     <UiAvatar :color="item.color" :size="20" rounded="circle" />

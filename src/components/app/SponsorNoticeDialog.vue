@@ -264,7 +264,7 @@ const handleCopyUrl = async () => {
 }
 
 /* Apple HIG Semantic Tokens — Dark (Elevated Sheet) */
-:global([data-theme='dark']) .hig-sheet {
+[data-theme='dark'] .hig-sheet {
   --hig-bg: #1c1c1e;
   --hig-bg-grouped: #2c2c2e;
   --hig-fill: rgba(120, 120, 128, 0.24);

@@ -6,14 +6,14 @@
 /* Chrome / Edge / Safari */
 .themed-scrollbar::-webkit-scrollbar,
 .themed-scrollbar textarea::-webkit-scrollbar,
-.themed-scrollbar .v-list::-webkit-scrollbar {
+.themed-scrollbar .ui-list::-webkit-scrollbar {
   width: var(--sb-size);
   height: var(--sb-size);
 }
 
 .themed-scrollbar::-webkit-scrollbar-track,
 .themed-scrollbar textarea::-webkit-scrollbar-track,
-.themed-scrollbar .v-list::-webkit-scrollbar-track {
+.themed-scrollbar .ui-list::-webkit-scrollbar-track {
   background: var(--sb-track-color);
   border-radius: 10px;
   margin-top: var(--sb-margin-top, 0px);
@@ -21,7 +21,7 @@
 
 .themed-scrollbar::-webkit-scrollbar-thumb,
 .themed-scrollbar textarea::-webkit-scrollbar-thumb,
-.themed-scrollbar .v-list::-webkit-scrollbar-thumb {
+.themed-scrollbar .ui-list::-webkit-scrollbar-thumb {
   background: var(--sb-thumb-color);
   border-radius: 10px;
 }
@@ -30,7 +30,7 @@
 @supports selector(:-moz-window-inactive) {
   .themed-scrollbar,
   .themed-scrollbar textarea,
-  .themed-scrollbar .v-list {
+  .themed-scrollbar .ui-list {
     scrollbar-width: thin;
     scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
   }
@@ -40,14 +40,14 @@
 @media (max-width: 600px) {
   /* Chrome / Edge / Safari */
   .themed-scrollbar::-webkit-scrollbar,
-  .themed-scrollbar .v-list::-webkit-scrollbar {
+  .themed-scrollbar .ui-list::-webkit-scrollbar {
     display: none;
   }
 
   /* Firefox */
   @supports selector(:-moz-window-inactive) {
     .themed-scrollbar,
-    .themed-scrollbar .v-list {
+    .themed-scrollbar .ui-list {
       scrollbar-width: none;
     }
   }

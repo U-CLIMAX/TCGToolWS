@@ -2,8 +2,10 @@
   <div class="flex flex-col">
     <slot name="activator" :props="activatorProps" :is-open="isOpen" />
     <div class="ui-expand" :class="{ 'ui-expand--open': isOpen }">
-      <div class="pl-4 flex flex-col gap-0.5">
-        <slot />
+      <div class="overflow-hidden min-h-0">
+        <div class="pl-5 pt-0.5 flex flex-col gap-0.5">
+          <slot />
+        </div>
       </div>
     </div>
   </div>
@@ -52,5 +54,6 @@ const activatorProps = computed(() => ({
   onClick: toggle,
   appendIcon: isOpen.value ? props.collapseIcon : props.expandIcon,
   link: true,
+  plainActive: true,
 }))
 </script>

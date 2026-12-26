@@ -62,26 +62,27 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="w-full sm:w-auto sm:min-w-[260px]">
+            <div class="grid grid-cols-12 items-center gap-2">
+              <div class="col-span-12 sm:col-span-5 md:col-span-3 xl:col-span-2">
                 <div
-                  class="flex items-center border-2 border-solid border-primary rounded-pill p-1.5"
+                  class="flex items-center border-2 border-solid border-[rgba(var(--ui-primary),var(--ui-border-opacity))] rounded-pill p-2"
                 >
-                  <div class="flex items-center px-4 shrink-0 gap-1.5">
+                  <div class="flex items-center px-6 shrink-0 gap-2">
                     <UiIcon
                       icon="i-mdi:map-marker-outline"
-                      :size="18"
+                      :size="20"
                       class="text-medium-emphasis"
                     />
                     <span class="text-body-1 text-medium-emphasis">省市</span>
                   </div>
 
-                  <div class="flex-1 min-w-[120px] community-province-wrap">
+                  <div class="flex-1 min-w-0">
                     <UiCombobox
                       v-model="filters.province"
                       :items="provinces"
                       placeholder="全国"
-                      variant="solo-filled"
+                      variant="solo"
+                      bg-color="primary"
                       rounded="pill"
                       density="compact"
                       hide-details
@@ -93,12 +94,13 @@
                 </div>
               </div>
 
-              <div class="w-full sm:w-44">
+              <div class="col-span-12 sm:col-span-3 md:col-span-2 xl:col-span-1">
                 <UiCombobox
                   v-model="filters.city"
                   :items="cities"
                   placeholder="城市"
                   variant="solo-filled"
+                  :bg-color="isDark ? 'grey-lighten-2' : 'grey-lighten-3'"
                   rounded="pill"
                   density="compact"
                   hide-details
@@ -109,12 +111,13 @@
                 />
               </div>
 
-              <div class="w-full sm:w-44">
+              <div class="col-span-12 sm:col-span-3 md:col-span-2 xl:col-span-1">
                 <UiCombobox
                   v-model="filters.district"
                   :items="districts"
                   placeholder="区域"
                   variant="solo-filled"
+                  :bg-color="isDark ? 'grey-lighten-4' : 'grey-lighten-3'"
                   rounded="pill"
                   density="compact"
                   hide-details

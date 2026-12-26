@@ -1,7 +1,7 @@
 <template>
   <component
     :is="tag"
-    class="ui-card relative flex flex-col overflow-hidden text-high-emphasis transition-shadow duration-150"
+    class="ui-card flex flex-col overflow-hidden text-high-emphasis"
     :class="[surfaceClass, roundedClass, elevationClass]"
     :style="cardStyle"
   >
@@ -32,6 +32,7 @@
 <script setup>
 import { computed } from 'vue'
 import { resolveColor } from '@/utils/colorPalette'
+import { getElevationClass, getRoundedClass } from '@/utils/uiClasses'
 
 const props = defineProps({
   tag: {
@@ -48,7 +49,7 @@ const props = defineProps({
   },
   rounded: {
     type: String,
-    default: 'lg',
+    default: '',
   },
   elevation: {
     type: [Number, String],
@@ -70,17 +71,11 @@ const surfaceClass = computed(() => {
   return 'bg-surface'
 })
 
-const roundedClass = computed(() => {
-  if (!props.rounded) return 'rounded-lg'
-  if (props.rounded === '0') return 'rounded-none'
-  return `rounded-${props.rounded}`
-})
+const roundedClass = computed(() => getRoundedClass(props.rounded, ''))
 
-const elevationClass = computed(() => {
-  if (props.elevation !== undefined) return `elevation-${props.elevation}`
-  if (props.variant === 'elevated') return 'elevation-2'
-  return ''
-})
+const elevationClass = computed(() =>
+  getElevationClass(props.elevation, props.variant === 'elevated' ? 'elevation-2' : '')
+)
 
 const cardStyle = computed(() => {
   if (!props.color) return undefined
@@ -96,3 +91,11 @@ const cardStyle = computed(() => {
   return { backgroundColor: resolveColor(props.color) }
 })
 </script>
+
+<style>
+:where(.ui-card) {
+  position: relative;
+  border-radius: 16px;
+  transition: box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+</style>

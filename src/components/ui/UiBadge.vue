@@ -4,7 +4,7 @@
     <span
       v-if="modelValue"
       class="absolute z-1 inline-flex items-center justify-center rounded-pill pointer-events-none font-bold leading-none"
-      :class="dot ? 'w-2 h-2' : 'min-w-4.5 h-4.5 px-1 text-[10px]'"
+      :class="dot ? 'w-2 h-2' : 'min-w-5 h-5 px-1 text-[11px]'"
       :style="badgeStyle"
     >
       <template v-if="!dot">{{ content }}</template>
@@ -43,10 +43,13 @@ const props = defineProps({
   },
 })
 
-const badgeStyle = computed(() => ({
-  top: `${Number(props.offsetY) - 2}px`,
-  right: `${Number(props.offsetX) - 2}px`,
-  backgroundColor: resolveColor(props.color),
-  color: resolveOnColor(props.color),
-}))
+const badgeStyle = computed(() => {
+  const inset = props.dot ? 3 : 9
+  return {
+    top: `${Number(props.offsetY) - inset}px`,
+    right: `${Number(props.offsetX) - inset}px`,
+    backgroundColor: resolveColor(props.color),
+    color: resolveOnColor(props.color),
+  }
+})
 </script>

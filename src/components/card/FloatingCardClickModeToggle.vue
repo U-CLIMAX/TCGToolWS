@@ -10,7 +10,7 @@
       @touchstart.stop="startDrag"
       @mousedown.stop="startDrag"
     >
-      <UiIcon icon="i-mdi:drag-vertical" size="small" class="text-medium-emphasis mx-1" />
+      <UiIcon icon="i-mdi:drag-vertical" :size="16" class="text-medium-emphasis mx-1" />
     </div>
     <UiBtnToggle
       v-model="uiStore.cardClickMode"
@@ -21,20 +21,25 @@
       mandatory
       class="toggle-wrapper"
     >
-      <UiBtn variant="text" value="remove" rounded="0" class="px-4 min-w-0">
-        <UiIcon icon="i-mdi:minus" style="transform: rotate(-90deg)" />
+      <UiBtn variant="text" density="compact" value="remove" rounded="0" class="px-3.5 min-w-0">
+        <UiIcon icon="i-mdi:minus" :size="18" style="transform: rotate(-90deg)" />
       </UiBtn>
-      <UiBtn variant="text" value="none" rounded="0" class="px-4 min-w-0">
-        <UiIcon icon="i-mdi:cursor-default-click-outline" style="transform: rotate(-90deg)" />
+      <UiBtn variant="text" density="compact" value="none" rounded="0" class="px-3.5 min-w-0">
+        <UiIcon
+          icon="i-mdi:cursor-default-click-outline"
+          :size="18"
+          style="transform: rotate(-90deg)"
+        />
       </UiBtn>
       <UiBtn
         variant="text"
+        density="compact"
         value="add"
         rounded="0"
-        class="px-4 min-w-0"
+        class="px-3.5 min-w-0"
         :disabled="deckStore.totalCardCount >= 50 && userRole === 0"
       >
-        <UiIcon icon="i-mdi:plus" />
+        <UiIcon icon="i-mdi:plus" :size="18" />
       </UiBtn>
     </UiBtnToggle>
   </div>

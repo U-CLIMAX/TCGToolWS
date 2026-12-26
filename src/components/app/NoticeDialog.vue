@@ -72,29 +72,29 @@
               >
                 重要
               </UiChip>
+              <span class="text-caption text-disabled whitespace-nowrap ml-auto shrink-0">{{
+                formatDate(notice.updated_at)
+              }}</span>
             </div>
 
-            <div class="text-caption text-medium-emphasis text-truncate-2 line-height-1-4">
-              {{ notice.content }}
-            </div>
-
-            <template #append>
-              <div class="flex flex-col items-end gap-2">
-                <span class="text-caption text-disabled whitespace-nowrap">{{
-                  formatDate(notice.updated_at)
-                }}</span>
-                <UiBtn
-                  v-if="isAdmin"
-                  icon="i-mdi:trash-can-outline"
-                  variant="text"
-                  size="x-small"
-                  color="error"
-                  rounded="lg"
-                  class="delete-btn"
-                  @click.stop="handleDelete(notice.id)"
-                />
+            <div class="flex items-start gap-2">
+              <div
+                class="text-caption text-medium-emphasis text-truncate-2 line-height-1-4 flex-1 min-w-0"
+              >
+                {{ notice.content }}
               </div>
-            </template>
+              <UiBtn
+                v-if="isAdmin"
+                icon="i-mdi:trash-can-outline"
+                variant="text"
+                density="compact"
+                size="x-small"
+                color="error"
+                rounded="lg"
+                class="delete-btn shrink-0"
+                @click.stop="handleDelete(notice.id)"
+              />
+            </div>
           </UiListItem>
         </template>
         <div v-else class="flex flex-col items-center justify-center py-12 px-6 text-center">
@@ -315,7 +315,7 @@ defineExpose({
 
 .notice-indicator {
   position: absolute;
-  left: -12px;
+  left: -20px;
   width: 4px;
   height: 0;
   background-color: rgb(var(--ui-primary));

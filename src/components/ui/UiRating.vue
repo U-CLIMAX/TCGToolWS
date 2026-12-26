@@ -40,6 +40,7 @@ const SIZE_MAP = {
   'small': 20,
   'default': 24,
   'large': 32,
+  'x-large': 36,
 }
 
 const props = defineProps({
@@ -52,6 +53,10 @@ const props = defineProps({
     default: 5,
   },
   readonly: {
+    type: Boolean,
+    default: false,
+  },
+  clearable: {
     type: Boolean,
     default: false,
   },
@@ -86,7 +91,9 @@ const activeValue = computed(() =>
   hoverValue.value > 0 ? hoverValue.value : props.modelValue || 0
 )
 const activeColor = computed(() => resolveColor(props.activeColor || props.color) || '#ffc107')
-const inactiveColor = 'rgba(var(--ui-on-surface), 0.28)'
+const inactiveColor = computed(
+  () => resolveColor(props.color) || 'rgba(var(--ui-on-surface), 0.38)'
+)
 
 const starIcon = (star) => {
   if (activeValue.value >= star) return 'i-mdi:star'
@@ -95,6 +102,9 @@ const starIcon = (star) => {
 }
 
 const onSelect = (star) => {
-  if (!props.readonly) emit('update:modelValue', star)
+  if (props.readonly) return
+  const next = props.clearable && props.modelValue === star ? 0 : star
+  hoverValue.value = 0
+  emit('update:modelValue', next)
 }
 </script>

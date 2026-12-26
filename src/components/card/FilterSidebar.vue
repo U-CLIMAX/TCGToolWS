@@ -31,12 +31,12 @@
             @click="filterStore.resetFilters()"
           />
         </div>
-        <div class="flex gap-1.5 items-end">
+        <div class="flex gap-1 items-center min-w-0">
           <UiCombobox
             v-model="filterStore.keyword"
-            class="flex-1 font-light"
-            :label="`关键字 (${filterStore.searchMode === 'fuzzy' ? '模糊搜索' : '精准搜索'})`"
-            placeholder="卡号、卡名、效果"
+            class="flex-1 min-w-0 font-light"
+            variant="underlined"
+            :placeholder="`关键字 (${filterStore.searchMode === 'fuzzy' ? '模糊搜索' : '精准搜索'})`"
             :items="allKeywords"
             creatable
             density="compact"
@@ -75,9 +75,9 @@
 
           <UiBtn
             icon
-            size="small"
+            size="x-small"
             variant="text"
-            class="mb-0.5 shrink-0"
+            class="shrink-0"
             :color="
               filterStore.searchMode === 'fuzzy' ? 'orange-lighten-2' : 'light-blue-lighten-2'
             "

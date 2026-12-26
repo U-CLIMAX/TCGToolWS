@@ -46,7 +46,13 @@
     <!-- Bottom Row: User Rating -->
     <div class="flex flex-col items-center mt-3 w-full">
       <div class="text-caption text-medium-emphasis">您的评分</div>
-      <UiRating v-model="myRating" color="amber" :size="32" @update:model-value="handleRate" />
+      <UiRating
+        v-model="myRating"
+        color="amber"
+        clearable
+        size="x-large"
+        @update:model-value="handleRate"
+      />
     </div>
   </div>
 </template>

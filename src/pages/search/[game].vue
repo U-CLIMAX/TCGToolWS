@@ -13,7 +13,7 @@
             <UiBtn
               v-if="smAndUp"
               :icon="searchIcon"
-              size="small"
+              density="compact"
               variant="text"
               :disabled="globalSearchStore.isLoading"
               v-tooltip:bottom="{
@@ -25,7 +25,7 @@
             <UiBtn
               v-if="smAndUp"
               icon="i-mdi:camera-outline"
-              size="small"
+              density="compact"
               variant="text"
               :disabled="globalSearchStore.isLoading"
               v-tooltip:bottom="{ text: '扫卡识别', disabled: isTouch }"
@@ -66,7 +66,7 @@
             <UiBtn
               v-if="smAndUp"
               :icon="isTableModeActive ? 'i-mdi:grid' : 'i-mdi:grid-large'"
-              size="small"
+              density="compact"
               variant="text"
               :disabled="globalSearchStore.isLoading"
               v-tooltip:bottom="{
@@ -208,9 +208,15 @@ useHead({
     },
   ],
 })
+const GAME_COLOR_CLASS_MAP = {
+  'primary': 'text-primary',
+  'ws-rose': 'text-ws-rose',
+  'ws-cn': 'text-ws-cn',
+}
+
 const gameColorClass = computed(() => {
   const color = GAME_TYPE_OPTIONS.find((opt) => opt.value === game.value)?.color
-  return color ? `text-${color}` : ''
+  return GAME_COLOR_CLASS_MAP[color] || ''
 })
 
 const globalSearchStore = useGlobalSearchStore()

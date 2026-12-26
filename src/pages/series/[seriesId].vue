@@ -16,7 +16,7 @@
               v-if="smAndUp"
               :icon="filterIcon"
               variant="text"
-              size="small"
+              density="compact"
               v-tooltip:bottom="{
                 text: isFilterOpen ? '关闭筛选' : '开启筛选',
                 disabled: isTouch,
@@ -29,7 +29,7 @@
             <UiBtn
               icon="i-mdi:arrow-left"
               variant="text"
-              size="small"
+              density="compact"
               :to="{ name: 'SeriesCardTable' }"
               class="shrink-0"
             />
@@ -74,7 +74,7 @@
               v-if="smAndUp"
               :icon="isTableModeActive ? 'i-mdi:grid' : 'i-mdi:grid-large'"
               variant="text"
-              size="small"
+              density="compact"
               v-tooltip:bottom="{
                 text: isTableModeActive ? '切换预设模式' : '切换紧凑模式',
                 disabled: isTouch,
@@ -92,7 +92,7 @@
               <UiBtn
                 :icon="isCardDeckOpen ? 'i-mdi:cards' : 'i-mdi:cards-outline'"
                 variant="text"
-                size="small"
+                density="compact"
                 v-tooltip:bottom="{
                   text: isCardDeckOpen ? '隐藏卡组' : '检视卡组',
                   disabled: isTouch,

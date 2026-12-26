@@ -32,7 +32,11 @@ const props = defineProps({
 })
 
 const dividerColor = computed(() => {
-  if (props.color) return resolveColor(props.color)
+  if (props.color) {
+    return props.opacity !== undefined
+      ? resolveColor(props.color, Number(props.opacity))
+      : resolveColor(props.color)
+  }
   const op = props.opacity !== undefined ? props.opacity : 'var(--ui-border-opacity)'
   return `rgba(var(--ui-border-color), ${op})`
 })

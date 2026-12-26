@@ -1,27 +1,28 @@
 <template>
   <Teleport v-if="temporary" to="body">
-    <Transition :name="transition">
+    <Transition name="ui-fade">
       <div
+        v-if="modelValue && scrim"
+        class="fixed inset-0 bg-black/50"
+        :style="{ zIndex }"
+        @click="close"
+      />
+    </Transition>
+    <Transition :name="transition">
+      <aside
         v-if="modelValue"
         data-ui-overlay="drawer"
         role="dialog"
         aria-modal="true"
-        class="fixed inset-0 flex"
-        :class="location === 'right' ? 'justify-end' : 'justify-start'"
-        :style="{ zIndex }"
+        class="ui-drawer-panel fixed top-0 bottom-0 isolate h-dvh overflow-y-auto bg-surface text-high-emphasis flex flex-col"
+        :class="[
+          location === 'right' ? 'right-0 ui-drawer-panel--right' : 'left-0 ui-drawer-panel--left',
+          contentClass,
+        ]"
+        :style="[{ zIndex: zIndex + 1, width: resolvedWidth, maxWidth }, contentStyle]"
       >
-        <div class="ui-overlay-scrim fixed inset-0 bg-black/50" @click="close" />
-        <aside
-          class="ui-drawer-panel ui-overlay-panel relative z-1 h-dvh overflow-y-auto bg-surface text-high-emphasis flex flex-col"
-          :class="[
-            location === 'right' ? 'ui-drawer-panel--right' : 'ui-drawer-panel--left',
-            contentClass,
-          ]"
-          :style="[{ width: resolvedWidth, maxWidth }, contentStyle]"
-        >
-          <slot />
-        </aside>
-      </div>
+        <slot />
+      </aside>
     </Transition>
   </Teleport>
 
@@ -75,6 +76,10 @@ const props = defineProps({
   transition: {
     type: String,
     default: 'ui-drawer',
+  },
+  scrim: {
+    type: Boolean,
+    default: true,
   },
 })
 

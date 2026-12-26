@@ -164,8 +164,8 @@
         <p>我们致力于积极维护国内 ws 社区的健康环境，感谢您的理解与支持！</p>
       </div>
 
-      <div class="w-full bg-transparent p-4 mt-8">
-        <UiDivider class="mb-4 !border-white/25" />
+      <div class="max-w-full bg-transparent p-4 mt-8">
+        <UiDivider class="mb-4" color="white" :opacity="0.3" />
 
         <div v-once class="text-caption text-grey-darken-1 text-center">
           <div>

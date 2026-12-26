@@ -8,12 +8,12 @@
       {{ label }}
     </label>
     <div
-      class="relative border border-solid transition-colors duration-150"
+      class="relative flex-1 flex flex-col border border-solid transition-colors duration-150"
       :class="[
         roundedClass,
         variant === 'solo' || variant === 'solo-filled'
-          ? 'bg-[rgba(var(--ui-surface-light),0.75)]'
-          : 'bg-[rgba(var(--ui-surface),0.45)]',
+          ? 'bg-[rgba(var(--ui-on-surface),0.05)] border-transparent'
+          : 'bg-transparent',
         { 'opacity-50 pointer-events-none': disabled },
       ]"
       :style="borderStyle"
@@ -27,8 +27,8 @@
         :disabled="disabled"
         :readonly="readonly"
         :maxlength="maxlength"
-        class="block w-full bg-transparent border-0 outline-none text-high-emphasis text-sm placeholder:text-disabled px-3 py-2 leading-relaxed"
-        :class="noResize ? 'resize-none' : 'resize-y'"
+        class="block w-full bg-transparent border-0 outline-none text-high-emphasis text-sm placeholder:text-disabled px-3 py-2 leading-relaxed themed-scrollbar"
+        :class="noResize ? 'flex-1 resize-none' : 'resize-y'"
         @input="onInput"
         @focus="isFocused = true"
         @blur="onBlur"
@@ -54,6 +54,7 @@
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useFieldValidation } from '@/composables/useFormValidation'
 import { resolveColor } from '@/utils/colorPalette'
+import { getRoundedClass } from '@/utils/uiClasses'
 
 const props = defineProps({
   modelValue: {
@@ -134,7 +135,7 @@ const { errorMessage, hasError, validate, resetValidation } = useFieldValidation
   inputId
 )
 
-const roundedClass = computed(() => `rounded-${props.rounded || 'lg'}`)
+const roundedClass = computed(() => getRoundedClass(props.rounded, 'rounded-lg'))
 
 const borderStyle = computed(() => {
   if (hasError.value) return { borderColor: 'rgb(var(--ui-error))' }

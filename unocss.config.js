@@ -1,10 +1,15 @@
 import { defineConfig, presetIcons, presetWind3 } from 'unocss'
 
 export default defineConfig({
+  content: {
+    pipeline: {
+      include: [/\.(vue|html)($|\?)/, /src[\\/]utils[\\/]uiClasses\.js$/],
+    },
+  },
   presets: [
     presetWind3({
-      // Explicit minimal reset is managed in src/assets/styles/_reset.css.
-      preflight: false,
+      // Only emit --un-* CSS variable initializers for utilities actually used (no element reset).
+      preflight: 'on-demand',
     }),
     presetIcons({
       warn: true,
@@ -118,21 +123,6 @@ export default defineConfig({
     'text-medium-emphasis': 'text-[rgba(var(--ui-on-surface),var(--ui-medium-emphasis-opacity))]',
     'text-disabled': 'text-[rgba(var(--ui-on-surface),var(--ui-disabled-opacity))]',
 
-    // Material elevation shadows
-    'elevation-0': 'shadow-none',
-    'elevation-1':
-      'shadow-[0_2px_1px_-1px_rgba(0,0,0,0.2),0_1px_1px_0_rgba(0,0,0,0.14),0_1px_3px_0_rgba(0,0,0,0.12)]',
-    'elevation-2':
-      'shadow-[0_3px_1px_-2px_rgba(0,0,0,0.2),0_2px_2px_0_rgba(0,0,0,0.14),0_1px_5px_0_rgba(0,0,0,0.12)]',
-    'elevation-3':
-      'shadow-[0_3px_3px_-2px_rgba(0,0,0,0.2),0_3px_4px_0_rgba(0,0,0,0.14),0_1px_8px_0_rgba(0,0,0,0.12)]',
-    'elevation-4':
-      'shadow-[0_2px_4px_-1px_rgba(0,0,0,0.2),0_4px_5px_0_rgba(0,0,0,0.14),0_1px_10px_0_rgba(0,0,0,0.12)]',
-    'elevation-6':
-      'shadow-[0_3px_5px_-1px_rgba(0,0,0,0.2),0_6px_10px_0_rgba(0,0,0,0.14),0_1px_18px_0_rgba(0,0,0,0.12)]',
-    'elevation-8':
-      'shadow-[0_5px_5px_-3px_rgba(0,0,0,0.2),0_8px_10px_1px_rgba(0,0,0,0.14),0_3px_14px_2px_rgba(0,0,0,0.12)]',
-
     // Shared UI chrome
     'ui-surface': 'bg-surface text-high-emphasis',
     'ui-border':
@@ -140,4 +130,49 @@ export default defineConfig({
     'ui-focus-ring':
       'focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1',
   },
+  rules: [
+    ['elevation-0', { 'box-shadow': 'none' }],
+    [
+      'elevation-1',
+      {
+        'box-shadow':
+          '0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 1px 3px 0 rgba(0, 0, 0, 0.12)',
+      },
+    ],
+    [
+      'elevation-2',
+      {
+        'box-shadow':
+          '0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12)',
+      },
+    ],
+    [
+      'elevation-3',
+      {
+        'box-shadow':
+          '0 3px 3px -2px rgba(0, 0, 0, 0.2), 0 3px 4px 0 rgba(0, 0, 0, 0.14), 0 1px 8px 0 rgba(0, 0, 0, 0.12)',
+      },
+    ],
+    [
+      'elevation-4',
+      {
+        'box-shadow':
+          '0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12)',
+      },
+    ],
+    [
+      'elevation-6',
+      {
+        'box-shadow':
+          '0 3px 5px -1px rgba(0, 0, 0, 0.2), 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12)',
+      },
+    ],
+    [
+      'elevation-8',
+      {
+        'box-shadow':
+          '0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12)',
+      },
+    ],
+  ],
 })

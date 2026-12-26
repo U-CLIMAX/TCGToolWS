@@ -55,13 +55,18 @@
               </div>
 
               <div
-                class="flex items-center flex-1 min-w-0 overflow-x-auto scroll-smooth snap-x themed-scrollbar"
-                :class="smAndDown ? 'py-0 pl-1 gap-2' : 'p-2 gap-3'"
+                ref="recentScrollRef"
+                class="recent-scroll flex items-center flex-1 min-w-0 overflow-x-auto select-none"
+                :class="[
+                  smAndDown ? 'py-0 pl-1 gap-2' : 'p-2 gap-3 cursor-grab active:cursor-grabbing',
+                ]"
+                @pointerdown="onRecentPointerDown"
+                @click.capture="onRecentClickCapture"
               >
                 <div
                   v-for="item in recentlyViewed"
                   :key="item.id"
-                  class="shrink-0 snap-start"
+                  class="shrink-0"
                   :class="smAndDown ? 'my-1' : 'my-1'"
                   :style="{ width: smAndDown ? '95px' : '150px' }"
                 >
@@ -89,7 +94,7 @@
               <UiBtn
                 v-for="field in SORT_FIELDS"
                 :key="field.value"
-                size="small"
+                density="compact"
                 rounded="pill"
                 class="px-4 mx-1"
                 @click="toggleSort(field.value)"
@@ -97,6 +102,7 @@
                 <UiIcon
                   v-if="seriesSortBy === field.value"
                   size="large"
+                  class="-ml-1.5"
                   :icon="
                     seriesSortAscending ? 'i-mdi:triangle-small-up' : 'i-mdi:triangle-small-down'
                   "
@@ -118,7 +124,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { useDisplay } from '@/composables/useDisplay'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
@@ -164,6 +170,57 @@ const allSeries = Object.values(seriesMap).map((item) => ({
 
 const virtualGridRef = ref(null)
 const scrollContainer = computed(() => virtualGridRef.value?.scrollEl || null)
+
+// Drag-to-scroll for horizontal recently-viewed strip (replaces hidden scrollbar)
+const recentScrollRef = ref(null)
+let isPointerDown = false
+let isDraggingRecent = false
+let dragStartX = 0
+let dragStartScrollLeft = 0
+let suppressClickUntil = 0
+
+const onRecentPointerMove = (e) => {
+  if (!isPointerDown || !recentScrollRef.value) return
+  const dx = e.clientX - dragStartX
+  if (!isDraggingRecent && Math.abs(dx) > 5) {
+    isDraggingRecent = true
+  }
+  if (isDraggingRecent) {
+    recentScrollRef.value.scrollLeft = dragStartScrollLeft - dx
+  }
+}
+
+const stopRecentDrag = () => {
+  if (isDraggingRecent) {
+    suppressClickUntil = performance.now() + 80
+  }
+  isPointerDown = false
+  isDraggingRecent = false
+  window.removeEventListener('pointermove', onRecentPointerMove)
+  window.removeEventListener('pointerup', stopRecentDrag)
+  window.removeEventListener('pointercancel', stopRecentDrag)
+}
+
+const onRecentPointerDown = (e) => {
+  // Let touch devices use native inertial horizontal scroll
+  if (e.pointerType === 'touch' || e.button !== 0 || !recentScrollRef.value) return
+  isPointerDown = true
+  isDraggingRecent = false
+  dragStartX = e.clientX
+  dragStartScrollLeft = recentScrollRef.value.scrollLeft
+  window.addEventListener('pointermove', onRecentPointerMove, { passive: true })
+  window.addEventListener('pointerup', stopRecentDrag, { once: true })
+  window.addEventListener('pointercancel', stopRecentDrag, { once: true })
+}
+
+const onRecentClickCapture = (e) => {
+  if (performance.now() < suppressClickUntil) {
+    e.preventDefault()
+    e.stopPropagation()
+  }
+}
+
+onUnmounted(stopRecentDrag)
 
 const uiStore = useUIStore()
 const { seriesSearchTerm, seriesSortBy, seriesSortAscending, selectedGameType } =
@@ -219,3 +276,19 @@ watch([seriesSearchTerm, seriesSortBy, seriesSortAscending, selectedGameType], (
   virtualGridRef.value?.reset()
 })
 </script>
+
+<style scoped>
+.recent-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.recent-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.recent-scroll :deep(a),
+.recent-scroll :deep(img) {
+  -webkit-user-drag: none;
+}
+</style>

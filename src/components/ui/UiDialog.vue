@@ -10,13 +10,9 @@
         :class="fullscreen ? 'p-0' : 'p-4'"
         :style="{ zIndex }"
       >
+        <div class="fixed inset-0 bg-black/55" :class="scrimClass" @click="onScrimClick" />
         <div
-          class="ui-overlay-scrim fixed inset-0 bg-black/55"
-          :class="scrimClass"
-          @click="onScrimClick"
-        />
-        <div
-          class="ui-dialog-panel ui-overlay-panel relative z-1 flex flex-col max-w-full"
+          class="ui-dialog-panel relative z-1 flex flex-col max-w-full"
           :class="[
             fullscreen ? 'w-screen h-dvh max-h-dvh rounded-none' : 'w-full max-h-[90dvh]',
             scrollable ? 'overflow-hidden' : '',

@@ -14,13 +14,22 @@
         ref="inputRef"
         v-model="uiStore.seriesSearchTerm"
         type="text"
-        class="search-input bg-transparent border-0 outline-none text-sm text-high-emphasis placeholder:text-disabled"
+        class="search-input bg-transparent border-0 outline-none text-base"
         placeholder="系列名称、番号"
         @keydown.enter="collapse"
         @keydown.escape="collapse"
       />
+      <button
+        v-if="isExpanded && uiStore.seriesSearchTerm"
+        type="button"
+        class="search-clear-btn inline-flex items-center justify-center rounded-circle border-0 bg-transparent p-1 cursor-pointer shrink-0 opacity-70 hover:opacity-100"
+        aria-label="清除搜索"
+        @click.stop="uiStore.seriesSearchTerm = ''"
+      >
+        <span class="i-mdi:close-circle text-[18px]" />
+      </button>
       <UiBtn class="search-button" icon variant="text" @mousedown="startDrag" @click="handleTap">
-        <UiIcon icon="i-mdi:magnify" />
+        <UiIcon icon="i-mdi:magnify" :size="24" />
       </UiBtn>
     </div>
   </div>
@@ -233,30 +242,39 @@ const handleTap = () => {
 }
 
 .search-input {
-  flex-grow: 1;
+  flex: 0 0 0;
   opacity: 0;
   pointer-events: none;
   width: 0;
+  min-width: 0;
   padding: 0;
   margin: 0;
-  transition: all 0.2s ease-in-out;
-  transition-delay: 0.1s;
+  transition:
+    opacity 0.2s ease-in-out 0.1s,
+    padding 0.2s ease-in-out;
 }
 
 .search-wrapper.is-expanded .search-input {
+  flex: 1 1 auto;
   opacity: 1;
   pointer-events: auto;
   width: auto;
   padding-left: 20px;
+  color: var(--search-btn-icon-expanded);
+}
+
+.search-clear-btn {
+  color: var(--search-btn-icon-expanded);
 }
 
 .search-button {
   flex-shrink: 0;
-  margin: 4px;
+  margin: 0;
   color: var(--search-btn-icon) !important;
 }
 
 .search-wrapper.is-expanded .search-button {
+  margin-right: 6px;
   color: var(--search-btn-icon-expanded) !important;
 }
 </style>

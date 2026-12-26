@@ -2,11 +2,14 @@
   <component
     :is="rootTag"
     v-bind="linkAttrs"
-    class="ui-btn relative inline-flex items-center justify-center select-none font-medium border-solid transition-all duration-150 ui-focus-ring active:scale-[0.97] disabled:pointer-events-none"
+    class="ui-btn inline-flex items-center justify-center select-none border-solid overflow-hidden ui-focus-ring active:scale-[0.97] disabled:pointer-events-none"
     :class="[
       sizeClass,
       shapeClass,
+      `ui-btn--${variant}`,
       {
+        'ui-btn--active': isActive,
+        'ui-btn--icon': isIconOnly,
         'w-full': block,
         'opacity-40 pointer-events-none': isDisabled,
         'cursor-pointer': !isDisabled,
@@ -18,25 +21,30 @@
     :aria-busy="loading ? 'true' : undefined"
     @click="onClick"
   >
+    <span class="ui-btn__overlay" aria-hidden="true" />
     <span
       v-if="loading"
-      class="inline-flex items-center justify-center absolute inset-0"
+      class="inline-flex items-center justify-center absolute inset-0 z-1"
       aria-hidden="true"
     >
       <span class="ui-btn-spinner" />
     </span>
     <span
-      class="inline-flex items-center justify-center gap-1.5 min-w-0"
+      class="relative z-1 inline-flex items-center justify-center min-w-0"
       :class="{ 'opacity-0': loading }"
     >
-      <slot name="prepend">
-        <UiIcon v-if="prependIcon" :icon="prependIcon" :size="iconSize" />
-      </slot>
+      <span v-if="$slots.prepend || prependIcon" class="inline-flex items-center mr-1.5">
+        <slot name="prepend">
+          <UiIcon :icon="prependIcon" :size="iconSize" />
+        </slot>
+      </span>
       <UiIcon v-if="icon && typeof icon !== 'boolean'" :icon="icon" :size="iconSize" />
       <slot>{{ text }}</slot>
-      <slot name="append">
-        <UiIcon v-if="appendIcon" :icon="appendIcon" :size="iconSize" />
-      </slot>
+      <span v-if="$slots.append || appendIcon" class="inline-flex items-center ml-1.5">
+        <slot name="append">
+          <UiIcon :icon="appendIcon" :size="iconSize" />
+        </slot>
+      </span>
     </span>
   </component>
 </template>
@@ -45,6 +53,7 @@
 import { computed, inject } from 'vue'
 import { RouterLink } from 'vue-router'
 import { resolveColor, resolveOnColor } from '@/utils/colorPalette'
+import { getRoundedClass } from '@/utils/uiClasses'
 
 const BTN_TOGGLE_KEY = Symbol.for('ui-btn-toggle')
 
@@ -64,6 +73,10 @@ const props = defineProps({
   size: {
     type: String,
     default: 'default', // x-small | small | default | large | x-large
+  },
+  density: {
+    type: String,
+    default: 'default', // default | comfortable | compact
   },
   icon: {
     type: [Boolean, String, Object, Function],
@@ -155,23 +168,51 @@ const linkAttrs = computed(() => {
 })
 
 const iconSize = computed(() => {
+  if (isIconOnly.value) {
+    if (props.size === 'x-small') return 18
+    if (props.size === 'small') return 20
+    if (props.size === 'large') return 24
+    if (props.size === 'x-large') return 28
+    // Default & density="compact" icon buttons match Vuetify's 24px icon size
+    return 24
+  }
   if (props.size === 'x-small') return 16
   if (props.size === 'small') return 18
   if (props.size === 'large') return 22
-  if (props.size === 'x-large') return 26
+  if (props.size === 'x-large') return 24
   return 20
 })
 
 const sizeClass = computed(() => {
   if (isIconOnly.value) {
+    if (props.density === 'compact') {
+      const compactMap = {
+        'x-small': 'w-6 h-6 p-0',
+        'small': 'w-7 h-7 p-0',
+        'default': 'w-7 h-7 p-0',
+        'large': 'w-9 h-9 p-0',
+        'x-large': 'w-11 h-11 p-0',
+      }
+      return compactMap[props.size] || compactMap.default
+    }
     const map = {
-      'x-small': 'w-7 h-7 p-0 text-xs',
-      'small': 'w-8 h-8 p-0 text-sm',
-      'default': 'w-10 h-10 p-0 text-sm',
-      'large': 'w-11 h-11 p-0 text-base',
-      'x-large': 'w-13 h-13 p-0 text-lg',
+      'x-small': 'w-8 h-8 p-0',
+      'small': 'w-9 h-9 p-0',
+      'default': 'w-10 h-10 p-0',
+      'large': 'w-11 h-11 p-0',
+      'x-large': 'w-13 h-13 p-0',
     }
     return map[props.size] || map.default
+  }
+  if (props.density === 'compact') {
+    const compactMap = {
+      'x-small': 'h-5.5 px-2 text-xs',
+      'small': 'h-7 px-3 text-[13px]',
+      'default': 'h-7.5 px-3.5 text-sm',
+      'large': 'h-9 px-4 text-sm',
+      'x-large': 'h-11 px-5 text-base',
+    }
+    return compactMap[props.size] || compactMap.default
   }
   const map = {
     'x-small': 'h-6 px-2 text-xs',
@@ -183,16 +224,7 @@ const sizeClass = computed(() => {
   return map[props.size] || map.default
 })
 
-const shapeClass = computed(() => {
-  if (props.rounded === 'pill') return 'rounded-pill'
-  if (props.rounded === 'circle') return 'rounded-circle'
-  if (props.rounded === 'lg') return 'rounded-lg'
-  if (props.rounded === 'xl') return 'rounded-xl'
-  if (props.rounded === '3md') return 'rounded-3md'
-  if (props.rounded === '0') return 'rounded-none'
-  if (isIconOnly.value) return 'rounded-circle'
-  return 'rounded-md'
-})
+const shapeClass = computed(() => getRoundedClass(props.rounded, ''))
 
 const effectiveColor = computed(() => {
   if (isActive.value) {
@@ -208,30 +240,23 @@ const btnStyle = computed(() => {
   const style = {}
 
   if (v === 'text' || v === 'plain') {
-    style.borderWidth = '0'
-    if (isActive.value) {
-      style.backgroundColor = c
-        ? resolveColor(c, 0.14)
-        : 'rgba(var(--ui-on-surface), var(--ui-activated-opacity))'
-    } else {
-      style.backgroundColor = 'transparent'
-    }
-    style.color = resolved || 'rgb(var(--ui-on-surface))'
+    style.backgroundColor = 'transparent'
+    // Only set inline color when an explicit color prop is given so utility classes
+    // like `text-primary`, `text-error`, `text-blue-grey-lighten-2` are never overridden.
+    if (resolved) style.color = resolved
   } else if (v === 'outlined') {
     style.borderWidth = '1px'
-    style.backgroundColor = isActive.value ? resolveColor(c || 'primary', 0.12) : 'transparent'
+    style.backgroundColor = 'transparent'
     style.borderColor = resolved || 'rgba(var(--ui-border-color), 0.28)'
-    style.color = resolved || 'rgb(var(--ui-on-surface))'
+    if (resolved) style.color = resolved
   } else if (v === 'tonal') {
-    style.borderWidth = '0'
     style.backgroundColor = c
-      ? resolveColor(c, isActive.value ? 0.24 : 0.14)
-      : 'rgba(var(--ui-on-surface), 0.1)'
+      ? resolveColor(c, isActive.value ? 0.22 : 0.14)
+      : 'rgba(var(--ui-on-surface), 0.08)'
     if (resolved) style.color = resolved
   } else {
     // flat | elevated
-    style.borderWidth = '0'
-    if (c) {
+    if (c && c !== 'surface') {
       style.backgroundColor = resolved
       style.color = resolveOnColor(c)
     } else if (isActive.value) {
@@ -239,10 +264,11 @@ const btnStyle = computed(() => {
       style.color = 'rgb(var(--ui-primary))'
     } else {
       style.backgroundColor = 'rgb(var(--ui-surface))'
-      style.color = 'rgb(var(--ui-on-surface))'
+      // Do not force inline color for `surface` so caller `text-primary`/`text-error` works
     }
-    if (v === 'elevated' && !isIconOnly.value) {
-      style.boxShadow = '0 2px 4px -1px rgba(0,0,0,0.2), 0 1px 5px 0 rgba(0,0,0,0.12)'
+    if (v === 'elevated') {
+      style.boxShadow =
+        '0 3px 1px -2px rgba(0,0,0,0.2), 0 2px 2px 0 rgba(0,0,0,0.14), 0 1px 5px 0 rgba(0,0,0,0.12)'
     }
   }
 
@@ -258,15 +284,75 @@ const onClick = (event) => {
 }
 </script>
 
+<style>
+/* True zero-specificity defaults so caller UnoCSS utilities (absolute, font-bold, text-*, rounded-*) always win */
+:where(.ui-btn) {
+  position: relative;
+  border-width: 0;
+  font-weight: 500;
+  border-radius: 4px;
+  color: rgba(var(--ui-on-surface), var(--ui-high-emphasis-opacity));
+}
+
+:where(.ui-btn--icon) {
+  border-radius: 50%;
+}
+</style>
+
 <style scoped>
 .ui-btn {
   text-decoration: none;
   font-family: inherit;
   white-space: nowrap;
+  letter-spacing: 0.04em;
+  transition:
+    color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.ui-btn:not(:disabled):hover {
-  filter: brightness(1.06);
+.ui-btn--icon {
+  letter-spacing: 0;
+}
+
+.ui-btn__overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .ui-btn:not(:disabled):hover > .ui-btn__overlay {
+    opacity: var(--ui-hover-opacity, 0.06);
+  }
+}
+
+.ui-btn:not(:disabled):focus-visible > .ui-btn__overlay {
+  opacity: 0.12;
+}
+
+.ui-btn--text.ui-btn--active > .ui-btn__overlay,
+.ui-btn--outlined.ui-btn--active > .ui-btn__overlay,
+.ui-btn--text.ui-btn--icon.router-link-active > .ui-btn__overlay {
+  opacity: var(--ui-activated-opacity, 0.12);
+}
+
+@media (hover: hover) {
+  .ui-btn--text.ui-btn--active:not(:disabled):hover > .ui-btn__overlay,
+  .ui-btn--outlined.ui-btn--active:not(:disabled):hover > .ui-btn__overlay,
+  .ui-btn--text.ui-btn--icon.router-link-active:not(:disabled):hover > .ui-btn__overlay {
+    opacity: calc(var(--ui-activated-opacity, 0.12) + 0.04);
+  }
+}
+
+.ui-btn--plain > .ui-btn__overlay {
+  display: none;
 }
 
 .ui-btn-spinner {

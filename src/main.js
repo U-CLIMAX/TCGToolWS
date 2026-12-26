@@ -3,6 +3,7 @@ import { createHead } from '@unhead/vue/client'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 
+import '@/assets/styles/main.css'
 import App from './App.vue'
 import router from './router'
 import { piniaVersioningPlugin } from '@/plugins/pinia-versioning.js'
@@ -16,7 +17,6 @@ import { initAppTheme } from '@/composables/useTheme'
 import { tooltipDirective } from '@/directives/tooltip'
 
 import 'virtual:uno.css'
-import '@/assets/styles/main.css'
 
 const bootstrap = async () => {
   // Web 端專屬監聽與 PWA 註冊

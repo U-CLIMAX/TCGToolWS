@@ -1,5 +1,5 @@
 <template>
-  <div ref="rootRef" class="w-full">
+  <div ref="rootRef" class="w-full min-w-0">
     <label v-if="label" class="block text-caption text-medium-emphasis mb-1 select-none">
       {{ label }}
     </label>
@@ -8,14 +8,14 @@
       ref="triggerRef"
       type="button"
       :disabled="disabled"
-      class="w-full flex items-center gap-1.5 text-left border border-solid transition-colors duration-150 ui-focus-ring"
+      class="w-full min-w-0 flex items-center gap-2 text-left transition-all duration-150 ui-focus-ring"
       :class="[
         densityClass,
         roundedClass,
         variantClass,
         disabled ? 'opacity-50 pointer-events-none' : 'cursor-pointer',
       ]"
-      :style="borderStyle"
+      :style="fieldStyle"
       :aria-expanded="isOpen"
       aria-haspopup="listbox"
       @click="toggle"
@@ -25,12 +25,12 @@
         <UiIcon
           v-if="prependInnerIcon"
           :icon="prependInnerIcon"
-          :size="18"
-          class="text-medium-emphasis shrink-0"
+          :size="20"
+          :class="bgColor ? 'opacity-85 shrink-0' : 'text-medium-emphasis shrink-0'"
         />
       </slot>
 
-      <div class="min-w-0 flex-1 flex flex-wrap items-center gap-1 text-sm">
+      <div class="min-w-0 flex-1 flex flex-wrap items-center gap-1" :class="valueTextClass">
         <template v-if="multiple && selectedItems.length > 0">
           <template v-for="(item, idx) in selectedItems" :key="item.value">
             <slot name="selection" :item="item" :index="idx">
@@ -50,17 +50,29 @@
         </template>
         <template v-else-if="!multiple && selectedSingle">
           <slot name="selection" :item="selectedSingle">
-            <span class="truncate text-high-emphasis">{{ selectedSingle.title }}</span>
+            <span class="truncate" :class="bgColor ? 'text-current' : 'text-high-emphasis'">{{
+              selectedSingle.title
+            }}</span>
           </slot>
         </template>
-        <span v-else class="truncate text-disabled">{{ placeholder || label }}</span>
+        <span
+          v-else
+          class="truncate"
+          :class="bgColor ? 'text-current opacity-80' : 'text-medium-emphasis'"
+          >{{ placeholder || label }}</span
+        >
       </div>
 
       <span
         v-if="clearable && hasSelection && !disabled"
         role="button"
         tabindex="-1"
-        class="inline-flex items-center justify-center rounded-circle text-medium-emphasis hover:text-high-emphasis p-0.5 shrink-0"
+        class="inline-flex items-center justify-center rounded-circle p-0.5 shrink-0"
+        :class="
+          bgColor
+            ? 'text-current opacity-80 hover:opacity-100'
+            : 'text-medium-emphasis hover:text-high-emphasis'
+        "
         aria-label="清除"
         @click.stop="onClear"
       >
@@ -68,8 +80,11 @@
       </span>
 
       <span
-        class="i-mdi:menu-down text-[20px] text-medium-emphasis shrink-0 transition-transform duration-150"
-        :class="{ 'rotate-180': isOpen }"
+        class="i-mdi:menu-down text-[20px] shrink-0 transition-transform duration-150"
+        :class="[
+          bgColor ? 'text-current opacity-85' : 'text-medium-emphasis',
+          { 'rotate-180': isOpen },
+        ]"
       />
     </button>
 
@@ -84,7 +99,7 @@
           ref="menuRef"
           role="listbox"
           data-ui-overlay="select"
-          class="z-2450 rounded-xl bg-surface text-high-emphasis elevation-6 overflow-y-auto py-1 themed-scrollbar"
+          class="z-2450 rounded-xl bg-surface text-high-emphasis elevation-4 overflow-y-auto py-2 themed-scrollbar"
           :class="menuClass"
         >
           <div
@@ -100,14 +115,13 @@
             role="option"
             :aria-selected="isSelected(item.value)"
             :disabled="item.disabled"
-            class="w-full flex items-center gap-2 px-3 py-2 text-left text-sm border-0 bg-transparent transition-colors duration-100 cursor-pointer"
+            class="w-full flex items-center gap-2.5 min-h-12 px-4 py-1 text-left text-base border-0 transition-colors duration-100 cursor-pointer"
             :class="[
               isSelected(item.value)
-                ? 'bg-primary/15 text-primary font-medium'
-                : 'text-high-emphasis hover:bg-[rgba(var(--ui-on-surface),var(--ui-hover-opacity))]',
-              highlightedIndex === idx
-                ? 'bg-[rgba(var(--ui-on-surface),var(--ui-selected-opacity))]'
-                : '',
+                ? 'bg-primary/12 text-primary font-medium'
+                : highlightedIndex === idx
+                  ? 'bg-[rgba(var(--ui-on-surface),var(--ui-selected-opacity))] text-high-emphasis'
+                  : 'bg-transparent text-high-emphasis hover:bg-[rgba(var(--ui-on-surface),var(--ui-hover-opacity))]',
               item.disabled ? 'opacity-40 pointer-events-none' : '',
             ]"
             @click="selectItem(item)"
@@ -140,7 +154,8 @@
 import { computed, nextTick, onUnmounted, ref, useId, watch } from 'vue'
 import { attachFloating } from '@/utils/floating'
 import { useFieldValidation } from '@/composables/useFormValidation'
-import { resolveColor } from '@/utils/colorPalette'
+import { resolveColor, resolveOnColor } from '@/utils/colorPalette'
+import { getRoundedClass } from '@/utils/uiClasses'
 
 const props = defineProps({
   modelValue: {
@@ -202,6 +217,10 @@ const props = defineProps({
   color: {
     type: String,
     default: 'primary',
+  },
+  bgColor: {
+    type: String,
+    default: '',
   },
   prependInnerIcon: {
     type: [String, Object, Function],
@@ -267,19 +286,29 @@ const normalizedItems = computed(() =>
   }))
 )
 
+const itemByValue = computed(() => {
+  const map = new Map()
+  for (const item of normalizedItems.value) {
+    if (!map.has(item.value)) map.set(item.value, item)
+  }
+  return map
+})
+
+const selectedValueSet = computed(() =>
+  props.multiple && Array.isArray(props.modelValue) ? new Set(props.modelValue) : null
+)
+
 const isSelected = (val) => {
   if (props.multiple) {
-    return Array.isArray(props.modelValue) && props.modelValue.includes(val)
+    return selectedValueSet.value?.has(val) ?? false
   }
   return props.modelValue === val
 }
 
 const selectedItems = computed(() => {
   if (!props.multiple || !Array.isArray(props.modelValue)) return []
-  return props.modelValue.map(
-    (v) =>
-      normalizedItems.value.find((i) => i.value === v) || { value: v, title: String(v), raw: v }
-  )
+  const map = itemByValue.value
+  return props.modelValue.map((v) => map.get(v) || { value: v, title: String(v), raw: v })
 })
 
 const selectedSingle = computed(() => {
@@ -292,7 +321,7 @@ const selectedSingle = computed(() => {
     return null
   }
   return (
-    normalizedItems.value.find((i) => i.value === props.modelValue) || {
+    itemByValue.value.get(props.modelValue) || {
       value: props.modelValue,
       title: getTitle(props.modelValue),
       raw: props.modelValue,
@@ -306,27 +335,78 @@ const hasSelection = computed(() =>
     : props.modelValue !== null && props.modelValue !== undefined && props.modelValue !== ''
 )
 
+const isUnderlined = computed(() => props.variant === 'underlined')
+const isBorderlessFill = computed(
+  () => props.variant === 'solo' || props.variant === 'solo-filled' || props.variant === 'filled'
+)
+
 const densityClass = computed(() => {
-  if (props.density === 'compact') return 'min-h-9 px-2.5 py-1'
-  if (props.density === 'comfortable') return 'min-h-10.5 px-3 py-1.5'
-  return 'min-h-11.5 px-3 py-2'
+  if (isUnderlined.value) {
+    return props.density === 'compact' ? 'min-h-9 px-0 py-1' : 'min-h-11 px-0 py-1.5'
+  }
+  if (props.density === 'compact') return 'min-h-9.5 px-3 py-1'
+  if (props.density === 'comfortable') return 'min-h-12 px-4 py-1.5'
+  return 'min-h-13 px-4 py-2'
 })
 
-const roundedClass = computed(() => `rounded-${props.rounded || 'lg'}`)
+const valueTextClass = computed(() => (props.density === 'compact' ? 'text-[14px]' : 'text-base'))
+
+const roundedClass = computed(() =>
+  isUnderlined.value ? 'rounded-none' : getRoundedClass(props.rounded, 'rounded-lg')
+)
 
 const variantClass = computed(() => {
-  if (props.variant === 'solo' || props.variant === 'solo-filled') {
-    return 'bg-[rgba(var(--ui-surface-light),0.75)]'
+  if (isUnderlined.value) {
+    return 'border-0 border-b border-solid bg-transparent'
   }
-  if (props.variant === 'plain') return 'bg-transparent border-transparent'
-  return 'bg-[rgba(var(--ui-surface),0.45)]'
+  if (props.variant === 'solo-filled' || props.variant === 'filled') {
+    return 'border border-solid border-transparent bg-[rgba(var(--ui-on-surface),0.05)] hover:bg-[rgba(var(--ui-on-surface),0.08)]'
+  }
+  if (props.variant === 'solo') {
+    return 'border border-solid border-transparent bg-surface elevation-1'
+  }
+  if (props.variant === 'plain') return 'border-0 bg-transparent'
+  return 'border border-solid bg-transparent hover:border-[rgba(var(--ui-on-surface),0.55)]'
 })
 
-const borderStyle = computed(() => {
-  if (props.variant === 'plain') return { borderColor: 'transparent' }
-  if (hasError.value) return { borderColor: 'rgb(var(--ui-error))' }
-  if (isOpen.value) return { borderColor: resolveColor(props.color) || 'rgb(var(--ui-primary))' }
-  return { borderColor: 'rgba(var(--ui-border-color), 0.22)' }
+const fieldStyle = computed(() => {
+  const style = {}
+  if (props.bgColor) {
+    style.backgroundColor = resolveColor(props.bgColor)
+    style.color = resolveOnColor(props.bgColor)
+  }
+  const activeColor = resolveColor(props.color) || 'rgb(var(--ui-primary))'
+  if (props.variant === 'plain') return style
+  if (isUnderlined.value) {
+    if (hasError.value) {
+      style.borderBottomColor = 'rgb(var(--ui-error))'
+      style.boxShadow = '0 1px 0 0 rgb(var(--ui-error))'
+    } else if (isOpen.value) {
+      style.borderBottomColor = activeColor
+      style.boxShadow = `0 1px 0 0 ${activeColor}`
+    } else {
+      style.borderBottomColor = 'rgba(var(--ui-on-surface), 0.34)'
+    }
+    return style
+  }
+  if (isBorderlessFill.value) {
+    if (hasError.value) {
+      style.borderColor = 'rgb(var(--ui-error))'
+    } else if (isOpen.value) {
+      style.borderColor = 'transparent'
+      style.boxShadow = `inset 0 0 0 1.5px ${activeColor}`
+    }
+    return style
+  }
+  if (hasError.value) {
+    style.borderColor = 'rgb(var(--ui-error))'
+  } else if (isOpen.value) {
+    style.borderColor = activeColor
+    style.boxShadow = `inset 0 0 0 1px ${activeColor}`
+  } else {
+    style.borderColor = 'rgba(var(--ui-on-surface), 0.28)'
+  }
+  return style
 })
 
 const selectItem = (item) => {

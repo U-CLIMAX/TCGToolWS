@@ -22,7 +22,7 @@
                   v-tooltip:bottom="{ text: '汇出卡组', disabled: isTouch }"
                   icon="i-mdi:export-variant"
                   variant="text"
-                  size="small"
+                  density="compact"
                   @click="openExportDialog"
                 />
                 <UiMenu
@@ -32,7 +32,12 @@
                   :content-class="hasBackgroundImage ? 'glass-menu rounded-3md' : undefined"
                 >
                   <template #activator="{ props }">
-                    <UiBtn v-bind="props" icon="i-mdi:share-variant" variant="text" size="small" />
+                    <UiBtn
+                      v-bind="props"
+                      icon="i-mdi:share-variant"
+                      variant="text"
+                      density="compact"
+                    />
                   </template>
                   <UiList nav density="compact" class="rounded-3md">
                     <UiListItem
@@ -56,14 +61,14 @@
                   v-tooltip:bottom="{ text: '上传至云端', disabled: isTouch }"
                   icon="i-mdi:cloud-upload-outline"
                   variant="text"
-                  size="small"
+                  density="compact"
                   @click="handleUploadToCloud"
                 />
                 <UiBtn
                   v-tooltip:bottom="{ text: '复制卡组代码', disabled: isTouch }"
                   icon="i-mdi:link-variant"
                   variant="text"
-                  size="small"
+                  density="compact"
                   :disabled="isLocalDeck || !!deckStore.localDecks[deckKey]"
                   @click="handleCopyDeckKey"
                 />
@@ -71,7 +76,7 @@
                   v-tooltip:bottom="{ text: '编辑卡组', disabled: isTouch }"
                   icon="i-mdi:pencil"
                   variant="text"
-                  size="small"
+                  density="compact"
                   @click="handleEditDeck"
                 />
                 <UiBtn
@@ -79,7 +84,7 @@
                   v-tooltip:bottom="{ text: '起手模拟', disabled: isTouch }"
                   icon="i-mdi:dice-multiple"
                   variant="text"
-                  size="small"
+                  density="compact"
                   @click="isSimulatorDialogVisible = true"
                 />
                 <UiBtn
@@ -87,7 +92,7 @@
                   v-tooltip:bottom="{ text: '卡组历史', disabled: isTouch }"
                   icon="i-mdi:history"
                   variant="text"
-                  size="small"
+                  density="compact"
                   @click="isHistoryDialogVisible = true"
                 />
               </template>
@@ -105,7 +110,7 @@
               <UiBtn
                 icon="i-mdi:arrow-left"
                 variant="text"
-                size="small"
+                density="compact"
                 :to="{ name: 'Decks' }"
                 class="shrink-0"
               />
@@ -174,7 +179,7 @@
                     showDifferences ? 'i-mdi:vector-difference-ba' : 'i-mdi:vector-difference-ab'
                   "
                   variant="text"
-                  size="small"
+                  density="compact"
                   @click="showDifferences = !showDifferences"
                 />
                 <UiBtn
@@ -185,7 +190,7 @@
                   }"
                   :icon="uiStore.showCardPrices ? 'i-mdi:cash' : 'i-mdi:cash-off'"
                   variant="text"
-                  size="small"
+                  density="compact"
                   @click="uiStore.showCardPrices = !uiStore.showCardPrices"
                 />
                 <UiBtn
@@ -196,7 +201,7 @@
                   :icon="uiStore.showStatsDashboard ? 'i-mdi:chart-pie' : 'i-mdi:chart-pie-outline'"
                   class="mr-2"
                   variant="text"
-                  size="small"
+                  density="compact"
                   @click="uiStore.showStatsDashboard = !uiStore.showStatsDashboard"
                 />
                 <div class="w-30">

@@ -2,7 +2,7 @@
   <component
     :is="clickable ? 'button' : 'span'"
     :type="clickable ? 'button' : undefined"
-    class="ui-chip inline-flex items-center justify-center gap-1 select-none font-medium border-solid transition-all duration-150 shrink-0 align-middle"
+    class="ui-chip inline-flex items-center justify-center gap-1 select-none border-solid transition-all duration-150 shrink-0 align-middle"
     :class="[
       sizeClass,
       roundedClass,
@@ -35,6 +35,7 @@
 <script setup>
 import { computed } from 'vue'
 import { resolveColor, resolveOnColor } from '@/utils/colorPalette'
+import { getRoundedClass } from '@/utils/uiClasses'
 
 const props = defineProps({
   color: {
@@ -51,7 +52,7 @@ const props = defineProps({
   },
   rounded: {
     type: String,
-    default: 'pill',
+    default: '',
   },
   prependIcon: {
     type: [String, Object, Function],
@@ -97,10 +98,9 @@ const iconSize = computed(() => {
   return 16
 })
 
-const roundedClass = computed(() => {
-  if (props.label) return 'rounded-md'
-  return `rounded-${props.rounded}`
-})
+const roundedClass = computed(() =>
+  props.label ? 'rounded-md' : getRoundedClass(props.rounded, '')
+)
 
 const chipStyle = computed(() => {
   const c = props.color
@@ -139,6 +139,13 @@ const onClick = (e) => {
   if (!props.disabled) emit('click', e)
 }
 </script>
+
+<style>
+:where(.ui-chip) {
+  font-weight: 500;
+  border-radius: 9999px;
+}
+</style>
 
 <style scoped>
 .ui-chip {

@@ -31,12 +31,12 @@
             color="primary"
             variant="outlined"
             rounded="pill"
-            class="ml-2 flex-1"
+            class="ml-2 flex-1 h-9"
           >
-            <UiBtn variant="text" value="u_climax" class="w-1/2" rounded="0">
+            <UiBtn variant="text" value="u_climax" class="w-1/2 !h-full" rounded="0">
               {{ smAndUp ? 'U CLIMAX' : 'UCX' }}
             </UiBtn>
-            <UiBtn variant="text" value="tts" class="w-1/2" rounded="0">TTS</UiBtn>
+            <UiBtn variant="text" value="tts" class="w-1/2 !h-full" rounded="0">TTS</UiBtn>
           </UiBtnToggle>
 
           <UiCheckbox
@@ -95,29 +95,29 @@
             color="primary"
             variant="outlined"
             rounded="pill"
-            class="ml-2 flex-1"
+            class="ml-2 flex-1 h-9"
           >
-            <UiBtn variant="text" value="jp" class="w-1/2" rounded="0">日</UiBtn>
-            <UiBtn variant="text" value="zh" class="w-1/2" rounded="0">中</UiBtn>
+            <UiBtn variant="text" value="jp" class="w-1/2 !h-full" rounded="0">日</UiBtn>
+            <UiBtn variant="text" value="zh" class="w-1/2 !h-full" rounded="0">中</UiBtn>
           </UiBtnToggle>
         </div>
 
-        <div class="relative flex-1 flex flex-col">
+        <div class="relative flex-1 flex flex-col min-h-0">
           <UiTextarea
             label="卡组 txt"
             :model-value="deckBaseIds"
             readonly
-            :rows="10"
+            :rows="12"
             variant="outlined"
             hide-details
             no-resize
-            class="flex-1"
+            class="flex-1 flex flex-col"
           />
           <UiBtn
             icon="i-mdi:content-copy"
             size="small"
             variant="text"
-            class="absolute top-7 right-2"
+            class="absolute top-7 right-2 z-2"
             @click="handleDeckTxtList"
           />
         </div>

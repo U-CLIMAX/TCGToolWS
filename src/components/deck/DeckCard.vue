@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="cardRootRef"
     class="relative"
     @touchstart="handleTouchStart"
     @touchmove="handleTouchMove"
@@ -86,35 +87,51 @@
       </div>
     </Transition>
 
-    <UiBottomSheet v-if="isTouch" v-model="isActionMenuOpen">
-      <UiList class="p-2 pb-4" density="compact" nav>
+    <UiMenu
+      v-if="isTouch"
+      v-model="isActionMenuOpen"
+      :target="cardRootRef"
+      location="bottom center"
+      :offset="6"
+      scrim
+      :close-on-content-click="false"
+      content-class="rounded-3md elevation-6 min-w-[140px]"
+    >
+      <UiList class="p-1" density="compact">
         <UiListItem
           v-if="deckKey !== 'local' && deck.isLocal && onUploadCloud"
           link
           rounded="md"
+          class="px-2"
           @click="handleActionMenuUploadCloud"
         >
           <div class="flex items-center gap-2">
             <UiIcon color="cyan-accent-2" icon="i-mdi:cloud-upload-outline" :size="18" />
-            <span class="text-sm font-medium">上传云端</span>
+            <span class="text-caption font-medium">上传云端</span>
           </div>
         </UiListItem>
 
-        <UiListItem v-if="deckKey !== 'local'" link rounded="md" @click="handleActionMenuEditTags">
+        <UiListItem
+          v-if="deckKey !== 'local'"
+          link
+          rounded="md"
+          class="px-2"
+          @click="handleActionMenuEditTags"
+        >
           <div class="flex items-center gap-2">
             <UiIcon color="teal-accent-3" icon="i-mdi:tag-edit" :size="18" />
-            <span class="text-sm font-medium">编辑标签</span>
+            <span class="text-caption font-medium">编辑标签</span>
           </div>
         </UiListItem>
 
-        <UiListItem link rounded="md" @click="handleActionMenuDelete">
+        <UiListItem link rounded="md" class="px-2" @click="handleActionMenuDelete">
           <div class="flex items-center gap-2">
             <UiIcon color="red-accent-3" icon="i-mdi:trash-can-outline" :size="18" />
-            <span class="text-sm font-medium">删除卡组</span>
+            <span class="text-caption font-medium">删除卡组</span>
           </div>
         </UiListItem>
       </UiList>
-    </UiBottomSheet>
+    </UiMenu>
 
     <UiDialog v-if="isDeleteDialogOpen" v-model="isDeleteDialogOpen" :max-width="400">
       <UiCard rounded="2lg" class="p-2">
@@ -232,6 +249,7 @@ const props = defineProps({
 
 const router = useRouter()
 
+const cardRootRef = ref(null)
 const isHovering = ref(false)
 const isActionMenuOpen = ref(false)
 const isDeleteDialogOpen = ref(false)

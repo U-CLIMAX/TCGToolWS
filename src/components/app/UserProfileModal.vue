@@ -281,8 +281,8 @@ const copyUserId = async (id) => {
   background-color: #efefef;
 }
 
-:global([data-theme='dark']) .profile-modal-header,
-:global([data-theme='dark']) .profile-modal-body {
+[data-theme='dark'] .profile-modal-header,
+[data-theme='dark'] .profile-modal-body {
   background-color: #1e1e22;
 }
 
@@ -290,7 +290,7 @@ const copyUserId = async (id) => {
   background-color: #cccccc !important;
 }
 
-:global([data-theme='dark']) .profile-divider {
+[data-theme='dark'] .profile-divider {
   background-color: rgba(255, 255, 255, 0.15) !important;
 }
 </style>

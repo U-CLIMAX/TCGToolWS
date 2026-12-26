@@ -21,7 +21,7 @@
             :icon="clearButtonIcon"
             variant="text"
             color="error"
-            size="small"
+            density="compact"
             :disabled="deckStore.totalCardCount === 0"
             @click="openClearConfirmDialog"
           />
@@ -36,7 +36,7 @@
             icon="i-mdi:alert-circle"
             variant="text"
             color="error"
-            size="small"
+            density="compact"
             @click="isRestrictionDialogOpen = true"
           />
           <UiBtn
@@ -45,7 +45,7 @@
             icon="i-mdi:open-in-new"
             variant="text"
             color="primary"
-            size="small"
+            density="compact"
             @click="navigateToDeckDetail"
           />
         </div>
@@ -53,7 +53,7 @@
           icon="i-mdi:content-save-outline"
           variant="text"
           color="primary"
-          size="small"
+          density="compact"
           :disabled="deckStore.totalCardCount === 0 || deckStore.totalCardCount > 50"
           @click="openSaveDialog"
         />

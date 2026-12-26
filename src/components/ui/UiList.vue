@@ -2,7 +2,7 @@
   <div
     role="list"
     class="ui-list flex flex-col bg-surface text-high-emphasis"
-    :class="[nav ? 'p-1.5 gap-0.5' : 'py-1', density === 'compact' ? 'text-sm' : 'text-base']"
+    :class="[nav ? 'p-2 gap-1' : 'py-1', density === 'compact' ? 'text-sm' : 'text-base']"
   >
     <slot />
   </div>

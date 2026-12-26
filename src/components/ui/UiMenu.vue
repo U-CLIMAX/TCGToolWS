@@ -1,5 +1,6 @@
 <template>
   <span
+    v-if="$slots.activator"
     ref="triggerRef"
     class="inline-flex"
     @mouseenter="onTriggerEnter"
@@ -9,6 +10,9 @@
   </span>
 
   <Teleport to="body">
+    <Transition name="ui-fade">
+      <div v-if="isOpen && scrim" class="fixed inset-0 z-2399 bg-black/32" @click="close" />
+    </Transition>
     <Transition name="ui-fade">
       <div
         v-if="isOpen"
@@ -58,6 +62,14 @@ const props = defineProps({
   contentClass: {
     type: [String, Array, Object],
     default: '',
+  },
+  target: {
+    type: Object,
+    default: null,
+  },
+  scrim: {
+    type: Boolean,
+    default: false,
   },
 })
 
@@ -130,9 +142,8 @@ const onPanelClick = () => {
 
 const onPointerDownOutside = (event) => {
   const target = event.target
-  if (triggerRef.value?.contains(target) || floatingRef.value?.contains(target)) {
-    return
-  }
+  if (floatingRef.value?.contains(target)) return
+  if (!props.scrim && triggerRef.value?.contains(target)) return
   close()
 }
 
@@ -153,8 +164,9 @@ const teardown = () => {
 watch(isOpen, async (val) => {
   if (val) {
     await nextTick()
-    if (triggerRef.value && floatingRef.value) {
-      stopFloating = attachFloating(triggerRef.value, floatingRef.value, {
+    const anchorEl = props.target || triggerRef.value
+    if (anchorEl && floatingRef.value) {
+      stopFloating = attachFloating(anchorEl, floatingRef.value, {
         placement: props.location,
         offsetPx: Number(props.offset) || 6,
         matchWidth: props.matchWidth,

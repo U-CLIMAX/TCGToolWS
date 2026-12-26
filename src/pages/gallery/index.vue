@@ -4,6 +4,7 @@
       v-model="drawer"
       location="right"
       temporary
+      :scrim="smAndUp"
       :width="drawerWidth"
       :close-on-back="false"
       :transition="isTauri && !smAndUp ? '' : !smAndUp ? 'ui-fade' : 'ui-drawer'"

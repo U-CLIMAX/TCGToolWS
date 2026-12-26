@@ -9,9 +9,9 @@
         class="fixed inset-0 flex items-end justify-center"
         :style="{ zIndex }"
       >
-        <div class="ui-overlay-scrim fixed inset-0 bg-black/55" @click="onScrimClick" />
+        <div class="fixed inset-0 bg-black/55" @click="onScrimClick" />
         <div
-          class="ui-sheet-panel ui-overlay-panel relative z-1 w-full max-h-[88dvh] overflow-y-auto rounded-t-2lg bg-surface text-high-emphasis"
+          class="ui-sheet-panel relative z-1 w-full max-h-[88dvh] overflow-y-auto rounded-t-2lg bg-surface text-high-emphasis"
           :class="contentClass"
         >
           <slot />

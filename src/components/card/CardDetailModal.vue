@@ -858,10 +858,6 @@ const submitReport = async () => {
   gap: 8px;
 }
 
-.v-card-title.text-wrap {
-  white-space: normal;
-}
-
 .close-button {
   position: fixed;
   top: 12px;
@@ -928,8 +924,8 @@ const submitReport = async () => {
   right: 12px;
 }
 
-.nav-button-left.v-btn--disabled,
-.nav-button-right.v-btn--disabled {
+.nav-button-left:disabled,
+.nav-button-right:disabled {
   pointer-events: auto;
   cursor: default;
 }

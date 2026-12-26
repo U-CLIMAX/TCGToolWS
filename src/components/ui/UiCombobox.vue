@@ -1,5 +1,5 @@
 <template>
-  <div ref="rootRef" class="w-full">
+  <div ref="rootRef" class="w-full min-w-0">
     <label
       v-if="label"
       :for="inputId"
@@ -10,22 +10,23 @@
 
     <div
       ref="triggerRef"
-      class="flex flex-wrap items-center gap-1 border border-solid transition-colors duration-150"
+      class="flex items-center gap-1.5 transition-all duration-150 min-w-0"
       :class="[
+        multiple ? 'flex-wrap' : 'flex-nowrap',
         densityClass,
         roundedClass,
         variantClass,
         disabled ? 'opacity-50 pointer-events-none' : 'cursor-text',
       ]"
-      :style="borderStyle"
+      :style="fieldStyle"
       @click="focusInput"
     >
       <slot name="prepend-inner">
         <UiIcon
           v-if="prependInnerIcon"
           :icon="prependInnerIcon"
-          :size="18"
-          class="text-medium-emphasis shrink-0 mr-0.5"
+          :size="20"
+          :class="bgColor ? 'opacity-85 shrink-0' : 'text-medium-emphasis shrink-0'"
         />
       </slot>
 
@@ -44,10 +45,12 @@
         ref="inputEl"
         v-model="searchText"
         type="text"
+        size="1"
         :placeholder="inputPlaceholder"
         :disabled="disabled"
         autocomplete="off"
-        class="min-w-20 flex-1 bg-transparent border-0 outline-none text-sm text-high-emphasis placeholder:text-disabled py-0.5"
+        class="min-w-0 flex-1 bg-transparent border-0 outline-none py-0.5"
+        :class="inputTextClass"
         @focus="onFocus"
         @blur="onBlur"
         @input="onSearchInput"
@@ -57,7 +60,12 @@
       <button
         v-if="clearable && hasSelection && !disabled"
         type="button"
-        class="inline-flex items-center justify-center rounded-circle border-0 bg-transparent text-medium-emphasis hover:text-high-emphasis cursor-pointer p-0.5 shrink-0"
+        class="inline-flex items-center justify-center rounded-circle border-0 bg-transparent cursor-pointer p-0.5 shrink-0"
+        :class="
+          bgColor
+            ? 'text-current opacity-80 hover:opacity-100'
+            : 'text-medium-emphasis hover:text-high-emphasis'
+        "
         aria-label="清除"
         @click.stop="onClear"
       >
@@ -67,7 +75,8 @@
       <button
         type="button"
         tabindex="-1"
-        class="inline-flex items-center justify-center border-0 bg-transparent text-medium-emphasis cursor-pointer p-0 shrink-0"
+        class="inline-flex items-center justify-center border-0 bg-transparent cursor-pointer p-0 shrink-0"
+        :class="bgColor ? 'text-current opacity-85' : 'text-medium-emphasis'"
         aria-label="展开选项"
         @click.stop="toggleOpen"
       >
@@ -93,7 +102,7 @@
           ref="menuRef"
           role="listbox"
           data-ui-overlay="combobox"
-          class="z-2450 rounded-xl bg-surface text-high-emphasis elevation-6 overflow-y-auto py-1 themed-scrollbar"
+          class="z-2450 rounded-xl bg-surface text-high-emphasis elevation-4 overflow-y-auto py-2 themed-scrollbar"
           :class="menuClass"
         >
           <slot name="prepend-item" />
@@ -115,14 +124,13 @@
             role="option"
             :aria-selected="isSelected(item.value)"
             :disabled="item.disabled"
-            class="w-full flex items-center gap-2 px-3 py-2 text-left text-sm border-0 bg-transparent transition-colors duration-100 cursor-pointer"
+            class="w-full flex items-center gap-2.5 min-h-12 px-4 py-1 text-left text-base border-0 transition-colors duration-100 cursor-pointer"
             :class="[
               isSelected(item.value)
-                ? 'bg-primary/15 text-primary font-medium'
-                : 'text-high-emphasis hover:bg-[rgba(var(--ui-on-surface),var(--ui-hover-opacity))]',
-              highlightedIndex === idx
-                ? 'bg-[rgba(var(--ui-on-surface),var(--ui-selected-opacity))]'
-                : '',
+                ? 'bg-primary/12 text-primary font-medium'
+                : highlightedIndex === idx
+                  ? 'bg-[rgba(var(--ui-on-surface),var(--ui-selected-opacity))] text-high-emphasis'
+                  : 'bg-transparent text-high-emphasis hover:bg-[rgba(var(--ui-on-surface),var(--ui-hover-opacity))]',
               item.disabled ? 'opacity-40 pointer-events-none' : '',
             ]"
             @mousedown.prevent
@@ -165,7 +173,8 @@
 import { computed, nextTick, onUnmounted, ref, useId, watch } from 'vue'
 import { attachFloating } from '@/utils/floating'
 import { useFieldValidation } from '@/composables/useFormValidation'
-import { resolveColor } from '@/utils/colorPalette'
+import { resolveColor, resolveOnColor } from '@/utils/colorPalette'
+import { getRoundedClass } from '@/utils/uiClasses'
 
 const props = defineProps({
   modelValue: {
@@ -244,6 +253,10 @@ const props = defineProps({
     type: String,
     default: 'primary',
   },
+  bgColor: {
+    type: String,
+    default: '',
+  },
   prependInnerIcon: {
     type: [String, Object, Function],
     default: '',
@@ -311,27 +324,41 @@ const getValue = (raw) => {
 }
 
 const normalizedItems = computed(() =>
-  props.items.map((raw) => ({
-    raw,
-    title: getTitle(raw),
-    value: getValue(raw),
-    disabled: Boolean(raw && typeof raw === 'object' && raw.disabled),
-  }))
+  props.items.map((raw) => {
+    const title = getTitle(raw)
+    return {
+      raw,
+      title,
+      titleLower: title.toLowerCase(),
+      value: getValue(raw),
+      disabled: Boolean(raw && typeof raw === 'object' && raw.disabled),
+    }
+  })
+)
+
+const itemByValue = computed(() => {
+  const map = new Map()
+  for (const item of normalizedItems.value) {
+    if (!map.has(item.value)) map.set(item.value, item)
+  }
+  return map
+})
+
+const selectedValueSet = computed(() =>
+  props.multiple && Array.isArray(props.modelValue) ? new Set(props.modelValue) : null
 )
 
 const isSelected = (val) => {
   if (props.multiple) {
-    return Array.isArray(props.modelValue) && props.modelValue.includes(val)
+    return selectedValueSet.value?.has(val) ?? false
   }
   return props.modelValue === val
 }
 
 const selectedList = computed(() => {
   if (!props.multiple || !Array.isArray(props.modelValue)) return []
-  return props.modelValue.map(
-    (v) =>
-      normalizedItems.value.find((i) => i.value === v) || { value: v, title: getTitle(v), raw: v }
-  )
+  const map = itemByValue.value
+  return props.modelValue.map((v) => map.get(v) || { value: v, title: getTitle(v), raw: v })
 })
 
 const selectedSingle = computed(() => {
@@ -344,7 +371,7 @@ const selectedSingle = computed(() => {
     return null
   }
   return (
-    normalizedItems.value.find((i) => i.value === props.modelValue) || {
+    itemByValue.value.get(props.modelValue) || {
       value: props.modelValue,
       title: getTitle(props.modelValue),
       raw: props.modelValue,
@@ -371,7 +398,7 @@ const hasSelection = computed(() =>
 
 const inputPlaceholder = computed(() => {
   if (props.multiple && selectedList.value.length > 0) return ''
-  return props.placeholder || (!props.label ? '' : '')
+  return props.placeholder || ''
 })
 
 const filteredItems = computed(() => {
@@ -385,33 +412,87 @@ const filteredItems = computed(() => {
     if (props.customFilter) {
       return Boolean(props.customFilter(item.title, q, item))
     }
-    return item.title.toLowerCase().includes(q)
+    return item.titleLower.includes(q)
   })
 })
 
 const visibleItems = computed(() => filteredItems.value.slice(0, props.maxRenderItems))
 
+const isUnderlined = computed(() => props.variant === 'underlined')
+const isBorderlessFill = computed(
+  () => props.variant === 'solo' || props.variant === 'solo-filled' || props.variant === 'filled'
+)
+
 const densityClass = computed(() => {
-  if (props.density === 'compact') return 'min-h-9 px-2.5 py-1'
-  if (props.density === 'comfortable') return 'min-h-10.5 px-3 py-1.5'
-  return 'min-h-11.5 px-3 py-1.5'
+  if (isUnderlined.value) {
+    return props.density === 'compact' ? 'min-h-9 px-0 py-1' : 'min-h-11 px-0 py-1.5'
+  }
+  if (props.density === 'compact') return 'min-h-10 px-3.5 py-1'
+  if (props.density === 'comfortable') return 'min-h-12 px-4 py-1.5'
+  return 'min-h-13 px-4 py-1.5'
 })
 
-const roundedClass = computed(() => `rounded-${props.rounded || 'lg'}`)
+const inputTextClass = computed(() => {
+  const size = props.density === 'compact' && !isUnderlined.value ? 'text-[14px]' : 'text-base'
+  return props.bgColor
+    ? `${size} text-current placeholder:text-current placeholder:opacity-80`
+    : `${size} text-high-emphasis placeholder:text-medium-emphasis`
+})
+
+const roundedClass = computed(() =>
+  isUnderlined.value ? 'rounded-none' : getRoundedClass(props.rounded, 'rounded-lg')
+)
 
 const variantClass = computed(() => {
-  if (props.variant === 'solo' || props.variant === 'solo-filled') {
-    return 'bg-[rgba(var(--ui-surface-light),0.75)]'
+  if (isUnderlined.value) {
+    return 'border-0 border-b border-solid bg-transparent'
   }
-  return 'bg-[rgba(var(--ui-surface),0.45)]'
+  if (props.variant === 'solo-filled' || props.variant === 'filled') {
+    return 'border border-solid border-transparent bg-[rgba(var(--ui-on-surface),0.05)] hover:bg-[rgba(var(--ui-on-surface),0.08)]'
+  }
+  if (props.variant === 'solo') {
+    return 'border border-solid border-transparent bg-surface elevation-1'
+  }
+  return 'border border-solid bg-transparent hover:border-[rgba(var(--ui-on-surface),0.55)]'
 })
 
-const borderStyle = computed(() => {
-  if (hasError.value) return { borderColor: 'rgb(var(--ui-error))' }
-  if (isFocused.value || isOpen.value) {
-    return { borderColor: resolveColor(props.color) || 'rgb(var(--ui-primary))' }
+const fieldStyle = computed(() => {
+  const style = {}
+  if (props.bgColor) {
+    style.backgroundColor = resolveColor(props.bgColor)
+    style.color = resolveOnColor(props.bgColor)
   }
-  return { borderColor: 'rgba(var(--ui-border-color), 0.22)' }
+  const activeColor = resolveColor(props.color) || 'rgb(var(--ui-primary))'
+  if (isUnderlined.value) {
+    if (hasError.value) {
+      style.borderBottomColor = 'rgb(var(--ui-error))'
+      style.boxShadow = '0 1px 0 0 rgb(var(--ui-error))'
+    } else if (isFocused.value || isOpen.value) {
+      style.borderBottomColor = activeColor
+      style.boxShadow = `0 1px 0 0 ${activeColor}`
+    } else {
+      style.borderBottomColor = 'rgba(var(--ui-on-surface), 0.34)'
+    }
+    return style
+  }
+  if (isBorderlessFill.value) {
+    if (hasError.value) {
+      style.borderColor = 'rgb(var(--ui-error))'
+    } else if (isFocused.value || isOpen.value) {
+      style.borderColor = 'transparent'
+      style.boxShadow = `inset 0 0 0 1.5px ${activeColor}`
+    }
+    return style
+  }
+  if (hasError.value) {
+    style.borderColor = 'rgb(var(--ui-error))'
+  } else if (isFocused.value || isOpen.value) {
+    style.borderColor = activeColor
+    style.boxShadow = `inset 0 0 0 1px ${activeColor}`
+  } else {
+    style.borderColor = 'rgba(var(--ui-on-surface), 0.28)'
+  }
+  return style
 })
 
 const focusInput = () => {

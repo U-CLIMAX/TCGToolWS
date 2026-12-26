@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full">
+  <div class="w-full min-w-0">
     <label
       v-if="label"
       :for="inputId"
@@ -8,7 +8,7 @@
       {{ label }}
     </label>
     <div
-      class="relative flex items-center gap-1.5 border border-solid transition-colors duration-150"
+      class="ui-field relative flex items-center gap-2 transition-all duration-150"
       :class="[
         containerDensityClass,
         roundedClass,
@@ -17,13 +17,13 @@
           'opacity-50 pointer-events-none': disabled,
         },
       ]"
-      :style="borderStyle"
+      :style="fieldStyle"
     >
       <slot name="prepend-inner">
         <UiIcon
           v-if="prependInnerIcon"
           :icon="prependInnerIcon"
-          :size="18"
+          :size="20"
           class="text-medium-emphasis shrink-0"
         />
       </slot>
@@ -40,7 +40,8 @@
         :autofocus="autofocus"
         :maxlength="maxlength"
         :inputmode="inputmode"
-        class="w-full min-w-0 flex-1 bg-transparent border-0 outline-none text-high-emphasis text-sm placeholder:text-disabled"
+        class="w-full min-w-0 flex-1 bg-transparent border-0 outline-none placeholder:text-medium-emphasis"
+        :class="inputTextClass"
         @input="onInput"
         @focus="onFocus"
         @blur="onBlur"
@@ -54,7 +55,7 @@
         aria-label="清除"
         @click="onClear"
       >
-        <span class="i-mdi:close-circle text-[16px]" />
+        <span class="i-mdi:close-circle text-[18px]" />
       </button>
 
       <slot name="append-inner">
@@ -64,7 +65,7 @@
           class="inline-flex items-center justify-center rounded-circle border-0 bg-transparent text-medium-emphasis hover:text-high-emphasis cursor-pointer p-0.5 shrink-0"
           @click="emit('click:append-inner')"
         >
-          <UiIcon :icon="appendInnerIcon" :size="18" />
+          <UiIcon :icon="appendInnerIcon" :size="20" />
         </button>
       </slot>
     </div>
@@ -87,7 +88,8 @@
 <script setup>
 import { computed, ref, useId } from 'vue'
 import { useFieldValidation } from '@/composables/useFormValidation'
-import { resolveColor } from '@/utils/colorPalette'
+import { resolveColor, resolveOnColor } from '@/utils/colorPalette'
+import { getRoundedClass } from '@/utils/uiClasses'
 
 const props = defineProps({
   modelValue: {
@@ -121,6 +123,10 @@ const props = defineProps({
   color: {
     type: String,
     default: 'primary',
+  },
+  bgColor: {
+    type: String,
+    default: '',
   },
   prependInnerIcon: {
     type: [String, Object, Function],
@@ -197,32 +203,85 @@ const { errorMessage, hasError, validate, resetValidation } = useFieldValidation
 
 const hasValue = computed(() => props.modelValue !== '' && props.modelValue != null)
 
+const isUnderlined = computed(() => props.variant === 'underlined')
+const isBorderlessFill = computed(
+  () => props.variant === 'solo' || props.variant === 'solo-filled' || props.variant === 'filled'
+)
+
 const containerDensityClass = computed(() => {
-  if (props.density === 'compact') return 'h-9 px-2.5'
-  if (props.density === 'comfortable') return 'h-10.5 px-3'
-  return 'h-11.5 px-3'
+  if (isUnderlined.value) {
+    return props.density === 'compact' ? 'h-9 px-0' : 'h-11 px-0'
+  }
+  if (props.density === 'compact') return 'h-10 px-3.5'
+  if (props.density === 'comfortable') return 'h-12 px-4'
+  return 'h-13 px-4'
 })
 
-const roundedClass = computed(() => `rounded-${props.rounded || 'lg'}`)
+const inputTextClass = computed(() => {
+  const size = props.density === 'compact' ? 'text-[14px]' : 'text-base'
+  return props.bgColor ? size : `${size} text-high-emphasis`
+})
+
+const roundedClass = computed(() =>
+  isUnderlined.value ? 'rounded-none' : getRoundedClass(props.rounded, 'rounded-lg')
+)
 
 const variantClass = computed(() => {
-  if (props.variant === 'solo' || props.variant === 'solo-filled') {
-    return 'bg-[rgba(var(--ui-surface-light),0.75)]'
+  if (isUnderlined.value) {
+    return 'border-0 border-b border-solid bg-transparent'
   }
-  if (props.variant === 'filled') {
-    return 'bg-[rgba(var(--ui-on-surface),0.06)]'
+  if (props.variant === 'solo-filled' || props.variant === 'filled') {
+    return 'border border-solid border-transparent bg-[rgba(var(--ui-on-surface),0.05)] hover:bg-[rgba(var(--ui-on-surface),0.08)]'
+  }
+  if (props.variant === 'solo') {
+    return 'border border-solid border-transparent bg-surface elevation-1'
   }
   if (props.variant === 'plain') {
-    return 'bg-transparent border-transparent'
+    return 'border-0 bg-transparent'
   }
-  return 'bg-[rgba(var(--ui-surface),0.45)]'
+  return 'border border-solid bg-transparent hover:border-[rgba(var(--ui-on-surface),0.55)]'
 })
 
-const borderStyle = computed(() => {
-  if (props.variant === 'plain') return { borderColor: 'transparent' }
-  if (hasError.value) return { borderColor: 'rgb(var(--ui-error))' }
-  if (isFocused.value) return { borderColor: resolveColor(props.color) || 'rgb(var(--ui-primary))' }
-  return { borderColor: 'rgba(var(--ui-border-color), 0.22)' }
+const fieldStyle = computed(() => {
+  const style = {}
+  if (props.bgColor) {
+    style.backgroundColor = resolveColor(props.bgColor)
+    style.color = resolveOnColor(props.bgColor)
+  }
+  const activeColor = resolveColor(props.color) || 'rgb(var(--ui-primary))'
+  if (props.variant === 'plain') {
+    return style
+  }
+  if (isUnderlined.value) {
+    if (hasError.value) {
+      style.borderBottomColor = 'rgb(var(--ui-error))'
+      style.boxShadow = '0 1px 0 0 rgb(var(--ui-error))'
+    } else if (isFocused.value) {
+      style.borderBottomColor = activeColor
+      style.boxShadow = `0 1px 0 0 ${activeColor}`
+    } else {
+      style.borderBottomColor = 'rgba(var(--ui-on-surface), 0.34)'
+    }
+    return style
+  }
+  if (isBorderlessFill.value) {
+    if (hasError.value) {
+      style.borderColor = 'rgb(var(--ui-error))'
+    } else if (isFocused.value) {
+      style.borderColor = 'transparent'
+      style.boxShadow = `inset 0 0 0 1.5px ${activeColor}`
+    }
+    return style
+  }
+  if (hasError.value) {
+    style.borderColor = 'rgb(var(--ui-error))'
+  } else if (isFocused.value) {
+    style.borderColor = activeColor
+    style.boxShadow = `inset 0 0 0 1px ${activeColor}`
+  } else {
+    style.borderColor = 'rgba(var(--ui-on-surface), 0.28)'
+  }
+  return style
 })
 
 const onInput = (event) => {

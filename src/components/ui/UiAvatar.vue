@@ -13,6 +13,7 @@
 <script setup>
 import { computed } from 'vue'
 import { resolveColor, resolveOnColor } from '@/utils/colorPalette'
+import { getRoundedClass } from '@/utils/uiClasses'
 
 const SIZE_MAP = {
   'x-small': 24,
@@ -56,10 +57,7 @@ const numericSize = computed(() => {
   return Number.isNaN(n) ? 40 : n
 })
 
-const roundedClass = computed(() => {
-  if (props.rounded === '0') return 'rounded-none'
-  return `rounded-${props.rounded}`
-})
+const roundedClass = computed(() => getRoundedClass(props.rounded, 'rounded-circle'))
 
 const avatarStyle = computed(() => {
   const px = `${numericSize.value}px`
