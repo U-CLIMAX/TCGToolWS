@@ -248,7 +248,7 @@
       </UiCard>
     </UiDialog>
 
-    <BackToTopButton :scroll-container="scrollContainer" />
+    <BackToTopBtn :scroll-container="scrollContainer" />
   </div>
 </template>
 

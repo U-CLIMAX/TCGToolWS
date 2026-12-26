@@ -737,7 +737,7 @@ const getPriceUpdateTimes = (card) => {
 
 /**
  * 响应卡组内卡牌点击或弹窗内卡片跳转，同步设置当前卡牌与价格并唤起详情弹窗。
- * 关联卡与平行卡数据由 CardDetailModal 在进场动效结束后自主异步获取。
+ * 关联卡与平行卡数据由 CardDetailDialog 在进场动效结束后自主异步获取。
  *
  * @param {object|{card: object, price?: number|string}} cardPayload - 包含卡牌数据或包装对象的载荷
  */

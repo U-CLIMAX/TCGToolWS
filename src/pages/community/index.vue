@@ -229,7 +229,7 @@
       </template>
     </VirtualGrid>
 
-    <BackToTopButton :scroll-container="scrollContainer" />
+    <BackToTopBtn :scroll-container="scrollContainer" />
   </div>
 </template>
 

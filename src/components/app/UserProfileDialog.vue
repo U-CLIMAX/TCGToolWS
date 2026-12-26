@@ -134,7 +134,7 @@
     </UiCard>
     <SponsorNoticeDialog v-if="canSponsor" v-model="isSponsorNoticeOpen" />
   </UiDialog>
-  <SettingsModal v-model="isSettingsModalOpen" />
+  <SettingsDialog v-model="isSettingsModalOpen" />
 </template>
 
 <script setup>

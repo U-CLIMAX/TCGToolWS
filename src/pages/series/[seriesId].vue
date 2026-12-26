@@ -43,7 +43,7 @@
             >
               {{ filterStore.filteredCards.length }}
             </UiChip>
-            <OfflineDownloadButton
+            <OfflineDownloadBtn
               v-if="IS_TAURI_BUILD"
               :series-id="seriesId"
               :cards="filterStore.allCards"
@@ -219,8 +219,8 @@ import { useSnackbar } from '@/composables/useSnackbar'
 import { getCardSeriesId } from '@/utils/card'
 import { IS_TAURI_BUILD } from '@/utils/assetUrl'
 
-const OfflineDownloadButton = IS_TAURI_BUILD
-  ? defineAsyncComponent(() => import('@/components/app/OfflineDownloadButton.vue'))
+const OfflineDownloadBtn = IS_TAURI_BUILD
+  ? defineAsyncComponent(() => import('@/components/app/OfflineDownloadBtn.vue'))
   : null
 
 definePage({

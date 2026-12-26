@@ -359,7 +359,7 @@
     </UiSnackbar>
 
     <AuthDialog v-if="isAuthDialogMounted" ref="authDialog" @open-notices="openNoticeDialog" />
-    <UserProfileModal
+    <UserProfileDialog
       v-if="isUserProfileMounted"
       v-model="isUserProfileModalOpen"
       @logout="handleLogoutClick"
@@ -379,7 +379,7 @@
 
     <ClientUpdateDialog v-if="isTauri" />
     <NoticeDialog v-if="isNoticeDialogMounted" ref="NoticeDialogRef" />
-    <SettingsModal
+    <SettingsDialog
       v-if="IS_TAURI_BUILD && isOfflineSettingsMounted"
       v-model="isOfflineSettingsOpen"
     />
@@ -511,13 +511,15 @@ import apiIcon from '@/assets/ui/api.svg'
 
 const HomeBackground = defineAsyncComponent(() => import('@/components/app/HomeBackground.vue'))
 const AuthDialog = defineAsyncComponent(() => import('@/components/app/AuthDialog.vue'))
-const UserProfileModal = defineAsyncComponent(() => import('@/components/app/UserProfileModal.vue'))
+const UserProfileDialog = defineAsyncComponent(
+  () => import('@/components/app/UserProfileDialog.vue')
+)
 const NoticeDialog = defineAsyncComponent(() => import('@/components/app/NoticeDialog.vue'))
 const ClientUpdateDialog = defineAsyncComponent(
   () => import('@/components/app/ClientUpdateDialog.vue')
 )
-const SettingsModal = IS_TAURI_BUILD
-  ? defineAsyncComponent(() => import('@/components/app/SettingsModal.vue'))
+const SettingsDialog = IS_TAURI_BUILD
+  ? defineAsyncComponent(() => import('@/components/app/SettingsDialog.vue'))
   : null
 
 const authStore = useAuthStore()

@@ -183,7 +183,7 @@
     </UiCard>
   </UiDialog>
 
-  <ImageCropperModal
+  <ImageCropperDialog
     v-if="isCropperOpen"
     v-model="isCropperOpen"
     :src="imageToCrop"
@@ -197,8 +197,8 @@ import { IS_TAURI_BUILD } from '@/utils/assetUrl'
 import { useUIStore } from '@/stores/ui'
 import { useDisplay } from '@/composables/useDisplay'
 
-const ImageCropperModal = defineAsyncComponent(
-  () => import('@/components/ui/ImageCropperModal.vue')
+const ImageCropperDialog = defineAsyncComponent(
+  () => import('@/components/common/ImageCropperDialog.vue')
 )
 const LocalImageSyncSettings = IS_TAURI_BUILD
   ? defineAsyncComponent(() => import('./LocalImageSyncSettings.vue'))

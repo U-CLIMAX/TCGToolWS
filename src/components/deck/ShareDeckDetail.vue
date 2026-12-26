@@ -40,7 +40,7 @@ import { useSnackbar } from '@/composables/useSnackbar'
 import { useDeckStore } from '@/stores/deck'
 import { generateDeckKey } from '@/utils/nanoid'
 import { seriesMap } from '@/maps/series-map'
-import DualULoader from '@/components/ui/DualULoader.vue'
+import DualULoader from '@/components/common/DualULoader.vue'
 
 const props = defineProps({
   deckKey: {

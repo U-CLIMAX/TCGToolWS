@@ -11,8 +11,8 @@
   <a href="https://vitejs.dev/">
     <img src="https://img.shields.io/badge/Vite-8.x-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite">
   </a>
-  <a href="https://vuetifyjs.com/">
-    <img src="https://img.shields.io/badge/Vuetify-3.x-1867C0?style=for-the-badge&logo=vuetify&logoColor=white" alt="Vuetify">
+  <a href="https://unocss.dev/">
+    <img src="https://img.shields.io/badge/UnoCSS-66.x-333333?style=for-the-badge&logo=unocss&logoColor=white" alt="UnoCSS">
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-GPL-blue?style=for-the-badge" alt="License">
@@ -55,16 +55,16 @@
 
 ## 系统架构
 
-| 类别         | 技术 / 套件                                             | 说明                                           |
-| :----------- | :------------------------------------------------------ | :--------------------------------------------- |
-| **前端框架** | [Vue 3](https://vuejs.org/)                             | Composition API + `<script setup>` 语法        |
-| **UI 框架**  | [Vuetify 3](https://vuetifyjs.com/)                     | 基于 Material Design 3 的组件库                |
-| **状态管理** | [Pinia](https://pinia.vuejs.org/)                       | 支持持久化存储（PersistedState）               |
-| **核心引擎** | [FlexSearch](https://github.com/nextapps-de/flexsearch) | 全文搜索引擎                                   |
-| **构建工具** | [Vite 8](https://vite.dev/)                             | Rolldown 打包 + Oxc 压缩 + 按前缀静态分包      |
-| **后端框架** | [Hono](https://hono.dev/)                               | 轻量级边缘计算 API 框架                        |
-| **数据库**   | [Cloudflare D1](https://developers.cloudflare.com/d1/)  | 边缘侧 Serverless SQL 数据库                   |
-| **原始数据** | `data/card-data/`                                       | 卡表源 JSON，由 `build:index` 生成索引与聚合包 |
+| 类别          | 技术 / 套件                                             | 说明                                                                                   |
+| :------------ | :------------------------------------------------------ | :------------------------------------------------------------------------------------- |
+| **前端框架**  | [Vue 3](https://vuejs.org/)                             | Composition API + `<script setup>` 语法                                                |
+| **样式与 UI** | [UnoCSS](https://unocss.dev/) + 自研 `Ui*` 组件层       | 原子化 CSS 引擎（`presetWind3` + `presetIcons`）与基于 `@floating-ui/dom` 的轻量组件库 |
+| **状态管理**  | [Pinia](https://pinia.vuejs.org/)                       | 支持持久化存储（PersistedState）                                                       |
+| **核心引擎**  | [FlexSearch](https://github.com/nextapps-de/flexsearch) | 全文搜索引擎                                                                           |
+| **构建工具**  | [Vite 8](https://vite.dev/)                             | Rolldown 打包 + Oxc 压缩 + 按前缀静态分包                                              |
+| **后端框架**  | [Hono](https://hono.dev/)                               | 轻量级边缘计算 API 框架                                                                |
+| **数据库**    | [Cloudflare D1](https://developers.cloudflare.com/d1/)  | 边缘侧 Serverless SQL 数据库                                                           |
+| **原始数据**  | `data/card-data/`                                       | 卡表源 JSON，由 `build:index` 生成索引与聚合包                                         |
 
 ## 快速开始
 
@@ -205,7 +205,8 @@ npm run update:image-revisions
 
 ## 开发规范
 
-- **组件风格**: 统一使用 `<script setup>` 与 Composition API。
+- **组件风格**: 统一使用 `<script setup>` 与 Composition API，组件文件名采用 PascalCase（`src/components/ui/` 存放 `Ui*` 基础组件，`src/components/common/` 存放通用复合组件，弹窗统一 `*Dialog`、按钮统一 `*Btn`）。
+- **样式方案**: 统一使用 UnoCSS 工具类与 `src/components/ui/Ui*.vue` 基础组件。
 - **函数风格**: 优先使用 **箭头函数 (Arrow Functions)**。
 - **路径引用**: 使用 `@` 别名指向 `src/` 目录。
 - **代码质量**: 提交前请运行 `npm run lint` 和 `npm run fmt`。

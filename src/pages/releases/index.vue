@@ -188,7 +188,7 @@
       </div>
     </div>
 
-    <BackToTopButton :scroll-container="scrollContainerRef" />
+    <BackToTopBtn :scroll-container="scrollContainerRef" />
   </div>
 </template>
 

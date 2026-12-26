@@ -50,7 +50,7 @@
     :max-width="!smAndUp ? undefined : smAndDown ? '85%' : '1050px'"
     :close-on-back="!smAndUp"
   >
-    <CardDetailModal
+    <CardDetailDialog
       :open="isModalVisible"
       :card="selectedCardData?.card || {}"
       :price="selectedCardData?.price || null"
@@ -65,7 +65,7 @@
     />
   </UiDialog>
 
-  <BackToTopButton :scroll-container="scrollContainer" />
+  <BackToTopBtn :scroll-container="scrollContainer" />
 </template>
 
 <script setup>

@@ -149,7 +149,7 @@
       :close-on-back="!smAndUp && !embed"
       @update:model-value="$emit('update:isModalVisible', $event)"
     >
-      <CardDetailModal
+      <CardDetailDialog
         :open="isModalVisible"
         :card="selectedCard || {}"
         :price="selectedCardPrice"

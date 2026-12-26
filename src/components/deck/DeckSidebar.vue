@@ -171,7 +171,7 @@
     :max-height="!smAndUp ? undefined : '95%'"
     :close-on-back="!smAndUp"
   >
-    <CardDetailModal
+    <CardDetailDialog
       :card="selectedCardData || {}"
       :price="selectedCardPrice"
       :price-update-times="selectedCardPriceUpdateTimes"
@@ -873,7 +873,7 @@ const getPriceUpdateTimes = (card) => {
 }
 
 /**
- * 处理在 CardDetailModal 中展示新卡牌。
+ * 处理在 CardDetailDialog 中展示新卡牌。
  * 立即展示已有卡牌基础信息并唤起弹窗（0ms 响应），随后在后台异步补全效果与关联元数据。
  *
  * @param {object|{card: object, imgUrl?: string, price?: number|string}} cardPayload - 包含卡牌数据或包装对象的载荷
