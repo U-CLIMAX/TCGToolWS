@@ -1,12 +1,12 @@
 import { ref } from 'vue'
 
 /**
- * Shared overlay stack manager for UiDialog, UiBottomSheet, UiDrawer, and loading overlays.
+ * Shared overlay stack manager for UiDialog, UiBottomSheet, and UiDrawer.
  * Handles:
  * 1. Monotonic z-index stacking (starting at 2000, step 10)
  * 2. Single global Escape key listener (closes topmost non-persistent overlay)
  * 3. Reference-counted body scroll lock with scrollbar compensation
- * 4. Hardware/browser Back button dismissal (`closeOnBack`) for Android Tauri & mobile PWA
+ * 4. Hardware/browser Back button dismissal (`closeOnBack`) via Vue Router guard
  */
 
 const BASE_Z_INDEX = 2000
@@ -18,7 +18,7 @@ let scrollLockCount = 0
 let savedBodyOverflow = ''
 let savedBodyPaddingRight = ''
 let globalListenersBound = false
-let suppressNextPopstate = false
+let isRouterBound = false
 
 const lockScroll = () => {
   if (typeof document === 'undefined') return
@@ -52,27 +52,45 @@ const onKeyDown = (event) => {
   }
 }
 
-const onPopState = () => {
-  if (suppressNextPopstate) {
-    suppressNextPopstate = false
-    return
-  }
-  // Find topmost overlay that opted into closeOnBack
-  for (let i = stack.length - 1; i >= 0; i--) {
-    const entry = stack[i]
-    if (entry.closeOnBack) {
-      entry.closedByBack = true
-      entry.close()
-      return
-    }
-  }
-}
-
 const ensureGlobalListeners = () => {
   if (globalListenersBound || typeof window === 'undefined') return
   globalListenersBound = true
   window.addEventListener('keydown', onKeyDown)
-  window.addEventListener('popstate', onPopState)
+}
+
+/**
+ * Bind Vue Router to dismiss `closeOnBack` overlays on browser/hardware Back navigation.
+ * Register before route guards so dismissing an overlay short-circuits navigation side effects.
+ * @param {import('vue-router').Router} router
+ */
+export const initOverlayBackHandler = (router) => {
+  if (isRouterBound || !router) return
+  isRouterBound = true
+
+  let isBackPopNavigation = false
+
+  router.options.history.listen((_to, _from, info) => {
+    if (info.type === 'pop' && info.direction === 'back') {
+      isBackPopNavigation = true
+    }
+  })
+
+  router.beforeEach(() => {
+    if (!isBackPopNavigation) return
+    isBackPopNavigation = false
+
+    for (let i = stack.length - 1; i >= 0; i--) {
+      const entry = stack[i]
+      if (entry.closeOnBack) {
+        entry.close()
+        return false
+      }
+    }
+  })
+
+  router.afterEach(() => {
+    isBackPopNavigation = false
+  })
 }
 
 /**
@@ -100,23 +118,11 @@ export const registerOverlay = ({
     persistent,
     closeOnBack,
     lockBodyScroll,
-    pushedHistory: false,
-    closedByBack: false,
     active: true,
   }
 
   stack.push(entry)
   if (lockBodyScroll) lockScroll()
-
-  if (closeOnBack && typeof window !== 'undefined') {
-    try {
-      const nextState = { ...(window.history.state || {}), __uiOverlayId: id }
-      window.history.pushState(nextState, '')
-      entry.pushedHistory = true
-    } catch {
-      // Ignore history restrictions in sandboxed environments
-    }
-  }
 
   const unregister = () => {
     if (!entry.active) return
@@ -126,23 +132,7 @@ export const registerOverlay = ({
     if (idx !== -1) stack.splice(idx, 1)
 
     if (entry.lockBodyScroll) unlockScroll()
-
-    // If overlay was closed programmatically (not via Back), pop our synthetic history state
-    if (
-      entry.pushedHistory &&
-      !entry.closedByBack &&
-      typeof window !== 'undefined' &&
-      window.history.state?.__uiOverlayId === id
-    ) {
-      suppressNextPopstate = true
-      window.history.back()
-    }
   }
 
   return { id, zIndex, unregister }
 }
-
-/**
- * Returns whether any managed overlay is currently open.
- */
-export const hasActiveOverlays = () => stack.length > 0

@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { routes, handleHotUpdate } from 'vue-router/auto-routes'
 import { useAuthStore } from '@/stores/auth'
 import { useUIStore } from '@/stores/ui'
+import { initOverlayBackHandler } from '@/composables/useOverlayStack'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 
@@ -15,6 +16,8 @@ const router = createRouter({
 if (import.meta.hot) {
   handleHotUpdate(router)
 }
+
+initOverlayBackHandler(router)
 
 // oxlint-disable-next-line no-unused-vars
 router.beforeEach(async (to, from) => {
@@ -62,15 +65,10 @@ router.beforeEach(async (to, from) => {
   }
 })
 
-router.afterEach((to, _from, failure) => {
+router.afterEach((to) => {
   const uiStore = useUIStore()
   if (to.name === 'GlobalSearch') {
     uiStore.isFilterOpen = true
-  }
-  // Vue Router sets `replaced: true` on the initial history entry (and router.replace entries),
-  // which causes Vuetify's useBackButton to ignore popstate events when navigating back to it.
-  if (!failure && typeof window !== 'undefined' && window.history.state?.replaced) {
-    window.history.replaceState({ ...window.history.state, replaced: false }, '')
   }
   NProgress.done()
 })
