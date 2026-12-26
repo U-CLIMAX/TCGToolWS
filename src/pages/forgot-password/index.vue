@@ -1,50 +1,47 @@
 <template>
-  <v-container class="fill-height">
-    <v-row align="center" justify="center">
-      <v-col cols="12" sm="8" md="4">
-        <v-card class="elevation-12">
-          <v-toolbar color="primary" dark flat>
-            <v-toolbar-title>忘记密码</v-toolbar-title>
-          </v-toolbar>
-          <v-card-text>
-            <p class="mb-4">请输入您的注册邮箱，我们将向您发送密码重置链接。</p>
-            <v-alert
-              v-if="message"
-              :type="error ? 'error' : 'success'"
-              density="compact"
-              class="mb-4"
-              >{{ message }}</v-alert
+  <div class="min-h-full flex items-center justify-center p-4">
+    <div class="w-full max-w-[420px]">
+      <UiCard rounded="lg" :elevation="8">
+        <div class="bg-primary text-white px-5 py-4 text-h6 font-semibold">忘记密码</div>
+        <div class="p-5">
+          <p class="mb-4 text-body-2">请输入您的注册邮箱，我们将向您发送密码重置链接。</p>
+          <UiAlert
+            v-if="message"
+            :type="error ? 'error' : 'success'"
+            density="compact"
+            class="mb-4"
+          >
+            {{ message }}
+          </UiAlert>
+          <UiForm ref="form" v-model="isFormValid" @submit.prevent="handleSubmit">
+            <UiInput
+              v-model="email"
+              label="邮箱"
+              prepend-inner-icon="i-mdi:email"
+              type="email"
+              variant="outlined"
+              :readonly="loading"
+              :rules="emailRules"
+              class="mb-2"
+            />
+            <UiBtn
+              type="submit"
+              block
+              color="primary"
+              size="large"
+              :loading="loading"
+              :disabled="!isFormValid || !email.trim() || isCoolingDown"
             >
-            <v-form ref="form" v-model="isFormValid" @submit.prevent="handleSubmit">
-              <v-text-field
-                v-model="email"
-                label="邮箱"
-                prepend-inner-icon="i-mdi:email"
-                type="email"
-                variant="outlined"
-                :readonly="loading"
-                :rules="emailRules"
-                class="mb-2"
-              ></v-text-field>
-              <v-btn
-                type="submit"
-                block
-                color="primary"
-                size="large"
-                :loading="loading"
-                :disabled="!isFormValid || isCoolingDown"
-                >发送重置链接 {{ cooldownText }}</v-btn
-              >
-            </v-form>
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn text :to="{ name: 'Home' }" color="primary">返回首页</v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+              发送重置链接 {{ cooldownText }}
+            </UiBtn>
+          </UiForm>
+        </div>
+        <div class="flex justify-end px-4 pb-3">
+          <UiBtn variant="text" :to="{ name: 'Home' }" color="primary">返回首页</UiBtn>
+        </div>
+      </UiCard>
+    </div>
+  </div>
 </template>
 
 <script setup>
@@ -80,7 +77,7 @@ const message = ref('')
 const error = ref(false)
 const authStore = useAuthStore()
 const form = ref(null)
-const isFormValid = ref(false)
+const isFormValid = ref(true)
 
 const emailRules = [
   (v) => !!v || '请输入邮箱',

@@ -1,215 +1,203 @@
 <template>
-  <v-dialog v-model="dialog" max-width="400" persistent no-click-animation>
-    <v-card class="rounded-2lg" :loading="loading || resending">
-      <!-- ============================================= -->
-      <!-- View 1: Credentials Input (登录/注册信息输入) -->
-      <!-- ============================================= -->
+  <UiDialog v-model="dialog" :max-width="400" persistent>
+    <UiCard rounded="2lg" class="overflow-hidden">
+      <UiProgressLinear v-if="loading || resending" indeterminate color="primary" :height="3" />
+
+      <!-- View 1: Credentials Input -->
       <template v-if="step === 'credentials'">
-        <v-card>
-          <template #title>
-            <div class="d-flex align-center">
-              <span>{{ isLoginMode ? '登录' : '注册' }}</span>
-              <v-chip
-                v-if="isLoginMode && isTauri && appVersion"
-                size="x-small"
-                variant="tonal"
-                class="ml-2 font-weight-regular"
-              >
-                v{{ appVersion }}
-              </v-chip>
-            </div>
-          </template>
-          <template #append>
+        <div class="flex items-center px-5 pt-4 pb-2">
+          <div class="flex items-center flex-1 min-w-0">
+            <span class="text-h6 font-semibold">{{ isLoginMode ? '登录' : '注册' }}</span>
+            <UiChip
+              v-if="isLoginMode && isTauri && appVersion"
+              size="x-small"
+              variant="tonal"
+              class="ml-2 font-normal"
+            >
+              v{{ appVersion }}
+            </UiChip>
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
             <template v-if="isLoginMode">
-              <v-btn
+              <UiBtn
                 icon="i-mdi:cog"
                 variant="text"
-                @click="handleSettingsClick"
                 :disabled="loading"
-              ></v-btn>
-              <v-btn
+                @click="handleSettingsClick"
+              />
+              <UiBtn
                 v-if="smAndUp"
                 icon
                 variant="text"
-                @click="handleNoticesClick"
                 :disabled="loading"
                 title="最近公告"
+                @click="handleNoticesClick"
               >
-                <v-badge
+                <UiBadge
                   :model-value="noticeStore.hasNew"
                   color="error"
                   dot
-                  offset-x="2"
-                  offset-y="2"
+                  :offset-x="2"
+                  :offset-y="2"
                 >
-                  <v-icon icon="i-mdi:bell" />
-                </v-badge>
-              </v-btn>
+                  <UiIcon icon="i-mdi:bell" />
+                </UiBadge>
+              </UiBtn>
             </template>
-            <v-btn
-              icon="i-mdi:close"
-              variant="text"
-              @click="dialog = false"
-              :disabled="loading"
-            ></v-btn>
-          </template>
+            <UiBtn icon="i-mdi:close" variant="text" :disabled="loading" @click="dialog = false" />
+          </div>
+        </div>
 
-          <v-card-text>
-            <v-alert v-if="!authStore.isOnline" type="warning" density="compact" class="mb-4">
-              当前处于离线状态，请连接网络后再进行操作
-            </v-alert>
-            <v-alert v-if="error" type="error" density="compact" class="mb-4">{{ error }}</v-alert>
-            <v-form
-              ref="credentialsForm"
-              v-model="isFormValid"
-              @submit.prevent="handleCredentialSubmit"
+        <div class="px-5 py-3">
+          <UiAlert v-if="!authStore.isOnline" type="warning" density="compact" class="mb-4">
+            当前处于离线状态，请连接网络后再进行操作
+          </UiAlert>
+          <UiAlert v-if="error" type="error" density="compact" class="mb-4">{{ error }}</UiAlert>
+          <UiForm
+            ref="credentialsForm"
+            v-model="isFormValid"
+            @submit.prevent="handleCredentialSubmit"
+          >
+            <UiInput
+              v-model="email"
+              label="邮箱"
+              type="email"
+              variant="outlined"
+              :readonly="loading || !authStore.isOnline"
+              :rules="emailRules"
+              class="mb-2"
+            />
+
+            <UiInput
+              v-model="password"
+              :append-inner-icon="password_visible ? 'i-mdi:eye-off' : 'i-mdi:eye'"
+              :type="password_visible ? 'text' : 'password'"
+              label="密码"
+              variant="outlined"
+              :readonly="loading || !authStore.isOnline"
+              :autocomplete="isLoginMode ? 'on' : 'off'"
+              :rules="isLoginMode ? [] : passwordRules"
+              class="mb-2"
+              @click:append-inner="password_visible = !password_visible"
+            />
+
+            <div v-if="isLoginMode" class="flex justify-between items-center mb-4">
+              <UiCheckbox v-model="authStore.rememberMe" label="保持登录" />
+              <UiBtn
+                variant="text"
+                size="small"
+                :to="{ name: 'ForgotPassword' }"
+                @click="dialog = false"
+              >
+                忘记密码?
+              </UiBtn>
+            </div>
+
+            <UiInput
+              v-if="!isLoginMode"
+              v-model="passwordConfirm"
+              label="确定密码"
+              type="password"
+              variant="outlined"
+              :readonly="loading || !authStore.isOnline"
+              autocomplete="off"
+              :rules="passwordConfirmRules"
+              class="mb-2"
+            />
+
+            <UiBtn
+              v-if="!isLoginMode"
+              type="submit"
+              block
+              color="primary"
+              size="large"
+              :loading="loading"
+              :disabled="
+                !isFormValid ||
+                !email.trim() ||
+                password.length < 8 ||
+                password !== passwordConfirm ||
+                isRegisterCoolingDown ||
+                !authStore.isOnline
+              "
             >
-              <v-text-field
-                v-model="email"
-                label="邮箱"
-                type="email"
-                variant="outlined"
-                :readonly="loading || !authStore.isOnline"
-                :rules="emailRules"
-                class="mb-2"
-              ></v-text-field>
+              {{ `发送验证码 ${registerCooldownText}` }}
+            </UiBtn>
+            <UiBtn
+              v-else
+              type="submit"
+              block
+              color="primary"
+              size="large"
+              :loading="loading"
+              :disabled="!authStore.isOnline || !email.trim() || password.length < 8"
+            >
+              登录
+            </UiBtn>
+          </UiForm>
+        </div>
 
-              <v-text-field
-                :append-inner-icon="password_visible ? 'i-mdi:eye-off' : 'i-mdi:eye'"
-                :type="password_visible ? 'text' : 'password'"
-                v-model="password"
-                label="密码"
-                variant="outlined"
-                :readonly="loading || !authStore.isOnline"
-                :autocomplete="isLoginMode ? 'on' : 'off'"
-                :rules="isLoginMode ? [] : passwordRules"
-                class="mb-2"
-                @click:append-inner="password_visible = !password_visible"
-              ></v-text-field>
-
-              <div v-if="isLoginMode" class="d-flex justify-space-between align-center mb-4">
-                <v-checkbox
-                  v-model="authStore.rememberMe"
-                  label="保持登录"
-                  hide-details
-                ></v-checkbox>
-                <v-btn
-                  variant="text"
-                  size="small"
-                  :to="{ name: 'ForgotPassword' }"
-                  @click="dialog = false"
-                >
-                  忘记密码?
-                </v-btn>
-              </div>
-
-              <v-text-field
-                v-if="!isLoginMode"
-                v-model="passwordConfirm"
-                label="确定密码"
-                type="password"
-                variant="outlined"
-                :readonly="loading || !authStore.isOnline"
-                autocomplete="off"
-                :rules="passwordConfirmRules"
-                class="mb-2"
-              ></v-text-field>
-
-              <v-btn
-                v-if="!isLoginMode"
-                type="submit"
-                block
-                color="primary"
-                size="large"
-                :loading="loading"
-                :disabled="!isFormValid || isRegisterCoolingDown || !authStore.isOnline"
-              >
-                {{ `发送验证码 ${registerCooldownText}` }}
-              </v-btn>
-              <v-btn
-                v-else
-                type="submit"
-                block
-                color="primary"
-                size="large"
-                :loading="loading"
-                :disabled="!authStore.isOnline || !email.trim() || password.length < 8"
-              >
-                登录
-              </v-btn>
-            </v-form>
-          </v-card-text>
-
-          <v-card-actions class="justify-center">
-            <v-btn variant="text" @click="toggleMode" :disabled="loading">
-              {{ isLoginMode ? '还没有帐号？点此注册' : '已有帐号？点此登入' }}
-            </v-btn>
-          </v-card-actions>
-        </v-card>
+        <div class="flex justify-center px-4 pb-3 pt-1">
+          <UiBtn variant="text" :disabled="loading" @click="toggleMode">
+            {{ isLoginMode ? '还没有帐号？点此注册' : '已有帐号？点此登入' }}
+          </UiBtn>
+        </div>
       </template>
 
-      <!-- ======================================== -->
-      <!-- View 2: Verification Code Input (验证码输入) -->
-      <!-- ======================================== -->
+      <!-- View 2: Verification Code Input -->
       <template v-if="step === 'verification'">
-        <v-card title="输入验证码">
-          <template #append>
-            <v-btn
-              icon="i-mdi:close"
-              variant="text"
-              @click="dialog = false"
-              :disabled="loading"
-            ></v-btn>
-          </template>
+        <div class="flex items-center justify-between px-5 pt-4 pb-2">
+          <span class="text-h6 font-semibold">输入验证码</span>
+          <UiBtn icon="i-mdi:close" variant="text" :disabled="loading" @click="dialog = false" />
+        </div>
 
-          <v-card-text>
-            <v-alert v-if="!authStore.isOnline" type="warning" density="compact" class="mb-4">
-              当前处于离线状态，请连接网络后再进行操作
-            </v-alert>
-            <v-alert v-if="error" type="error" density="compact" class="mb-4">{{ error }}</v-alert>
-            <v-alert v-if="successMessage" type="success" density="compact" class="mb-4">{{
-              successMessage
-            }}</v-alert>
-            <p class="text-body-2 mb-4">
-              我们已将 6 位数验证码发送到 <strong>{{ email }}</strong>
-            </p>
+        <div class="px-5 py-3">
+          <UiAlert v-if="!authStore.isOnline" type="warning" density="compact" class="mb-4">
+            当前处于离线状态，请连接网络后再进行操作
+          </UiAlert>
+          <UiAlert v-if="error" type="error" density="compact" class="mb-4">{{ error }}</UiAlert>
+          <UiAlert v-if="successMessage" type="success" density="compact" class="mb-4">{{
+            successMessage
+          }}</UiAlert>
+          <p class="text-body-2 mb-4">
+            我们已将 6 位数验证码发送到 <strong>{{ email }}</strong>
+          </p>
 
-            <v-form @submit.prevent="handleVerificationSubmit">
-              <v-otp-input v-model="verificationCode" :length="6" class="mb-4"></v-otp-input>
-              <v-btn
-                type="submit"
-                block
-                color="primary"
-                size="large"
-                :loading="loading"
-                :disabled="!isVerificationCodeReady || !authStore.isOnline"
-              >
-                验证并注册
-              </v-btn>
-            </v-form>
-          </v-card-text>
-
-          <v-card-actions class="justify-space-between px-4">
-            <v-btn variant="text" @click="step = 'credentials'" :disabled="loading">返回</v-btn>
-            <v-btn
-              variant="text"
-              @click="handleResendCode"
-              :loading="resending"
-              :disabled="isResendCoolingDown || !authStore.isOnline"
+          <UiForm @submit.prevent="handleVerificationSubmit">
+            <UiOtpInput v-model="verificationCode" :length="6" class="mb-4" />
+            <UiBtn
+              type="submit"
+              block
+              color="primary"
+              size="large"
+              :loading="loading"
+              :disabled="!isVerificationCodeReady || !authStore.isOnline"
             >
-              {{ resendButtonText }}
-            </v-btn>
-          </v-card-actions>
-        </v-card>
+              验证并注册
+            </UiBtn>
+          </UiForm>
+        </div>
+
+        <div class="flex justify-between px-4 pb-3 pt-1">
+          <UiBtn variant="text" :disabled="loading" @click="step = 'credentials'">返回</UiBtn>
+          <UiBtn
+            variant="text"
+            :loading="resending"
+            :disabled="isResendCoolingDown || !authStore.isOnline"
+            @click="handleResendCode"
+          >
+            {{ resendButtonText }}
+          </UiBtn>
+        </div>
       </template>
-    </v-card>
-  </v-dialog>
+    </UiCard>
+  </UiDialog>
   <SettingsModal v-model="isSettingsModalOpen" />
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { isTauri } from '@/utils/isTauri'
 import { useAuthStore } from '@/stores/auth'
 import { useNoticeStore } from '@/stores/notice'
@@ -260,7 +248,7 @@ const password = ref('')
 const passwordConfirm = ref('')
 const verificationCode = ref('')
 const credentialsForm = ref(null)
-const isFormValid = ref(false)
+const isFormValid = ref(true)
 const password_visible = ref(false)
 
 // Validation Rules

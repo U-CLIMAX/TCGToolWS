@@ -4,8 +4,8 @@
     <div class="apple-section-label mb-2 px-1">离线储存空间</div>
 
     <!-- 1. Apple Storage Overview Card -->
-    <div class="apple-group-card pa-4">
-      <div class="d-flex align-baseline justify-space-between mb-3">
+    <div class="apple-group-card p-4">
+      <div class="flex items-baseline justify-between mb-3">
         <span class="apple-card-title">本地已用空间</span>
         <span class="apple-total-value apple-nums">{{ formatBytes(totalUsedBytes) }}</span>
       </div>
@@ -31,16 +31,14 @@
 
       <!-- Active Download Progress -->
       <div v-if="isDownloading" class="apple-progress-panel mt-3 pt-3">
-        <div class="d-flex align-center justify-space-between mb-2">
-          <span class="apple-progress-title text-truncate">
-            正在下载「{{ activeTargetName }}」
-          </span>
+        <div class="flex items-center justify-between mb-2">
+          <span class="apple-progress-title truncate"> 正在下载「{{ activeTargetName }}」 </span>
           <span class="apple-progress-pct apple-nums ml-2">{{ downloadProgress }}%</span>
         </div>
         <div class="apple-progress-track mb-2">
           <div class="apple-progress-fill" :style="{ width: `${downloadProgress}%` }" />
         </div>
-        <div class="d-flex align-center justify-space-between">
+        <div class="flex items-center justify-between">
           <span class="apple-row-sub apple-nums">
             {{ completedCount }} / {{ totalCount }}
             <template v-if="downloadedBytes > 0"> · {{ formatBytes(downloadedBytes) }}</template>
@@ -52,7 +50,7 @@
       </div>
 
       <div v-if="downloadError" class="apple-error-banner mt-3">
-        <v-icon icon="i-mdi:alert-circle-outline" size="15" class="flex-shrink-0" />
+        <UiIcon icon="i-mdi:alert-circle-outline" :size="15" class="shrink-0" />
         <span>{{ downloadError }}</span>
       </div>
     </div>
@@ -67,7 +65,7 @@
           <div v-if="idx > 0" class="apple-inset-divider" />
           <div class="apple-row">
             <div class="apple-row-body">
-              <div class="apple-row-title text-truncate">{{ item.seriesName }}</div>
+              <div class="apple-row-title truncate">{{ item.seriesName }}</div>
               <div class="apple-row-sub apple-nums">
                 {{ item.cardCount.toLocaleString() }} 张卡 · {{ formatBytes(item.sizeBytes) }}
               </div>
@@ -90,7 +88,7 @@
                 :aria-label="`移除 ${item.seriesName} 离线资料`"
                 @click="handleRemoveSeries(item)"
               >
-                <v-icon icon="i-mdi:trash-can-outline" size="17" />
+                <UiIcon icon="i-mdi:trash-can-outline" :size="17" />
               </button>
             </div>
           </div>
@@ -113,40 +111,38 @@
       </button>
     </div>
     <!-- Apple-style Confirmation Sheet Dialog -->
-    <v-dialog v-model="isConfirmClearAllOpen" max-width="340" persistent>
-      <v-card class="rounded-xl pa-2">
-        <v-card-title class="text-subtitle-1 font-weight-bold text-center pt-3 pb-1">
-          清空全部离线数据？
-        </v-card-title>
-        <v-card-text class="text-caption text-medium-emphasis text-center px-4 pb-3">
+    <UiDialog v-model="isConfirmClearAllOpen" :max-width="340" persistent>
+      <UiCard rounded="xl" class="p-2">
+        <div class="text-subtitle-1 font-bold text-center pt-3 pb-1 px-4">清空全部离线数据？</div>
+        <div class="text-caption text-medium-emphasis text-center px-4 pb-3">
           将移除所有已手动下载的系列卡表、卡图及旧版残留文件（共
           {{ formatBytes(clearableBytes) }}），后续可随时重新下载。
-        </v-card-text>
-        <v-divider />
-        <div class="d-flex">
-          <v-btn
+        </div>
+        <UiDivider />
+        <div class="flex">
+          <UiBtn
             variant="text"
-            class="flex-1-1 rounded-0"
-            height="44"
+            class="flex-1 h-[44px]"
+            rounded="0"
             :disabled="isClearingAll"
             @click="isConfirmClearAllOpen = false"
           >
             取消
-          </v-btn>
-          <v-divider vertical />
-          <v-btn
+          </UiBtn>
+          <UiDivider vertical />
+          <UiBtn
             variant="text"
             color="error"
-            class="flex-1-1 rounded-0 font-weight-bold"
-            height="44"
+            class="flex-1 h-[44px] font-bold"
+            rounded="0"
             :loading="isClearingAll"
             @click="handleClearAll"
           >
             清空
-          </v-btn>
+          </UiBtn>
         </div>
-      </v-card>
-    </v-dialog>
+      </UiCard>
+    </UiDialog>
   </section>
 </template>
 
@@ -274,7 +270,7 @@ const handleClearAll = async () => {
   height: 8px;
   width: 100%;
   border-radius: 999px;
-  background-color: rgba(var(--v-theme-on-surface), 0.09);
+  background-color: rgba(var(--ui-on-surface), 0.09);
   overflow: hidden;
 }
 
@@ -331,7 +327,7 @@ const handleClearAll = async () => {
   height: 5px;
   width: 100%;
   border-radius: 999px;
-  background-color: rgba(var(--v-theme-on-surface), 0.1);
+  background-color: rgba(var(--ui-on-surface), 0.1);
   overflow: hidden;
 }
 

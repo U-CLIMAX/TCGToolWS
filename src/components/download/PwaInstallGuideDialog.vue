@@ -1,12 +1,12 @@
 <template>
-  <v-dialog v-model="isOpen" max-width="440">
-    <v-card class="rounded-2lg overflow-hidden" elevation="12">
+  <UiDialog v-model="isOpen" :max-width="440">
+    <UiCard rounded="2lg" class="overflow-hidden" :elevation="8">
       <!-- Centered Hero Header -->
       <div class="guide-hero text-center px-6 pt-7 pb-5">
-        <v-avatar :color="guideConfig.color" variant="tonal" size="56" class="mb-3">
-          <v-icon :icon="guideConfig.icon" size="30" />
-        </v-avatar>
-        <h3 class="text-h6 font-weight-bold text-high-emphasis">
+        <UiAvatar :color="guideConfig.color" variant="tonal" :size="56" class="mb-3">
+          <UiIcon :icon="guideConfig.icon" :size="30" />
+        </UiAvatar>
+        <h3 class="text-h6 font-bold text-high-emphasis">
           {{ guideConfig.title }}
         </h3>
         <p class="text-body-2 text-medium-emphasis mt-1 mb-0">
@@ -16,26 +16,24 @@
 
       <!-- Connected Step Timeline -->
       <div class="px-6 pb-5">
-        <div class="pa-4 rounded-xl border">
-          <div v-for="(step, idx) in guideConfig.steps" :key="idx" class="d-flex ga-3">
-            <div class="d-flex flex-column align-center flex-shrink-0">
-              <v-avatar :color="guideConfig.color" variant="tonal" size="36">
-                <v-icon :icon="step.icon" size="18" />
-              </v-avatar>
+        <div class="p-4 rounded-xl ui-border">
+          <div v-for="(step, idx) in guideConfig.steps" :key="idx" class="flex gap-3">
+            <div class="flex flex-col items-center shrink-0">
+              <UiAvatar :color="guideConfig.color" variant="tonal" :size="36">
+                <UiIcon :icon="step.icon" :size="18" />
+              </UiAvatar>
               <div
                 v-if="idx < guideConfig.steps.length - 1"
                 class="step-connector rounded-pill my-1"
               />
             </div>
 
-            <div class="flex-grow-1 pt-1" :class="{ 'pb-4': idx < guideConfig.steps.length - 1 }">
-              <div class="d-flex align-baseline ga-2 mb-1">
-                <span
-                  class="text-caption font-weight-bold text-medium-emphasis flex-shrink-0 font-DINCond"
-                >
+            <div class="flex-1 pt-1" :class="{ 'pb-4': idx < guideConfig.steps.length - 1 }">
+              <div class="flex items-baseline gap-2 mb-1">
+                <span class="text-caption font-bold text-medium-emphasis shrink-0 font-DINCond">
                   0{{ idx + 1 }}
                 </span>
-                <span class="text-body-2 font-weight-bold text-high-emphasis">
+                <span class="text-body-2 font-bold text-high-emphasis">
                   {{ step.title }}
                 </span>
               </div>
@@ -53,32 +51,32 @@
         <!-- Subtle Tip -->
         <div
           v-if="guideConfig.note"
-          class="d-flex align-center ga-2 mt-3 px-3 py-2 rounded-lg border text-caption text-medium-emphasis"
+          class="flex items-center gap-2 mt-3 px-3 py-2 rounded-lg ui-border text-caption text-medium-emphasis"
         >
-          <v-icon
+          <UiIcon
             icon="i-mdi:lightbulb-on-outline"
-            size="16"
+            :size="16"
             color="amber-darken-1"
-            class="flex-shrink-0"
+            class="shrink-0"
           />
           <span>{{ guideConfig.note }}</span>
         </div>
 
         <!-- Full-width Action -->
-        <v-btn
+        <UiBtn
           :color="guideConfig.color"
           variant="flat"
           size="large"
           rounded="pill"
           block
-          class="mt-5 font-weight-bold"
+          class="mt-5 font-bold"
           @click="isOpen = false"
         >
           我知道了
-        </v-btn>
+        </UiBtn>
       </div>
-    </v-card>
-  </v-dialog>
+    </UiCard>
+  </UiDialog>
 </template>
 
 <script setup>
@@ -197,13 +195,13 @@ const guideConfig = computed(() => {
 
 <style scoped>
 .guide-hero {
-  background: linear-gradient(180deg, rgba(var(--v-theme-on-surface), 0.05) 0%, transparent 100%);
+  background: linear-gradient(180deg, rgba(var(--ui-on-surface), 0.05) 0%, transparent 100%);
 }
 
 .step-connector {
   width: 2px;
   flex-grow: 1;
   min-height: 16px;
-  background: rgba(var(--v-theme-on-surface), 0.12);
+  background: rgba(var(--ui-on-surface), 0.12);
 }
 </style>

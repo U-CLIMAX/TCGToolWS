@@ -1,14 +1,15 @@
 <template>
-  <v-dialog
+  <UiDialog
     :model-value="modelValue"
     :fullscreen="!smAndUp"
-    max-width="480"
+    :max-width="480"
     scrollable
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <v-card
+    <UiCard
       class="apple-settings-sheet"
-      :class="{ 'is-dragging': isDraggingSlider, 'is-rounded': smAndUp }"
+      :class="{ 'is-dragging': isDraggingSlider, 'is-rounded': smAndUp, 'h-full': !smAndUp }"
+      :rounded="smAndUp ? '5md' : '0'"
     >
       <!-- Apple Navigation Header -->
       <header class="apple-sheet-header">
@@ -19,11 +20,11 @@
           aria-label="关闭设定"
           @click="$emit('update:modelValue', false)"
         >
-          <v-icon icon="i-mdi:close" size="16" />
+          <UiIcon icon="i-mdi:close" :size="16" />
         </button>
       </header>
 
-      <v-card-text class="themed-scrollbar pa-4">
+      <div class="themed-scrollbar p-4 overflow-y-auto flex-1">
         <!-- 1. 外观 -->
         <section>
           <div class="apple-section-label mb-2 px-1">外观</div>
@@ -34,25 +35,21 @@
                 class="apple-squircle-icon"
                 style="background-color: rgba(88, 86, 214, 0.16); color: #5856d6"
               >
-                <v-icon
+                <UiIcon
                   :icon="
                     uiStore.theme === 'dark' ? 'i-mdi:weather-night' : 'i-mdi:white-balance-sunny'
                   "
-                  size="17"
+                  :size="17"
                 />
               </div>
               <div class="apple-row-body">
                 <div class="apple-row-title">深色模式</div>
               </div>
-              <v-switch
-                v-model="uiStore.theme"
+              <UiSwitch
+                :model-value="uiStore.theme === 'dark'"
                 color="primary"
-                true-value="dark"
-                false-value="light"
-                density="compact"
-                hide-details
-                inset
                 class="apple-switch"
+                @update:model-value="uiStore.theme = $event ? 'dark' : 'light'"
               />
             </div>
 
@@ -64,7 +61,7 @@
                 class="apple-squircle-icon"
                 style="background-color: rgba(255, 45, 85, 0.15); color: #ff2d55"
               >
-                <v-icon icon="i-mdi:image-outline" size="17" />
+                <UiIcon icon="i-mdi:image-outline" :size="17" />
               </div>
               <div class="apple-row-body">
                 <div class="apple-row-title">背景图片</div>
@@ -83,7 +80,7 @@
                   aria-label="移除背景图片"
                   @click="clearBackground"
                 >
-                  <v-icon icon="i-mdi:trash-can-outline" size="17" />
+                  <UiIcon icon="i-mdi:trash-can-outline" :size="17" />
                 </button>
               </div>
             </div>
@@ -104,21 +101,20 @@
               <div class="apple-inset-divider is-compact" />
 
               <div class="apple-slider-row">
-                <div class="d-flex align-center justify-space-between mb-1">
+                <div class="flex items-center justify-between mb-1">
                   <span class="apple-row-title">遮罩浓度</span>
                   <span class="apple-row-sub apple-nums">
                     {{ Math.round((uiStore.backgroundImage.maskOpacity ?? 0.3) * 100) }}%
                   </span>
                 </div>
-                <v-slider
+                <UiSlider
                   :model-value="uiStore.backgroundImage.maskOpacity"
-                  min="0"
-                  max="1"
-                  step="0.05"
+                  :min="0"
+                  :max="1"
+                  :step="0.05"
                   color="primary"
-                  track-size="4"
-                  thumb-size="16"
-                  hide-details
+                  :track-size="4"
+                  :thumb-size="16"
                   @update:model-value="uiStore.updateBackgroundImage({ maskOpacity: $event })"
                   @start="isDraggingSlider = true"
                   @end="isDraggingSlider = false"
@@ -128,21 +124,20 @@
               <div class="apple-inset-divider is-compact" />
 
               <div class="apple-slider-row">
-                <div class="d-flex align-center justify-space-between mb-1">
+                <div class="flex items-center justify-between mb-1">
                   <span class="apple-row-title">模糊半径</span>
                   <span class="apple-row-sub apple-nums">
                     {{ uiStore.backgroundImage.blur ?? 0 }} px
                   </span>
                 </div>
-                <v-slider
+                <UiSlider
                   :model-value="uiStore.backgroundImage.blur"
-                  min="0"
-                  max="20"
-                  step="1"
+                  :min="0"
+                  :max="20"
+                  :step="1"
                   color="primary"
-                  track-size="4"
-                  thumb-size="16"
-                  hide-details
+                  :track-size="4"
+                  :thumb-size="16"
                   @update:model-value="uiStore.updateBackgroundImage({ blur: $event })"
                   @start="isDraggingSlider = true"
                   @end="isDraggingSlider = false"
@@ -176,14 +171,7 @@
                   <div class="apple-row-title">图表自适应色彩</div>
                   <div class="apple-row-sub">根据背景主色自动调整统计图表配色</div>
                 </div>
-                <v-switch
-                  v-model="uiStore.useAdaptiveColor"
-                  color="primary"
-                  density="compact"
-                  hide-details
-                  inset
-                  class="apple-switch"
-                />
+                <UiSwitch v-model="uiStore.useAdaptiveColor" color="primary" class="apple-switch" />
               </div>
             </template>
           </div>
@@ -191,9 +179,9 @@
 
         <!-- 2. 离线储存空间（仅 Tauri 客户端） -->
         <LocalImageSyncSettings v-if="IS_TAURI_BUILD" class="mt-5" />
-      </v-card-text>
-    </v-card>
-  </v-dialog>
+      </div>
+    </UiCard>
+  </UiDialog>
 
   <ImageCropperModal
     v-if="isCropperOpen"
@@ -207,7 +195,7 @@
 import { ref, computed, defineAsyncComponent } from 'vue'
 import { IS_TAURI_BUILD } from '@/utils/assetUrl'
 import { useUIStore } from '@/stores/ui'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 
 const ImageCropperModal = defineAsyncComponent(
   () => import('@/components/ui/ImageCropperModal.vue')
@@ -281,10 +269,10 @@ const handleUploadClick = () => {
 
 <style scoped>
 .apple-settings-sheet {
-  --apple-surface: rgba(var(--v-theme-on-surface), 0.045);
-  --apple-border: rgba(var(--v-theme-on-surface), 0.08);
-  --apple-divider: rgba(var(--v-theme-on-surface), 0.09);
-  --apple-secondary: rgba(var(--v-theme-on-surface), 0.56);
+  --apple-surface: rgba(var(--ui-on-surface), 0.045);
+  --apple-border: rgba(var(--ui-on-surface), 0.08);
+  --apple-divider: rgba(var(--ui-on-surface), 0.09);
+  --apple-secondary: rgba(var(--ui-on-surface), 0.56);
   --apple-blue: #007aff;
   --apple-amber: #ff9500;
   --apple-red: #ff3b30;
@@ -320,7 +308,7 @@ const handleUploadClick = () => {
   height: 28px;
   border-radius: 50%;
   border: none;
-  background-color: rgba(var(--v-theme-on-surface), 0.08);
+  background-color: rgba(var(--ui-on-surface), 0.08);
   color: var(--apple-secondary);
   display: inline-flex;
   align-items: center;
@@ -332,8 +320,8 @@ const handleUploadClick = () => {
 }
 
 .apple-close-btn:hover {
-  background-color: rgba(var(--v-theme-on-surface), 0.14);
-  color: rgb(var(--v-theme-on-surface));
+  background-color: rgba(var(--ui-on-surface), 0.14);
+  color: rgb(var(--ui-on-surface));
 }
 
 .apple-nums {
@@ -480,7 +468,7 @@ const handleUploadClick = () => {
   gap: 2px;
   padding: 3px;
   border-radius: 10px;
-  background-color: rgba(var(--v-theme-on-surface), 0.075);
+  background-color: rgba(var(--ui-on-surface), 0.075);
 }
 
 .apple-segmented-item {
@@ -499,8 +487,8 @@ const handleUploadClick = () => {
 }
 
 .apple-segmented-item.is-active {
-  background-color: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
+  background-color: rgb(var(--ui-surface));
+  color: rgb(var(--ui-on-surface));
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }

@@ -1,66 +1,63 @@
 <template>
-  <v-container class="fill-height">
-    <v-row align="center" justify="center">
-      <v-col cols="12" sm="8" md="4">
-        <v-card class="elevation-12">
-          <v-toolbar color="primary" dark flat>
-            <v-toolbar-title>重置密码</v-toolbar-title>
-          </v-toolbar>
-          <v-card-text>
-            <v-alert
-              v-if="message"
-              :type="error ? 'error' : 'success'"
-              density="compact"
-              class="mb-4"
-              >{{ message }}</v-alert
-            >
-            <v-form ref="form" v-model="isFormValid" @submit.prevent="handleSubmit">
-              <p v-if="!token || invalidToken" class="text-error">
-                无效的重置链接，请返回首页重新申请。
-              </p>
-              <template v-else-if="!success">
-                <v-text-field
-                  :append-inner-icon="password_visible ? 'i-mdi:eye-off' : 'i-mdi:eye'"
-                  :type="password_visible ? 'text' : 'password'"
-                  v-model="password"
-                  label="新密码"
-                  variant="outlined"
-                  :readonly="loading"
-                  autocomplete="new-password"
-                  :rules="passwordRules"
-                  @click:append-inner="password_visible = !password_visible"
-                  class="mb-2"
-                ></v-text-field>
-                <v-text-field
-                  v-model="passwordConfirm"
-                  label="确定新密码"
-                  type="password"
-                  variant="outlined"
-                  :readonly="loading"
-                  autocomplete="new-password"
-                  :rules="passwordConfirmRules"
-                  class="mb-2"
-                ></v-text-field>
-                <v-btn
-                  type="submit"
-                  block
-                  color="primary"
-                  size="large"
-                  :loading="loading"
-                  :disabled="!isFormValid"
-                  >确定重置</v-btn
-                >
-              </template>
-            </v-form>
-          </v-card-text>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn text @click="goToHome" color="primary">返回首页</v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-col>
-    </v-row>
-  </v-container>
+  <div class="min-h-full flex items-center justify-center p-4">
+    <div class="w-full max-w-[420px]">
+      <UiCard rounded="lg" :elevation="8">
+        <div class="bg-primary text-white px-5 py-4 text-h6 font-semibold">重置密码</div>
+        <div class="p-5">
+          <UiAlert
+            v-if="message"
+            :type="error ? 'error' : 'success'"
+            density="compact"
+            class="mb-4"
+          >
+            {{ message }}
+          </UiAlert>
+          <UiForm ref="form" v-model="isFormValid" @submit.prevent="handleSubmit">
+            <p v-if="!token || invalidToken" class="text-error text-body-2">
+              无效的重置链接，请返回首页重新申请。
+            </p>
+            <template v-else-if="!success">
+              <UiInput
+                v-model="password"
+                :append-inner-icon="password_visible ? 'i-mdi:eye-off' : 'i-mdi:eye'"
+                :type="password_visible ? 'text' : 'password'"
+                label="新密码"
+                variant="outlined"
+                :readonly="loading"
+                autocomplete="new-password"
+                :rules="passwordRules"
+                class="mb-2"
+                @click:append-inner="password_visible = !password_visible"
+              />
+              <UiInput
+                v-model="passwordConfirm"
+                label="确定新密码"
+                type="password"
+                variant="outlined"
+                :readonly="loading"
+                autocomplete="new-password"
+                :rules="passwordConfirmRules"
+                class="mb-2"
+              />
+              <UiBtn
+                type="submit"
+                block
+                color="primary"
+                size="large"
+                :loading="loading"
+                :disabled="!isFormValid || password.length < 8 || password !== passwordConfirm"
+              >
+                确定重置
+              </UiBtn>
+            </template>
+          </UiForm>
+        </div>
+        <div class="flex justify-end px-4 pb-3">
+          <UiBtn variant="text" color="primary" @click="goToHome">返回首页</UiBtn>
+        </div>
+      </UiCard>
+    </div>
+  </div>
 </template>
 
 <script setup>
@@ -105,7 +102,7 @@ const error = ref(false)
 const success = ref(false)
 const invalidToken = ref(false)
 const form = ref(null)
-const isFormValid = ref(false)
+const isFormValid = ref(true)
 const password_visible = ref(false)
 
 const passwordRules = [

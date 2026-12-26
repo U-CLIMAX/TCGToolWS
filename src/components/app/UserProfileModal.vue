@@ -1,146 +1,139 @@
 <template>
-  <v-dialog v-model="isDialogOpen" max-width="400">
-    <v-card class="profile-modal-card">
-      <!-- Header (shares background color with Body) -->
-      <v-card-title class="d-flex align-center px-5 profile-modal-header">
-        <v-icon icon="i-mdi:account" size="42" class="mr-3 text-high-emphasis" />
-        <span class="text-h6 font-weight-bold text-high-emphasis">账号资料</span>
-        <v-spacer></v-spacer>
-        <v-btn
+  <UiDialog v-model="isDialogOpen" :max-width="400">
+    <UiCard class="profile-modal-card">
+      <!-- Header -->
+      <div class="flex items-center px-5 py-4 profile-modal-header">
+        <UiIcon icon="i-mdi:account" :size="42" class="mr-3 text-high-emphasis" />
+        <span class="text-h6 font-bold text-high-emphasis">账号资料</span>
+        <div class="flex-1" />
+        <UiBtn
           v-if="smAndUp"
           icon
-          size="40"
           variant="flat"
           color="surface"
-          class="rounded-circle"
-          :elevation="0"
-          @click="emit('open-notices')"
+          rounded="circle"
           title="最近公告"
+          @click="emit('open-notices')"
         >
-          <v-badge :model-value="noticeStore.hasNew" color="error" dot offset-x="2" offset-y="2">
-            <v-icon icon="i-mdi:bell" color="primary" size="24" />
-          </v-badge>
-        </v-btn>
-      </v-card-title>
+          <UiBadge :model-value="noticeStore.hasNew" color="error" dot :offset-x="2" :offset-y="2">
+            <UiIcon icon="i-mdi:bell" color="primary" :size="24" />
+          </UiBadge>
+        </UiBtn>
+      </div>
 
-      <v-divider class="profile-divider" />
+      <UiDivider class="profile-divider" />
 
       <!-- Body -->
-      <v-card-text class="profile-modal-body px-6 py-5 d-flex flex-column ga-4">
+      <div class="profile-modal-body px-6 py-5 flex flex-col gap-4">
         <!-- 账号ID -->
         <div>
-          <div class="text-subtitle-1 font-weight-bold text-high-emphasis">账号ID</div>
+          <div class="text-subtitle-1 font-bold text-high-emphasis">账号ID</div>
           <div
             v-if="userStatus?.id"
-            class="d-flex align-center text-body-2 font-weight-medium text-medium-emphasis"
-            style="word-break: break-all"
+            class="flex items-center text-body-2 font-medium text-medium-emphasis break-all"
           >
             <span>{{ userStatus.id }}</span>
-            <v-btn
+            <UiBtn
               icon="i-mdi:content-copy"
               variant="text"
               size="x-small"
-              :elevation="0"
-              class="ml-1 flex-shrink-0"
-              @click.stop="copyUserId(userStatus.id)"
+              class="ml-1 shrink-0"
               title="复制 ID"
+              @click.stop="copyUserId(userStatus.id)"
             />
           </div>
         </div>
 
         <!-- 账号身份 -->
-        <div class="d-flex align-center justify-space-between ga-2">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <div class="text-subtitle-1 font-weight-bold text-high-emphasis">账号身份</div>
-            <div class="text-body-2 font-weight-medium text-medium-emphasis">
+            <div class="text-subtitle-1 font-bold text-high-emphasis">账号身份</div>
+            <div class="text-body-2 font-medium text-medium-emphasis">
               {{ userRoleText }}
             </div>
           </div>
-          <v-btn
+          <UiBtn
             v-if="canSponsor"
             variant="tonal"
-            :elevation="0"
             :color="theme === 'dark' ? 'yellow-accent-4' : 'amber-darken-2'"
             rounded="pill"
             size="small"
             prepend-icon="i-mdi:heart"
-            class="font-weight-bold flex-shrink-0"
+            class="font-bold shrink-0"
             @click="isSponsorNoticeOpen = true"
           >
             赞助
-          </v-btn>
+          </UiBtn>
         </div>
 
-        <!-- Premium 到期日 (如果适用) -->
+        <!-- Premium 到期日 -->
         <div v-if="userStatus?.role === 1 && userStatus?.premium_expire_time">
-          <div class="text-subtitle-1 font-weight-bold text-high-emphasis">Premium 到期日</div>
-          <div class="text-body-2 font-weight-medium text-medium-emphasis">
+          <div class="text-subtitle-1 font-bold text-high-emphasis">Premium 到期日</div>
+          <div class="text-body-2 font-medium text-medium-emphasis">
             {{ formattedExpireTime }}
           </div>
         </div>
 
         <!-- 客户端版本 -->
         <div v-if="isTauri">
-          <div class="text-subtitle-1 font-weight-bold text-high-emphasis">客户端版本</div>
-          <div class="d-flex align-center text-body-2 font-weight-medium text-medium-emphasis">
+          <div class="text-subtitle-1 font-bold text-high-emphasis">客户端版本</div>
+          <div class="flex items-center text-body-2 font-medium text-medium-emphasis">
             <span>{{ appVersionDisplay }}</span>
-            <v-chip
+            <UiChip
               v-if="hasClientUpdate"
               color="warning"
               size="small"
-              class="ml-2 font-weight-bold"
+              class="ml-2 font-bold"
               variant="tonal"
               prepend-icon="i-mdi:arrow-up-bold-circle"
+              clickable
               @click.stop="handleClientUpdateClick"
             >
               新版本 v{{ clientUpdateVersion }}
-            </v-chip>
+            </UiChip>
           </div>
         </div>
 
-        <!-- 功能按钮组 (统一使用 flat 与 elevation="0" 關閉陰影) -->
-        <div class="d-flex flex-column align-start ga-2 mt-1">
-          <v-btn
+        <!-- 功能按钮组 -->
+        <div class="flex flex-col items-start gap-2 mt-1">
+          <UiBtn
             variant="flat"
             color="surface"
             rounded="pill"
-            :elevation="0"
-            class="text-primary font-weight-bold text-body-2 px-5"
+            class="text-primary font-bold text-body-2 px-5"
             prepend-icon="i-mdi:cog"
             @click="handleSettingsClick"
           >
             网站设置
-          </v-btn>
-          <v-btn
+          </UiBtn>
+          <UiBtn
             variant="flat"
             color="surface"
             rounded="pill"
-            :elevation="0"
-            class="text-error font-weight-bold text-body-2 px-5"
+            class="text-error font-bold text-body-2 px-5"
             prepend-icon="i-mdi:arrow-top-right"
             @click="handleLogout"
           >
             退出登录
-          </v-btn>
+          </UiBtn>
         </div>
-      </v-card-text>
+      </div>
 
-      <!-- Footer (white/surface container) -->
-      <v-card-actions class="bg-surface px-5 py-4 d-flex justify-end">
-        <v-btn
+      <!-- Footer -->
+      <div class="bg-surface px-5 py-4 flex justify-end">
+        <UiBtn
           color="primary"
           variant="flat"
           rounded="pill"
-          :elevation="0"
-          class="px-6 font-weight-bold text-body-2"
+          class="px-6 font-bold text-body-2"
           @click="isDialogOpen = false"
         >
           关闭
-        </v-btn>
-      </v-card-actions>
-    </v-card>
+        </UiBtn>
+      </div>
+    </UiCard>
     <SponsorNoticeDialog v-if="canSponsor" v-model="isSponsorNoticeOpen" />
-  </v-dialog>
+  </UiDialog>
   <SettingsModal v-model="isSettingsModalOpen" />
 </template>
 
@@ -148,7 +141,7 @@
 import { ref, computed, onMounted, onUnmounted, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { isTauri } from '@/utils/isTauri'
 import { useAuthStore } from '@/stores/auth'
 import { useNoticeStore } from '@/stores/notice'
@@ -288,21 +281,16 @@ const copyUserId = async (id) => {
   background-color: #efefef;
 }
 
-:deep(.v-theme--dark) .profile-modal-header,
-:deep(.v-theme--dark) .profile-modal-body,
-.v-theme--dark .profile-modal-header,
-.v-theme--dark .profile-modal-body {
+:global([data-theme='dark']) .profile-modal-header,
+:global([data-theme='dark']) .profile-modal-body {
   background-color: #1e1e22;
 }
 
 .profile-divider {
-  border-color: #cccccc !important;
-  opacity: 1 !important;
+  background-color: #cccccc !important;
 }
 
-:deep(.v-theme--dark) .profile-divider,
-.v-theme--dark .profile-divider {
-  border-color: rgba(255, 255, 255, 0.15) !important;
-  opacity: 1 !important;
+:global([data-theme='dark']) .profile-divider {
+  background-color: rgba(255, 255, 255, 0.15) !important;
 }
 </style>

@@ -1,156 +1,158 @@
 <template>
-  <v-dialog v-model="menuOpen" max-width="500px" :fullscreen="!smAndUp">
-    <v-card class="overflow-hidden" :rounded="smAndUp ? '3md' : false" elevation="12">
-      <div class="d-flex align-center px-5 py-4">
-        <span class="text-h6 font-weight-bold">最近公告</span>
-        <v-spacer></v-spacer>
-        <div class="d-flex ga-1">
-          <v-btn
+  <UiDialog v-model="menuOpen" :max-width="500" :fullscreen="!smAndUp">
+    <UiCard
+      class="overflow-hidden flex flex-col"
+      :class="!smAndUp ? 'h-full' : ''"
+      :rounded="smAndUp ? '3md' : '0'"
+      :elevation="8"
+    >
+      <div class="flex items-center px-5 py-4">
+        <span class="text-h6 font-bold">最近公告</span>
+        <div class="flex-1" />
+        <div class="flex gap-1">
+          <UiBtn
             icon="i-mdi:refresh"
             variant="text"
-            size="32"
+            size="small"
             color="primary"
-            class="rounded-lg"
-            :ripple="false"
+            rounded="lg"
             :loading="isRefreshing"
             @click="handleRefresh"
-          ></v-btn>
-          <v-btn
+          />
+          <UiBtn
             v-if="isAdmin"
             icon="i-mdi:plus"
             variant="tonal"
-            size="32"
+            size="small"
             color="primary"
-            class="rounded-pill"
+            rounded="pill"
             @click="showCreateDialog = true"
-          ></v-btn>
+          />
         </div>
       </div>
 
-      <v-divider class="opacity-10"></v-divider>
+      <UiDivider :opacity="0.1" />
 
-      <v-list class="notice-list py-2 themed-scrollbar" :max-height="smAndUp ? 480 : undefined">
+      <UiList
+        class="notice-list py-2 themed-scrollbar flex-1"
+        :style="smAndUp ? { maxHeight: '480px' } : undefined"
+      >
         <template v-if="noticeStore.notices.length > 0">
-          <v-list-item
+          <UiListItem
             v-for="notice in noticeStore.notices"
             :key="notice.id"
+            link
             class="px-5 py-3 notice-item"
             @click="viewDetail(notice)"
           >
-            <template v-slot:prepend>
-              <div class="notice-indicator-wrapper mr-4">
-                <div :class="['notice-indicator', { 'is-important': notice.is_important }]"></div>
-                <v-icon
-                  :color="notice.is_important ? 'warning' : 'medium-emphasis'"
+            <template #prepend>
+              <div class="notice-indicator-wrapper mr-2">
+                <div :class="['notice-indicator', { 'is-important': notice.is_important }]" />
+                <UiIcon
+                  :color="notice.is_important ? 'warning' : ''"
+                  :class="notice.is_important ? '' : 'text-medium-emphasis'"
                   :icon="
                     notice.is_important ? 'i-mdi:alert-circle-outline' : 'i-mdi:information-outline'
                   "
-                  size="20"
+                  :size="20"
                 />
               </div>
             </template>
 
-            <div class="d-flex align-center mb-1 ga-2">
-              <span class="text-subtitle-2 font-weight-bold text-high-emphasis text-truncate">{{
+            <div class="flex items-center mb-1 gap-2">
+              <span class="text-subtitle-2 font-bold text-high-emphasis truncate">{{
                 notice.title
               }}</span>
-              <v-chip
+              <UiChip
                 v-if="notice.is_important"
                 size="x-small"
                 color="warning"
                 variant="tonal"
-                class="font-weight-bold px-2"
-                style="height: 18px"
+                class="font-bold px-2 h-[18px]"
               >
                 重要
-              </v-chip>
+              </UiChip>
             </div>
 
             <div class="text-caption text-medium-emphasis text-truncate-2 line-height-1-4">
               {{ notice.content }}
             </div>
 
-            <template v-slot:append>
-              <div class="d-flex flex-column align-end ga-2">
+            <template #append>
+              <div class="flex flex-col items-end gap-2">
                 <span class="text-caption text-disabled whitespace-nowrap">{{
                   formatDate(notice.updated_at)
                 }}</span>
-                <v-btn
+                <UiBtn
                   v-if="isAdmin"
                   icon="i-mdi:trash-can-outline"
                   variant="text"
-                  size="30"
+                  size="x-small"
                   color="error"
-                  class="rounded-lg delete-btn"
+                  rounded="lg"
+                  class="delete-btn"
                   @click.stop="handleDelete(notice.id)"
-                ></v-btn>
+                />
               </div>
             </template>
-          </v-list-item>
+          </UiListItem>
         </template>
-        <div v-else class="d-flex flex-column align-center justify-center py-12 px-6 text-center">
-          <v-icon
-            icon="i-mdi:bell-off-outline"
-            size="48"
-            color="disabled"
-            class="mb-3 opacity-20"
-          />
+        <div v-else class="flex flex-col items-center justify-center py-12 px-6 text-center">
+          <UiIcon icon="i-mdi:bell-off-outline" :size="48" class="mb-3 text-disabled opacity-20" />
           <div class="text-body-2 text-disabled">目前暂无公告</div>
         </div>
-      </v-list>
-      <v-card-actions class="mt-auto">
-        <v-btn variant="text" @click="menuOpen = false"> 关闭 </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+      </UiList>
+
+      <div class="mt-auto flex justify-end px-4 py-3">
+        <UiBtn variant="text" @click="menuOpen = false">关闭</UiBtn>
+      </div>
+    </UiCard>
+  </UiDialog>
 
   <!-- 公告詳情 Dialog -->
-  <v-dialog v-model="showDetailDialog" max-width="500">
-    <v-card v-if="selectedNotice" class="rounded-2lg overflow-hidden">
-      <v-card-title class="d-flex align-center pt-6 px-6">
-        <v-avatar
+  <UiDialog v-model="showDetailDialog" :max-width="500">
+    <UiCard v-if="selectedNotice" rounded="2lg" class="overflow-hidden">
+      <div class="flex items-center pt-6 px-6">
+        <UiAvatar
           :color="selectedNotice.is_important ? 'warning' : 'primary'"
           variant="tonal"
-          size="32"
+          :size="32"
           class="mr-3"
         >
-          <v-icon
+          <UiIcon
             :icon="selectedNotice.is_important ? 'i-mdi:alert-circle' : 'i-mdi:information'"
-            size="18"
+            :size="18"
           />
-        </v-avatar>
-        <span class="text-h6 font-weight-bold">{{ selectedNotice.title }}</span>
-      </v-card-title>
-      <v-card-subtitle class="px-6 pb-4 d-flex align-center">
-        <v-icon icon="i-mdi:clock-outline" size="14" class="mr-1" />
+        </UiAvatar>
+        <span class="text-h6 font-bold">{{ selectedNotice.title }}</span>
+      </div>
+      <div class="px-6 pb-4 pt-1 flex items-center text-caption text-medium-emphasis">
+        <UiIcon icon="i-mdi:clock-outline" :size="14" class="mr-1" />
         {{ formatDateFull(selectedNotice.updated_at) }}
-      </v-card-subtitle>
+      </div>
 
-      <v-divider class="mx-6 opacity-10"></v-divider>
+      <UiDivider class="mx-6 w-auto" :opacity="0.1" />
 
-      <v-card-text
-        class="pa-8 text-body-1 themed-scrollbar whitespace-pre-wrap line-height-1-6 text-high-emphasis"
-        max-height="180"
-        style="overflow-y: auto"
+      <div
+        class="p-6 text-body-1 themed-scrollbar whitespace-pre-wrap line-height-1-6 text-high-emphasis max-h-[260px] overflow-y-auto"
       >
         {{ selectedNotice.content }}
-      </v-card-text>
+      </div>
 
-      <v-card-actions class="pa-6">
-        <v-spacer></v-spacer>
-        <v-btn color="primary" variant="tonal" class="px-6" @click="showDetailDialog = false">
+      <div class="p-6 pt-2 flex justify-end">
+        <UiBtn color="primary" variant="tonal" class="px-6" @click="showDetailDialog = false">
           我知道了
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+        </UiBtn>
+      </div>
+    </UiCard>
+  </UiDialog>
 
   <!-- 發布公告 Dialog -->
-  <v-dialog v-model="showCreateDialog" max-width="500" persistent>
-    <v-card class="rounded-2lg">
-      <v-card-title class="pt-6 px-6 font-weight-bold">发布新公告</v-card-title>
-      <v-card-text class="px-6 pt-2">
-        <v-text-field
+  <UiDialog v-model="showCreateDialog" :max-width="500" persistent>
+    <UiCard rounded="2lg">
+      <div class="pt-6 px-6 pb-2 text-h6 font-bold">发布新公告</div>
+      <div class="px-6 pt-2">
+        <UiInput
           v-model="newNotice.title"
           label="公告标题"
           placeholder="输入简洁明了的标题"
@@ -158,29 +160,21 @@
           rounded="lg"
           class="mb-4"
           hide-details
-        ></v-text-field>
-        <v-textarea
+        />
+        <UiTextarea
           v-model="newNotice.content"
           label="公告內容"
           variant="outlined"
           rounded="lg"
-          rows="5"
+          :rows="5"
           class="mb-4"
           hide-details
-        ></v-textarea>
-        <v-switch
-          v-model="newNotice.is_important"
-          label="标记为重要公告"
-          color="warning"
-          density="compact"
-          inset
-          hide-details
-        ></v-switch>
-      </v-card-text>
-      <v-card-actions class="pa-6">
-        <v-spacer></v-spacer>
-        <v-btn variant="text" class="px-4" @click="showCreateDialog = false"> 取消 </v-btn>
-        <v-btn
+        />
+        <UiSwitch v-model="newNotice.is_important" label="标记为重要公告" color="warning" />
+      </div>
+      <div class="p-6 flex justify-end gap-2">
+        <UiBtn variant="text" class="px-4" @click="showCreateDialog = false">取消</UiBtn>
+        <UiBtn
           color="primary"
           variant="tonal"
           class="px-6"
@@ -189,15 +183,15 @@
           @click="handleCreate"
         >
           立即发布
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
+        </UiBtn>
+      </div>
+    </UiCard>
+  </UiDialog>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useNoticeStore } from '@/stores/notice'
 import { useAuthStore } from '@/stores/auth'
 
@@ -301,7 +295,7 @@ defineExpose({
 
 .notice-item {
   transition: background-color 0.2s ease;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.05);
+  border-bottom: 1px solid rgba(var(--ui-border-color), 0.05);
 }
 
 .notice-item:last-child {
@@ -309,7 +303,7 @@ defineExpose({
 }
 
 .notice-item:hover {
-  background-color: rgba(var(--v-theme-primary), 0.04);
+  background-color: rgba(var(--ui-primary), 0.04);
 }
 
 .notice-indicator-wrapper {
@@ -324,7 +318,7 @@ defineExpose({
   left: -12px;
   width: 4px;
   height: 0;
-  background-color: rgb(var(--v-theme-primary));
+  background-color: rgb(var(--ui-primary));
   border-radius: 0 4px 4px 0;
   transition: height 0.3s ease;
 }
@@ -334,7 +328,7 @@ defineExpose({
 }
 
 .notice-indicator.is-important {
-  background-color: rgb(var(--v-theme-warning));
+  background-color: rgb(var(--ui-warning));
 }
 
 .text-truncate-2 {

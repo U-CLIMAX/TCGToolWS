@@ -1,6 +1,6 @@
 <template>
-  <v-dialog v-model="model" max-width="760" content-class="hig-dialog-content" scrollable>
-    <v-card class="hig-sheet" elevation="0">
+  <UiDialog v-model="model" :max-width="760" content-class="hig-dialog-content" scrollable>
+    <UiCard class="hig-sheet" :elevation="0">
       <!-- Header -->
       <header class="hig-header">
         <div>
@@ -14,12 +14,12 @@
           aria-label="关闭"
           @click="model = false"
         >
-          <v-icon icon="i-mdi:close" size="16" />
+          <UiIcon icon="i-mdi:close" :size="16" />
         </button>
       </header>
 
       <!-- Body -->
-      <v-card-text class="hig-body themed-scrollbar">
+      <div class="hig-body themed-scrollbar overflow-y-auto flex-1">
         <div class="hig-grid">
           <!-- Left Column: Inset Grouped Comparison List -->
           <section class="hig-column" aria-label="权益对比">
@@ -41,7 +41,7 @@
                   {{ row.free || '—' }}
                 </span>
                 <span class="hig-perk-pro">
-                  <v-icon v-if="row.pro === true" icon="i-mdi:check" size="17" aria-label="支持" />
+                  <UiIcon v-if="row.pro === true" icon="i-mdi:check" :size="17" aria-label="支持" />
                   <template v-else>{{ row.pro }}</template>
                 </span>
               </div>
@@ -55,7 +55,7 @@
             <!-- Generated Link Card (shown once generated) -->
             <div v-if="generatedUrl" class="hig-group-card hig-link-card">
               <div class="hig-link-status">
-                <v-icon icon="i-mdi:check-circle" size="16" />
+                <UiIcon icon="i-mdi:check-circle" :size="16" />
                 <span>专属充电链接已就绪</span>
               </div>
               <div class="hig-link-controls">
@@ -67,17 +67,16 @@
                   class="hig-link-input font-mono"
                   @focus="$event.target.select()"
                 />
-                <v-btn
+                <UiBtn
                   variant="flat"
                   rounded="pill"
-                  :elevation="0"
                   size="small"
                   :prepend-icon="copied ? 'i-mdi:check' : 'i-mdi:content-copy'"
                   :class="['hig-copy-btn', { 'is-copied': copied }]"
                   @click="handleCopyUrl"
                 >
                   {{ copied ? '已复制' : '复制链接' }}
-                </v-btn>
+                </UiBtn>
               </div>
             </div>
 
@@ -94,21 +93,21 @@
 
             <!-- Inline Critical Notice -->
             <div class="hig-callout" role="alert">
-              <v-icon icon="i-mdi:alert-circle" size="16" class="hig-callout-icon" />
+              <UiIcon icon="i-mdi:alert-circle" :size="16" class="hig-callout-icon" />
               <p class="hig-callout-text">
                 <strong>请勿使用历史记录、书签或他人转发的链接</strong
                 >，否则系统无法识别您的账号并自动开通权限。
               </p>
             </div>
 
-            <!-- Mobile-only Support Footnote (scrolls with body to keep sticky footer compact) -->
+            <!-- Mobile-only Support Footnote -->
             <p class="hig-footnote hig-footnote--mobile">
               多次刷新仍未生效？请附「账号 ID」与爱发电「订单号」联系
               <a href="mailto:issues@uclimax.cn" class="hig-link">issues@uclimax.cn</a>
             </p>
           </section>
         </div>
-      </v-card-text>
+      </div>
 
       <!-- Footer: Support Footnote (Desktop) + Primary Action -->
       <footer class="hig-footer">
@@ -117,19 +116,18 @@
           <a href="mailto:issues@uclimax.cn" class="hig-link">issues@uclimax.cn</a>
         </p>
 
-        <v-btn
+        <UiBtn
           variant="flat"
           rounded="pill"
-          :elevation="0"
           :loading="!generatedUrl && isGenerating"
           class="hig-primary-btn"
           @click="generatedUrl ? (model = false) : handleGenerateUrl()"
         >
           {{ generatedUrl ? '完成' : '生成充电链接' }}
-        </v-btn>
+        </UiBtn>
       </footer>
-    </v-card>
-  </v-dialog>
+    </UiCard>
+  </UiDialog>
 
   <!-- Auth Alert Dialog -->
   <AuthAlertDialog v-model="isAuthAlertOpen" />
@@ -266,7 +264,7 @@ const handleCopyUrl = async () => {
 }
 
 /* Apple HIG Semantic Tokens — Dark (Elevated Sheet) */
-.hig-sheet.v-theme--dark {
+:global([data-theme='dark']) .hig-sheet {
   --hig-bg: #1c1c1e;
   --hig-bg-grouped: #2c2c2e;
   --hig-fill: rgba(120, 120, 128, 0.24);

@@ -1,12 +1,12 @@
 <template>
-  <v-btn
+  <UiBtn
     :icon="btnIcon"
     :color="btnColor"
     :loading="isActiveTarget"
     variant="text"
-    density="compact"
-    class="ml-1 flex-shrink-0"
-    v-tooltip:bottom="{ text: btnTooltip, disabled: isTouch }"
+    size="small"
+    class="ml-1 shrink-0"
+    v-ui-tooltip:bottom="{ text: btnTooltip, disabled: isTouch }"
     @click="handleAction"
   />
 </template>
