@@ -90,8 +90,8 @@
           ref="scrollContainer"
           class="features-scroll-container"
           @mousedown="handleMouseDown"
-          @mouseleave="handleMouseLeave"
-          @mouseup="handleMouseUp"
+          @mouseleave="stopDrag"
+          @mouseup="stopDrag"
           @mousemove="handleMouseMove"
         >
           <div v-for="feature in features" :key="feature.id" class="feature-item">
@@ -125,110 +125,6 @@
           >
             下载客户端
           </v-btn>
-        </div>
-      </div>
-
-      <!-- Support Section -->
-      <div ref="supportSection" class="support-section animated-section">
-        <!-- Left Block -->
-        <div class="glass-block support-left-block">
-          <v-row class="pa-4 fill-height" align="center">
-            <v-col cols="12" md="7" class="d-flex flex-column align-center justify-center">
-              <div class="d-flex align-center mb-4">
-                <v-icon
-                  color="light-blue-lighten-3"
-                  size="small"
-                  class="mr-2"
-                  icon="i-mdi:star-circle"
-                />
-                <span class="text-h6 font-weight-bold text-white">充电福利</span>
-              </div>
-              <v-list bg-color="transparent" class="flex-grow-1">
-                <v-list-item class="px-0 mb-3">
-                  <template v-slot:prepend>
-                    <v-icon color="green-accent-2" size="20" icon="i-mdi:check-circle" />
-                  </template>
-                  <v-list-item-title class="text-body-1 text-white font-weight-medium">
-                    无限卡组数量
-                  </v-list-item-title>
-                  <v-list-item-subtitle class="text-caption text-grey-lighten-5">
-                    创建任意数量的卡组，不受限制
-                  </v-list-item-subtitle>
-                </v-list-item>
-                <v-list-item class="px-0 mb-3">
-                  <template v-slot:prepend>
-                    <v-icon color="green-accent-2" size="20" icon="i-mdi:check-circle" />
-                  </template>
-                  <v-list-item-title class="text-body-1 text-white font-weight-medium">
-                    卡组历史记录
-                  </v-list-item-title>
-                  <v-list-item-subtitle class="text-caption text-grey-lighten-5">
-                    随时查看历史版本
-                  </v-list-item-subtitle>
-                </v-list-item>
-                <v-list-item class="px-0 mb-3">
-                  <template v-slot:prepend>
-                    <v-icon color="green-accent-2" size="20" icon="i-mdi:check-circle" />
-                  </template>
-                  <v-list-item-title class="text-body-1 text-white font-weight-medium">
-                    解除编辑卡组限制
-                  </v-list-item-title>
-                  <v-list-item-subtitle class="text-caption text-grey-lighten-5">
-                    编辑卡组时可超过50张卡片限制
-                  </v-list-item-subtitle>
-                </v-list-item>
-                <v-list-item class="px-0 mb-3">
-                  <template v-slot:prepend>
-                    <v-icon color="green-accent-2" size="20" icon="i-mdi:check-circle" />
-                  </template>
-                  <v-list-item-title class="text-body-1 text-white font-weight-medium">
-                    更多功能开发中...
-                  </v-list-item-title>
-                </v-list-item>
-              </v-list>
-            </v-col>
-            <v-col
-              cols="12"
-              md="5"
-              class="d-flex flex-column align-center justify-center text-center pa-6"
-            >
-              <v-icon
-                color="light-blue-lighten-3"
-                size="48"
-                class="mb-3"
-                icon="i-mdi:heart-circle"
-              />
-              <div class="text-h5 font-weight-bold text-white mb-2">成为赞助者</div>
-              <div class="d-flex align-baseline mb-4">
-                <span class="text-h3 font-weight-bold text-green-lighten-1">¥5</span>
-                <span class="text-body-1 text-white ml-1">/月</span>
-              </div>
-              <v-btn
-                color="orange-darken-1"
-                size="large"
-                variant="elevated"
-                @click="isSponsorNoticeOpen = true"
-                prepend-icon="i-mdi:heart"
-                class="mb-4"
-                min-width="160"
-                rounded="pill"
-              >
-                立即充电
-              </v-btn>
-              <v-divider class="my-3" width="60%" opacity="30"></v-divider>
-              <div class="d-flex align-center justify-center">
-                <v-icon size="16" class="mr-1" color="warning" icon="i-mdi:lightning-bolt" />
-                <span class="text-caption text-white">由爱发电平台提供支付服务</span>
-              </div>
-            </v-col>
-          </v-row>
-        </div>
-        <!-- Right Block -->
-        <div class="glass-block support-right-block">
-          <h3>问题反馈邮箱</h3>
-          <div class="feedback-email">
-            <a href="mailto:issues@uclimax.cn">issues@uclimax.cn</a>
-          </div>
         </div>
       </div>
 
@@ -358,8 +254,6 @@
       @dialog-opened="stopAutoScroll"
       @dialog-closed="startAutoScroll"
     />
-
-    <SponsorNoticeDialog v-model="isSponsorNoticeOpen" />
   </v-container>
 </template>
 
@@ -368,7 +262,6 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
-import { useIntersectionObserver } from '@/composables/useIntersectionObserver'
 
 // 使用 ?lqip 後綴，插件返回 Object：{ lqip, src, width, height }
 import seriesCardImg from '@/assets/intro/series_card_list.webp?lqip'
@@ -419,18 +312,15 @@ useHead({
 
 const { smAndDown } = useDisplay()
 
-const isSponsorNoticeOpen = ref(false)
-
 // --- Crawler detection to bypass splash overlay for SEO crawlers ---
-const isCrawler = () => {
-  if (typeof navigator === 'undefined') return false
-  return /bot|crawler|spider|crawling|google|baidu|bing|msn|teoma|slurp|yandex/i.test(
+const isCrawlerUserAgent =
+  typeof navigator !== 'undefined' &&
+  /bot|crawler|spider|crawling|google|baidu|bing|msn|teoma|slurp|yandex/i.test(
     navigator.userAgent || ''
   )
-}
 
 // --- Splash Animation State ---
-const splashStatus = ref(isCrawler() ? 'finished' : 'active') // 'active', 'animating-out', 'finished'
+const splashStatus = ref(isCrawlerUserAgent ? 'finished' : 'active') // 'active', 'animating-out', 'finished'
 
 const handleSplashExit = () => {
   splashStatus.value = 'animating-out'
@@ -496,89 +386,76 @@ const goToImage = (index) => {
 // --- Drag to Scroll and Layout Logic ---
 const homeLayout = ref(null)
 const scrollContainer = ref(null)
-const isDown = ref(false)
-const startX = ref(0)
-const scrollLeft = ref(0)
+let isDragging = false
+let dragStartX = 0
+let dragStartScrollLeft = 0
+let resizeRafId = null
 
 const handleMouseDown = (e) => {
   if (!scrollContainer.value) return
-  isDown.value = true
+  isDragging = true
   scrollContainer.value.classList.add('active')
-  startX.value = e.clientX - scrollContainer.value.getBoundingClientRect().left
-  scrollLeft.value = scrollContainer.value.scrollLeft
+  dragStartX = e.clientX
+  dragStartScrollLeft = scrollContainer.value.scrollLeft
 }
 
-const handleMouseLeave = () => {
-  if (!scrollContainer.value) return
-  isDown.value = false
-  scrollContainer.value.classList.remove('active')
-}
-
-const handleMouseUp = () => {
-  if (!scrollContainer.value) return
-  isDown.value = false
+const stopDrag = () => {
+  if (!isDragging || !scrollContainer.value) return
+  isDragging = false
   scrollContainer.value.classList.remove('active')
 }
 
 const handleMouseMove = (e) => {
-  if (!isDown.value || !scrollContainer.value) return
+  if (!isDragging || !scrollContainer.value) return
   e.preventDefault()
-  const x = e.clientX - scrollContainer.value.getBoundingClientRect().left
-  const walk = (x - startX.value) * 2 // scroll-fast
-  scrollContainer.value.scrollLeft = scrollLeft.value - walk
+  scrollContainer.value.scrollLeft = dragStartScrollLeft - (e.clientX - dragStartX) * 2
 }
 
 const updateScrollPadding = () => {
+  resizeRafId = null
   if (homeLayout.value && scrollContainer.value) {
     const layoutRect = homeLayout.value.getBoundingClientRect()
     const layoutPadding = parseInt(getComputedStyle(homeLayout.value).paddingLeft, 10)
     // The scroll container is full-bleed, so its content needs to be padded
     // by the same amount as the home-layout's content is from the viewport edge.
-    const totalPadding = layoutRect.left + layoutPadding
-    scrollContainer.value.style.paddingLeft = `${totalPadding}px`
-    scrollContainer.value.style.paddingRight = `${totalPadding}px`
+    const totalPadding = `${layoutRect.left + layoutPadding}px`
+    scrollContainer.value.style.paddingLeft = totalPadding
+    scrollContainer.value.style.paddingRight = totalPadding
+  }
+}
+
+const scheduleScrollPaddingUpdate = () => {
+  if (resizeRafId === null) {
+    resizeRafId = requestAnimationFrame(updateScrollPadding)
   }
 }
 
 // --- Animation on Scroll ---
 const featuresSection = ref(null)
 const pcPhoneSection = ref(null)
-const promoSection = ref(null)
 const copyrightSection = ref(null)
-const supportSection = ref(null)
-
-const setupObserver = (target) => {
-  const { start, stop } = useIntersectionObserver(
-    target,
-    (element) => {
-      element.classList.add('is-visible')
-      stop() // Stop observing once visible
-    },
-    { threshold: 0.1 }
-  )
-  start()
-}
+let sectionObserver = null
 
 // --- Ciallo～(∠・ω< )⌒☆ ---
 const mainTitleText = ref('U CLIMAX')
 const subTitleText = ref('ws卡查工具')
-const titleClickCount = ref(0)
+let titleClickCount = 0
 let titleClickTimer = null
 let cialloRevertTimer = null
 const isCialloActive = ref(false)
 
 const handleTitleClick = () => {
-  titleClickCount.value++
+  titleClickCount++
 
   if (titleClickTimer) {
     clearTimeout(titleClickTimer)
   }
 
-  if (titleClickCount.value >= 10) {
+  if (titleClickCount >= 10) {
     mainTitleText.value = 'U Ciallo～'
     subTitleText.value = '(∠・ω< )⌒☆'
     isCialloActive.value = true
-    titleClickCount.value = 0 // Reset count immediately after trigger
+    titleClickCount = 0 // Reset count immediately after trigger
 
     // Revert back after a while
     cialloRevertTimer = setTimeout(() => {
@@ -589,41 +466,71 @@ const handleTitleClick = () => {
   } else {
     // Reset counter if clicks are too slow
     titleClickTimer = setTimeout(() => {
-      titleClickCount.value = 0
+      titleClickCount = 0
     }, 1500) // Reset after 1.5 seconds of inactivity
   }
 }
 
 onMounted(() => {
   // One-time splash animation or crawler bypass logic
-  if (isCrawler() || (typeof window !== 'undefined' && sessionStorage.getItem('splashShown'))) {
+  if (
+    isCrawlerUserAgent ||
+    (typeof window !== 'undefined' && sessionStorage.getItem('splashShown'))
+  ) {
     splashStatus.value = 'finished'
     startAutoScroll()
   }
 
   // Layout and scroll logic
   updateScrollPadding()
-  window.addEventListener('resize', updateScrollPadding)
+  window.addEventListener('resize', scheduleScrollPaddingUpdate, { passive: true })
 
-  // Animation logic
-  setupObserver(homeLayout)
-  setupObserver(featuresSection)
-  setupObserver(pcPhoneSection)
-  setupObserver(promoSection)
-  setupObserver(copyrightSection)
-  setupObserver(supportSection)
+  // Observe all sections with a single IntersectionObserver and disconnect once all are visible
+  const targets = [
+    homeLayout.value,
+    featuresSection.value,
+    pcPhoneSection.value,
+    copyrightSection.value,
+  ].filter(Boolean)
+
+  if (targets.length > 0) {
+    let remaining = targets.length
+    sectionObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            sectionObserver?.unobserve(entry.target)
+            if (--remaining === 0) {
+              sectionObserver?.disconnect()
+              sectionObserver = null
+            }
+          }
+        }
+      },
+      { threshold: 0.1 }
+    )
+    for (const el of targets) {
+      sectionObserver.observe(el)
+    }
+  }
 })
 
 onUnmounted(() => {
   stopAutoScroll()
-  window.removeEventListener('resize', updateScrollPadding)
+  window.removeEventListener('resize', scheduleScrollPaddingUpdate)
+  if (resizeRafId !== null) cancelAnimationFrame(resizeRafId)
+  if (sectionObserver) {
+    sectionObserver.disconnect()
+    sectionObserver = null
+  }
   if (titleClickTimer) clearTimeout(titleClickTimer)
   if (cialloRevertTimer) clearTimeout(cialloRevertTimer)
 })
 </script>
 
 <style scoped>
-/* --- Root Variables --- */
+/* --- Root Variables & Main Layout --- */
 .home-view {
   /* Layout & Sizing */
   --axis-gap: clamp(1rem, 2vw, 1.5rem);
@@ -642,15 +549,12 @@ onUnmounted(() => {
   /* Colors & Effects */
   --color-white-rgb: 255, 255, 255;
   --color-grey-rgb: 128, 128, 128;
-  --color-dark-black-rgb: 18, 18, 18;
-  --color-bg-solid: #232323;
   --shadow-image: 0 8px 32px rgba(0, 0, 0, 0.3);
 
   /* Borders */
   --border-radius-image: 4px;
   --border-radius-card: 8px;
   --border-radius-feature-glass: clamp(36px, 4vw, 52px);
-  --border-radius-glass-block: clamp(36px, 4vw, 52px);
 
   /* Transitions */
   --transition-duration: 0.3s;
@@ -659,10 +563,7 @@ onUnmounted(() => {
   --mobile-counter-gap: clamp(2rem, 6vw, 3rem);
   --mobile-counter-height-tablet: 60px;
   --mobile-counter-height-phone: 40px;
-}
 
-/* --- Main Layout --- */
-.home-view {
   width: 100%;
   overflow-x: hidden;
   overflow-y: auto;
@@ -775,8 +676,7 @@ onUnmounted(() => {
   color: rgba(var(--color-white-rgb), 0.9);
 }
 
-.pc-phone-text,
-.promo-text {
+.pc-phone-text {
   font-size: var(--font-size-pc-phone-text);
   font-weight: bold;
   color: rgba(var(--color-white-rgb), 0.9);
@@ -821,7 +721,10 @@ onUnmounted(() => {
   height: 100px;
   background-color: rgba(var(--color-grey-rgb), 0.5);
   cursor: pointer;
-  transition: all var(--transition-duration) ease;
+  transition:
+    width var(--transition-duration) ease,
+    flex-grow var(--transition-duration) ease,
+    background-color var(--transition-duration) ease;
 }
 
 .content-section .counter-bar:hover {
@@ -984,40 +887,6 @@ onUnmounted(() => {
   box-shadow: 0 4px 24px rgba(var(--color-white-rgb), 0.15);
 }
 
-/* --- Promo Section --- */
-.promo-section {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  margin-top: 12rem;
-}
-
-.promo-content {
-  width: clamp(26.5rem, 50vw, 61.25rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-
-.video-wrapper {
-  position: relative;
-  width: 100%;
-  padding-top: 56.25%; /* 16:9 Aspect Ratio */
-  border-radius: var(--border-radius-card);
-  overflow: hidden;
-  background-color: #000;
-}
-
-.video-wrapper iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
 /* --- Copyright Section --- */
 .copyright-section {
   width: clamp(30rem, 60vw, 70rem);
@@ -1031,49 +900,6 @@ onUnmounted(() => {
   font-weight: bold;
   line-height: 1.7;
   color: rgba(var(--color-white-rgb), 0.7);
-}
-
-/* --- Support Section --- */
-.support-section {
-  width: 100%;
-  max-width: var(--max-layout-width);
-  margin: 12rem auto 4rem auto;
-  padding: 0 2rem;
-  display: grid;
-  grid-template-columns: 1fr 0.73fr;
-  gap: 3.5rem;
-  color: rgba(var(--color-white-rgb), 0.9);
-}
-
-.glass-block {
-  backdrop-filter: blur(10px) saturate(120%);
-  -webkit-backdrop-filter: blur(10px) saturate(120%);
-  background: rgba(var(--color-white-rgb), 0.1);
-  border-radius: var(--border-radius-glass-block);
-  border: 1px solid rgba(var(--color-white-rgb), 0.1);
-  padding: 2rem;
-}
-
-.support-right-block {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-.support-right-block h3 {
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
-  font-family: var(--font-family-subtitle);
-  font-weight: 500;
-  margin-bottom: 3rem;
-}
-
-.feedback-email a {
-  font-size: clamp(1.44rem, 2.4vw, 2rem);
-  font-weight: bold;
-  color: inherit;
-  text-decoration: underline;
 }
 
 /* --- Animation on Scroll --- */
@@ -1167,7 +993,9 @@ onUnmounted(() => {
     height: var(--mobile-counter-height-tablet);
     background-color: rgba(var(--color-grey-rgb), 0.5);
     cursor: pointer;
-    transition: all var(--transition-duration) ease;
+    transition:
+      width var(--transition-duration) ease,
+      background-color var(--transition-duration) ease;
   }
 
   .coordinate-system .counter-bar.active {
@@ -1186,23 +1014,16 @@ onUnmounted(() => {
     width: calc(100% + var(--axis-cross-length) + 3rem); /* Extending to the edge of the screen */
   }
 
-  .pc-phone-section,
-  .promo-section {
+  .pc-phone-section {
     margin-top: 8rem;
   }
 
-  .pc-phone-content,
-  .promo-content {
+  .pc-phone-content {
     width: clamp(26.5rem, 90vw, 61.25rem);
   }
 
   .copyright-section {
     width: 75%;
-    margin-top: 8rem;
-  }
-
-  .support-section {
-    grid-template-columns: 1fr;
     margin-top: 8rem;
   }
 }
@@ -1258,8 +1079,7 @@ onUnmounted(() => {
     height: calc(100% + var(--mobile-counter-gap) + var(--mobile-counter-height-phone));
   }
 
-  .pc-phone-section,
-  .promo-section {
+  .pc-phone-section {
     margin-top: 6rem;
   }
 
@@ -1267,14 +1087,6 @@ onUnmounted(() => {
     margin-top: 6rem;
     padding: 0 1rem;
     width: 100%;
-  }
-
-  .support-section {
-    padding: 0 1rem;
-  }
-
-  .support-left-block-content {
-    grid-template-columns: 1fr;
   }
 }
 </style>

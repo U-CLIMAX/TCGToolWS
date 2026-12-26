@@ -49,11 +49,26 @@
         </div>
 
         <!-- 账号身份 -->
-        <div>
-          <div class="text-subtitle-1 font-weight-bold text-high-emphasis">账号身份</div>
-          <div class="text-body-2 font-weight-medium text-medium-emphasis">
-            {{ userRoleText }}
+        <div class="d-flex align-center justify-space-between ga-2">
+          <div>
+            <div class="text-subtitle-1 font-weight-bold text-high-emphasis">账号身份</div>
+            <div class="text-body-2 font-weight-medium text-medium-emphasis">
+              {{ userRoleText }}
+            </div>
           </div>
+          <v-btn
+            v-if="canSponsor"
+            variant="tonal"
+            :elevation="0"
+            :color="theme === 'dark' ? 'yellow-accent-4' : 'amber-darken-2'"
+            rounded="pill"
+            size="small"
+            prepend-icon="i-mdi:heart"
+            class="font-weight-bold flex-shrink-0"
+            @click="isSponsorNoticeOpen = true"
+          >
+            赞助
+          </v-btn>
         </div>
 
         <!-- Premium 到期日 (如果适用) -->
@@ -81,29 +96,6 @@
               新版本 v{{ clientUpdateVersion }}
             </v-chip>
           </div>
-        </div>
-
-        <!-- 赞助/升级提示 (一般用户) -->
-        <div
-          v-if="userStatus?.role === 0"
-          ref="supportSection"
-          class="text-center pa-3 rounded-2lg bg-surface border"
-        >
-          <p class="text-body-2 text-medium-emphasis mb-2">
-            您的支持是本站持续营运的关键！<br />
-            升级 Premium 可解锁更多强大功能。
-          </p>
-          <v-btn
-            @click="handleUpgradeClick"
-            variant="tonal"
-            :elevation="0"
-            :color="theme === 'dark' ? 'yellow-accent-4' : 'amber-darken-2'"
-            rounded="pill"
-            size="small"
-          >
-            升级 Premium
-            <v-icon end icon="i-mdi:arrow-up-bold-circle-outline" />
-          </v-btn>
         </div>
 
         <!-- 功能按钮组 (统一使用 flat 与 elevation="0" 關閉陰影) -->
@@ -147,13 +139,13 @@
         </v-btn>
       </v-card-actions>
     </v-card>
-    <SponsorNoticeDialog v-model="isSponsorNoticeOpen" />
+    <SponsorNoticeDialog v-if="canSponsor" v-model="isSponsorNoticeOpen" />
   </v-dialog>
   <SettingsModal v-model="isSettingsModalOpen" />
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watchEffect } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useDisplay } from 'vuetify'
@@ -184,13 +176,15 @@ const localAppVersion = ref('')
 const isSponsorNoticeOpen = ref(false)
 const isSettingsModalOpen = ref(false)
 const appVersion = ref('')
+let stopUpdateWatch = null
 
 onMounted(async () => {
   if (isTauri) {
     try {
       const { useClientUpdate } = await import('@/composables/useClientUpdate')
       const update = useClientUpdate()
-      watchEffect(() => {
+      // Sync reactive client update status from lazily loaded Tauri composable
+      stopUpdateWatch = watchEffect(() => {
         hasClientUpdate.value = update.hasClientUpdate.value
         clientUpdateVersion.value = update.clientUpdateVersion.value
         localAppVersion.value = update.localAppVersion.value
@@ -208,6 +202,10 @@ onMounted(async () => {
       console.warn('获取客户端版本或更新失败:', err)
     }
   }
+})
+
+onUnmounted(() => {
+  stopUpdateWatch?.()
 })
 
 const appVersionDisplay = computed(() => {
@@ -232,10 +230,6 @@ const noticeStore = useNoticeStore()
 const { userStatus } = storeToRefs(authStore)
 const { triggerSnackbar } = useSnackbar()
 
-const handleUpgradeClick = () => {
-  isSponsorNoticeOpen.value = true
-}
-
 const handleSettingsClick = () => {
   isDialogOpen.value = false
   isSettingsModalOpen.value = true
@@ -252,6 +246,8 @@ const roleMap = {
   2: '開發者',
   4: '合作夥伴',
 }
+
+const canSponsor = computed(() => userStatus.value?.role === 0 || userStatus.value?.role === 1)
 
 const userRoleText = computed(() => {
   if (!userStatus.value) return ''
