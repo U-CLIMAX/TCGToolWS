@@ -50,7 +50,7 @@
         v-model="myRating"
         color="amber"
         clearable
-        size="x-large"
+        size="large"
         @update:model-value="handleRate"
       />
     </div>
