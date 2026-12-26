@@ -2,132 +2,120 @@
   <div
     id="card-detail"
     ref="cardModalRef"
-    v-touch="{
-      left: handleSwipeLeft,
-      right: handleSwipeRight,
-    }"
-    @click="flashNav"
-    class="v-card d-flex flex-column w-100 cursor-default"
-    style="position: relative"
+    class="ui-card flex flex-col w-full cursor-default relative"
     :class="{
-      'overflow-y-auto themed-scrollbar': !$vuetify.display.mdAndUp,
-      'overflow-visible': $vuetify.display.mdAndUp,
-      'rounded-2lg': $vuetify.display.smAndUp,
+      'overflow-y-auto themed-scrollbar h-full': !mdAndUp,
+      'overflow-visible': mdAndUp,
+      'rounded-2lg': smAndUp,
       'show-nav': showNav,
     }"
+    @click="flashNav"
+    @touchstart.passive="onTouchStart"
+    @touchend.passive="onTouchEnd"
   >
-    <v-btn
+    <UiBtn
       icon="i-mdi:close"
       variant="tonal"
       size="small"
       class="close-button"
       @click="emit('close')"
-    ></v-btn>
+    />
 
-    <div class="v-card-text pa-0 d-flex flex-column flex-md-row">
-      <div class="image-container flex-shrink-0 d-flex flex-column justify-center">
+    <div class="p-0 flex flex-col md:flex-row">
+      <div class="image-container shrink-0 flex flex-col justify-center">
         <div class="image-wrapper" :class="{ 'light-mode-glowing-border': isLightMode }">
           <CardImage
             :key="card?.id"
             :card="card"
             rounded="5md"
-            class="card-image preload-img w-100"
+            class="card-image preload-img w-full"
           />
-          <v-btn
+          <UiBtn
             icon="i-mdi:file-document-arrow-right"
             variant="tonal"
             size="small"
             class="download-text-button"
             @click="handleDownloadText"
-          ></v-btn>
-          <v-btn
+          />
+          <UiBtn
             icon="i-mdi:content-copy"
             variant="tonal"
             size="small"
             class="copy-card-button"
             @click="handleOpenCopyCardDialog"
-          ></v-btn>
-          <v-btn
+          />
+          <UiBtn
             icon="i-mdi:download"
             variant="tonal"
             size="small"
             class="download-card-button"
             @click="isDownloadCardDialogOpen = true"
-          ></v-btn>
+          />
         </div>
         <div>
-          <div
-            v-if="showActions"
-            class="v-card-actions d-flex justify-center align-center pa-0 pt-4"
-          >
-            <v-btn
+          <div v-if="showActions" class="flex justify-center items-center p-0 pt-4">
+            <UiBtn
               icon
               size="small"
               variant="flat"
               color="grey-darken-2"
-              @click="card?.id && deckStore.removeCard(card.id)"
               :disabled="cardCount === 0"
+              @click="card?.id && deckStore.removeCard(card.id)"
             >
-              <v-icon icon="i-mdi:minus" color="white" />
-            </v-btn>
-            <div class="mx-4 text-h6 font-weight-bold" style="min-width: 20px; text-align: center">
+              <UiIcon icon="i-mdi:minus" color="white" />
+            </UiBtn>
+            <div class="mx-4 text-h6 font-bold min-w-5 text-center">
               {{ cardCount }}
             </div>
-            <v-btn
+            <UiBtn
               icon="i-mdi:plus"
               size="small"
               variant="flat"
               color="primary"
-              @click="card?.id && deckStore.addCard(card)"
               :disabled="deckStore.totalCardCount >= 50 && userRole === 0"
-            ></v-btn>
+              @click="card?.id && deckStore.addCard(card)"
+            />
           </div>
         </div>
       </div>
 
-      <div
-        class="flex-grow-1"
-        :style="{ position: $vuetify.display.mdAndUp ? 'relative' : 'static', minWidth: 0 }"
-      >
+      <div class="flex-1 min-w-0" :class="mdAndUp ? 'relative' : 'static'">
         <div
           ref="detailsContainerRef"
-          class="themed-scrollbar flex-grow-1 w-100"
+          class="themed-scrollbar flex-1 w-full"
           :class="{
-            'position-absolute': $vuetify.display.mdAndUp,
-            'overflow-y-auto': $vuetify.display.mdAndUp,
-            'fill-height fill-width': $vuetify.display.mdAndUp,
+            'absolute inset-0 overflow-y-auto h-full': mdAndUp,
           }"
-          :style="{ overflowY: $vuetify.display.mdAndUp ? undefined : 'visible' }"
         >
-          <div class="pa-4 pl-md-0">
-            <div class="v-card-subtitle pb-1 text-body-2 pa-0 pr-8">
-              <v-icon size="18" class="mr-1" icon="i-mdi:cube-outline" />
+          <div class="p-4 md:pl-0">
+            <div class="pb-1 text-body-2 text-medium-emphasis pr-8 flex items-center">
+              <UiIcon :size="18" class="mr-1" icon="i-mdi:cube-outline" />
               {{ card?.product_name || '' }}
             </div>
 
-            <div class="v-card-title pt-0 text-h5 text-wrap pa-0">
+            <div class="text-h5 font-semibold whitespace-normal leading-snug">
               {{ card?.name || '' }}
             </div>
 
-            <div class="v-card-subtitle pt-0 text-body-2 pa-0 mb-4">
+            <div class="text-body-2 text-medium-emphasis mb-4">
               {{ card?.id || '' }}
             </div>
 
-            <div v-if="price != null && route.meta.showCardPrice" class="mb-4 d-flex align-center">
-              <span class="d-flex align-center text-currency">
-                <v-icon size="16" class="mr-1" icon="i-mdi:currency-jpy" />
-                <span class="font-DINCond text-h6 font-weight-bold">{{ price }}</span>
+            <div v-if="price != null && route.meta.showCardPrice" class="mb-4 flex items-center">
+              <span class="flex items-center text-currency">
+                <UiIcon :size="16" class="mr-1" icon="i-mdi:currency-jpy" />
+                <span class="font-DINCond text-h6 font-bold">{{ price }}</span>
               </span>
 
-              <span class="text-caption text-grey d-flex align-center ml-2">
+              <span class="text-caption text-grey flex items-center ml-2">
                 数据来源 : 遊々亭
-                <v-tooltip location="top" open-on-click>
+                <UiTooltip location="top" open-on-click>
                   <template #activator="{ props: tooltipProps }">
-                    <v-icon
+                    <UiIcon
                       v-bind="tooltipProps"
                       icon="i-mdi:sync"
                       size="small"
-                      class="ml-1"
+                      class="ml-1 cursor-pointer"
                       color="teal-lighten-1"
                     />
                   </template>
@@ -135,65 +123,66 @@
                     <div v-if="formattedLastUpdate">最近更新: {{ formattedLastUpdate }}</div>
                     <div v-if="formattedNextUpdate">下次更新: {{ formattedNextUpdate }}</div>
                   </div>
-                </v-tooltip>
-                <v-tooltip
+                </UiTooltip>
+                <UiTooltip
                   text="若卡片编号存在带下划线的平行版本，价格可能未精确细分，请自行确认"
                   location="top"
                   open-on-click
                 >
                   <template #activator="{ props: tooltipProps }">
-                    <v-icon
+                    <UiIcon
                       v-bind="tooltipProps"
                       icon="i-mdi:help-circle-outline"
                       size="small"
-                      class="ml-1"
+                      class="ml-1 cursor-pointer"
                       color="warning"
                     />
                   </template>
-                </v-tooltip>
+                </UiTooltip>
               </span>
             </div>
 
             <div class="stat-grid my-4 text-center">
               <div>
                 <div class="text-body-2 text-grey">等级</div>
-                <div class="font-wenkai font-weight-bold text-body-1">{{ card?.level ?? '' }}</div>
+                <div class="font-wenkai font-bold text-body-1">{{ card?.level ?? '' }}</div>
               </div>
               <div>
                 <div class="text-body-2 text-grey">费用</div>
-                <div class="font-wenkai font-weight-bold text-body-1">{{ card?.cost ?? '' }}</div>
+                <div class="font-wenkai font-bold text-body-1">{{ card?.cost ?? '' }}</div>
               </div>
               <div>
                 <div class="text-body-2 text-grey">战斗力</div>
-                <div class="font-wenkai font-weight-bold text-body-1">{{ card?.power ?? '' }}</div>
+                <div class="font-wenkai font-bold text-body-1">{{ card?.power ?? '' }}</div>
               </div>
               <div>
                 <div class="text-body-2 text-grey">灵魂值</div>
-                <div class="font-wenkai font-weight-bold text-body-1">{{ card?.soul ?? '' }}</div>
+                <div class="font-wenkai font-bold text-body-1">{{ card?.soul ?? '' }}</div>
               </div>
             </div>
-            <hr class="v-divider mb-4" />
+            <UiDivider class="mb-4" />
             <div>
-              <div class="text-body-2 mb-2 text-grey d-flex align-center">
-                <v-icon size="18" class="mr-1" icon="i-mdi:information-outline" />
+              <div class="text-body-2 mb-2 text-grey flex items-center">
+                <UiIcon :size="18" class="mr-1" icon="i-mdi:information-outline" />
                 效果
-                <v-btn
+                <UiBtn
                   v-if="authStore.isOnline"
                   variant="tonal"
                   color="blue-grey-lighten-4"
                   size="small"
-                  class="ml-1 rounded-pill font-weight-light ml-auto"
+                  rounded="pill"
+                  class="font-light ml-auto"
                   @click="openReportDialog"
                 >
-                  <v-icon icon="i-mdi:flag-outline" class="mr-1 text-amber-darken-1" />
+                  <UiIcon icon="i-mdi:flag-outline" :size="16" class="mr-1 text-amber-darken-1" />
                   <span class="text-amber-darken-1">回报错误</span>
-                </v-btn>
+                </UiBtn>
               </div>
-              <div class="font-wenkai text-body-1" v-html="formattedEffect"></div>
+              <div class="font-wenkai text-body-1" v-html="formattedEffect" />
             </div>
             <div v-if="card?.trait && card.trait.length > 0 && card.trait[0] !== '-'" class="mt-4">
-              <div class="text-body-2 mb-2 text-grey">
-                <v-icon size="18" class="mr-1" icon="i-mdi:feather" />
+              <div class="text-body-2 mb-2 text-grey flex items-center">
+                <UiIcon :size="18" class="mr-1" icon="i-mdi:feather" />
                 特征
               </div>
               <div class="native-chip-group">
@@ -213,27 +202,21 @@
                   :aria-pressed="
                     isFilterable ? activeFilterStore.selectedTraits.includes(r) : undefined
                   "
+                  v-ui-tooltip:top="{
+                    text: activeFilterStore.selectedTraits.includes(r)
+                      ? '移除此特征筛选'
+                      : '添加此特征筛选',
+                    disabled: !isFilterable || isTouch,
+                  }"
                   @click="isFilterable ? handleTraitClick(r) : undefined"
                 >
                   {{ r }}
-                  <v-tooltip
-                    v-if="isFilterable"
-                    activator="parent"
-                    location="top"
-                    :disabled="isTouch"
-                  >
-                    {{
-                      activeFilterStore.selectedTraits.includes(r)
-                        ? '移除此特征筛选'
-                        : '添加此特征筛选'
-                    }}
-                  </v-tooltip>
                 </component>
               </div>
             </div>
             <div v-if="linkedCards.length > 0" class="mt-4">
-              <div class="text-body-2 mb-2 text-grey">
-                <v-icon size="18" class="mr-1" icon="i-mdi:link-variant" />
+              <div class="text-body-2 mb-2 text-grey flex items-center">
+                <UiIcon :size="18" class="mr-1" icon="i-mdi:link-variant" />
                 关联卡片
               </div>
               <div class="linked-cards-grid">
@@ -247,8 +230,8 @@
             </div>
 
             <div v-if="parallelCards.length > 0" class="mt-4">
-              <div class="text-body-2 mb-2 text-grey">
-                <v-icon size="18" class="mr-1" icon="i-mdi:star-four-points-outline" />
+              <div class="text-body-2 mb-2 text-grey flex items-center">
+                <UiIcon :size="18" class="mr-1" icon="i-mdi:star-four-points-outline" />
                 {{ card?.isLowestRarity ? '高罕卡片' : '低罕卡片' }}
               </div>
               <div class="linked-cards-grid">
@@ -264,20 +247,20 @@
         </div>
       </div>
     </div>
-    <v-btn
+    <UiBtn
       icon="i-mdi:chevron-left"
       variant="tonal"
       class="nav-button-left"
-      @click="emit('prev-card')"
       :disabled="cardIndex === 0"
-    ></v-btn>
-    <v-btn
+      @click="emit('prev-card')"
+    />
+    <UiBtn
       icon="i-mdi:chevron-right"
       variant="tonal"
       class="nav-button-right"
-      @click="handleNextCard"
       :disabled="cardIndex === totalCards - 1"
-    ></v-btn>
+      @click="handleNextCard"
+    />
 
     <DownloadTextDialog
       v-if="isDownloadTextDialogOpen"
@@ -286,73 +269,74 @@
     />
 
     <!-- Copy Card Option Dialog -->
-    <v-dialog v-if="isCopyCardDialogOpen" v-model="isCopyCardDialogOpen" max-width="300">
-      <v-card class="rounded-2lg pa-2">
-        <v-card-title class="text-subtitle-1 font-weight-bold">选择复制版本</v-card-title>
-        <v-list nav density="compact">
-          <v-list-item
+    <UiDialog v-if="isCopyCardDialogOpen" v-model="isCopyCardDialogOpen" :max-width="300">
+      <UiCard rounded="2lg" class="p-2">
+        <div class="px-3 pt-2 pb-1 text-subtitle-1 font-bold">选择复制版本</div>
+        <UiList nav density="compact">
+          <UiListItem
             v-if="card?.type !== '高潮卡'"
+            link
             prepend-icon="i-mdi:card-text-outline"
             title="包含效果文字"
             @click="handleCopyCard(true)"
-          ></v-list-item>
-          <v-list-item
+          />
+          <UiListItem
+            link
             prepend-icon="i-mdi:image-outline"
             title="原图"
             @click="handleCopyCard(false)"
-          ></v-list-item>
-        </v-list>
-      </v-card>
-    </v-dialog>
+          />
+        </UiList>
+      </UiCard>
+    </UiDialog>
 
     <!-- Download Card Option Dialog -->
-    <v-dialog v-if="isDownloadCardDialogOpen" v-model="isDownloadCardDialogOpen" max-width="300">
-      <v-card class="rounded-2lg pa-2">
-        <v-card-title class="text-subtitle-1 font-weight-bold">选择下载版本</v-card-title>
-        <v-list nav density="compact">
-          <v-list-item
+    <UiDialog v-if="isDownloadCardDialogOpen" v-model="isDownloadCardDialogOpen" :max-width="300">
+      <UiCard rounded="2lg" class="p-2">
+        <div class="px-3 pt-2 pb-1 text-subtitle-1 font-bold">选择下载版本</div>
+        <UiList nav density="compact">
+          <UiListItem
             v-if="card?.type !== '高潮卡'"
+            link
             prepend-icon="i-mdi:card-text-outline"
             title="包含效果文字"
             @click="handleDownloadCard(true)"
-          ></v-list-item>
-          <v-list-item
+          />
+          <UiListItem
+            link
             prepend-icon="i-mdi:image-outline"
             title="原图"
             @click="handleDownloadCard(false)"
-          ></v-list-item>
-        </v-list>
-      </v-card>
-    </v-dialog>
+          />
+        </UiList>
+      </UiCard>
+    </UiDialog>
 
     <!-- Translation Report Dialog -->
-    <v-dialog v-if="isReportDialogOpen" v-model="isReportDialogOpen" max-width="500">
-      <v-card class="rounded-2lg pa-4">
-        <v-card-title class="px-0 pt-0 text-subtitle-1 font-weight-bold d-flex align-center">
-          <v-icon icon="i-mdi:flag-outline" class="mr-2" color="warning" size="20" />
+    <UiDialog v-if="isReportDialogOpen" v-model="isReportDialogOpen" :max-width="500">
+      <UiCard rounded="2lg" class="p-4">
+        <div class="text-subtitle-1 font-bold flex items-center mb-2">
+          <UiIcon icon="i-mdi:flag-outline" class="mr-2" color="warning" :size="20" />
           回报错误
-        </v-card-title>
-        <v-card-text class="px-0 py-2">
+        </div>
+        <div class="py-2">
           <div class="text-body-2 text-grey mb-3">
             如果您发现此卡片的效果、特征等信息有误，请在下方填写错误说明。
           </div>
-          <v-textarea
+          <UiTextarea
             v-model="reportReason"
             label="回报原因 (限 100 字)"
             placeholder="例如：原效果是'送入休息室'，翻译成了'送入回忆区'..."
             variant="outlined"
-            rows="3"
-            hide-details="auto"
+            :rows="3"
             :counter="100"
-            maxlength="100"
-            class="themed-scrollbar"
+            :maxlength="100"
             :rules="[(v) => (v || '').length <= 100 || '字数不能超过 100 字']"
-          ></v-textarea>
-        </v-card-text>
-        <v-card-actions class="px-0 pb-0 pt-3">
-          <v-spacer></v-spacer>
-          <v-btn variant="text" @click="isReportDialogOpen = false">取消</v-btn>
-          <v-btn
+          />
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <UiBtn variant="text" @click="isReportDialogOpen = false">取消</UiBtn>
+          <UiBtn
             color="primary"
             variant="tonal"
             :loading="isSubmittingReport"
@@ -360,16 +344,16 @@
             @click="submitReport"
           >
             提交
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+          </UiBtn>
+        </div>
+      </UiCard>
+    </UiDialog>
   </div>
 </template>
 
 <script setup>
 import { computed, ref, onUnmounted, onMounted, watch } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { storeToRefs } from 'pinia'
 import LinkedCard from './LinkedCard.vue'
 import DownloadTextDialog from './DownloadTextDialog.vue'
@@ -399,7 +383,7 @@ import { ensureWenkaiFontLoaded } from '@/utils/fontEmbedding'
 import { isWeChatMiniProgram, relayImageToWeChatMiniProgram } from '@/utils/wechatMiniProgram'
 
 const { triggerSnackbar } = useSnackbar()
-const { smAndUp } = useDisplay()
+const { smAndUp, mdAndUp } = useDisplay()
 const route = useRoute()
 const uiStore = useUIStore()
 const filterStore = useFilterStore()
@@ -413,6 +397,7 @@ const detailsContainerRef = ref(null)
 const emit = defineEmits(['close', 'show-new-card', 'prev-card', 'next-card', 'load-more'])
 
 const props = defineProps({
+  open: { type: Boolean, default: true },
   card: { type: Object, default: () => ({}) },
   price: { type: [String, Number], default: null },
   priceUpdateTimes: { type: Object, default: null },
@@ -468,13 +453,9 @@ const handleTraitClick = (trait) => {
 }
 
 const isModalActive = () => {
-  if (!props.card?.id) return false
+  if (!props.open || !props.card?.id) return false
   const el = cardModalRef.value
   if (!el) return false
-  const overlay = el.closest('.v-overlay')
-  if (overlay && !overlay.classList.contains('v-overlay--active')) {
-    return false
-  }
   return el.offsetWidth > 0 && el.offsetHeight > 0
 }
 
@@ -605,7 +586,13 @@ const scrollToTop = () => {
   }
 }
 
-let overlayObserver = null
+// 监听弹窗重新打开（支持关闭后再次打开同卡时重置滚动位置）
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (isOpen) scrollToTop()
+  }
+)
 
 // 监听卡牌切换（如下一张/上一张/关联卡跳转），自动重置滚动条并重新加载对应的关联数据
 watch(
@@ -628,30 +615,12 @@ onMounted(() => {
   if (props.card?.id) {
     loadSecondaryCards(props.card)
   }
-
-  // 监听外层 v-overlay 显示状态变化（支持关闭后重新打开同卡或不同卡时重置滚动位置）
-  const overlay = cardModalRef.value?.closest('.v-overlay')
-  if (overlay && typeof window.MutationObserver !== 'undefined') {
-    let wasActive = overlay.classList.contains('v-overlay--active')
-    overlayObserver = new MutationObserver(() => {
-      const isActive = overlay.classList.contains('v-overlay--active')
-      if (isActive && !wasActive) {
-        scrollToTop()
-      }
-      wasActive = isActive
-    })
-    overlayObserver.observe(overlay, { attributes: true, attributeFilter: ['class'] })
-  }
 })
 
 onUnmounted(() => {
   currentCardRequestId++
   window.removeEventListener('keydown', handleKeydown)
   clearTimeout(hideTimer)
-  if (overlayObserver) {
-    overlayObserver.disconnect()
-    overlayObserver = null
-  }
 })
 
 const cardCount = computed(() => {
@@ -799,6 +768,25 @@ const handleNextCard = () => {
   emit('next-card')
 }
 
+let touchStartX = 0
+let touchStartY = 0
+
+const onTouchStart = (e) => {
+  if (e.touches.length !== 1) return
+  touchStartX = e.touches[0].clientX
+  touchStartY = e.touches[0].clientY
+}
+
+const onTouchEnd = (e) => {
+  if (e.changedTouches.length !== 1) return
+  const dx = e.changedTouches[0].clientX - touchStartX
+  const dy = e.changedTouches[0].clientY - touchStartY
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (dx < 0) handleSwipeLeft()
+    else handleSwipeRight()
+  }
+}
+
 const handleSwipeLeft = () => {
   const selection = window.getSelection()
   if (selection && selection.toString().length > 0) return
@@ -853,8 +841,8 @@ const submitReport = async () => {
 
 <style scoped>
 #card-detail {
-  background-color: rgb(var(--v-theme-surface));
-  color: rgba(var(--v-theme-on-surface), var(--v-high-emphasis-opacity));
+  background-color: rgb(var(--ui-surface));
+  color: rgba(var(--ui-on-surface), var(--ui-high-emphasis-opacity));
   -webkit-overflow-scrolling: touch;
 }
 
@@ -1101,14 +1089,14 @@ const submitReport = async () => {
   box-sizing: border-box;
   height: 28px;
   padding: 0 12px 0 10px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.2);
+  border: 1px solid rgba(var(--ui-on-surface), 0.2);
   border-radius: 9999px;
   font-size: 14px;
   line-height: 1;
   user-select: none;
   cursor: pointer;
   background-color: transparent;
-  color: rgba(var(--v-theme-on-surface), 0.7);
+  color: rgba(var(--ui-on-surface), 0.7);
   contain: layout paint style;
   transition:
     border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
@@ -1118,8 +1106,8 @@ const submitReport = async () => {
 }
 
 .native-chip:not(.native-chip--static):hover {
-  border-color: rgba(var(--v-theme-on-surface), 0.45);
-  color: rgba(var(--v-theme-on-surface), 0.87);
+  border-color: rgba(var(--ui-on-surface), 0.45);
+  color: rgba(var(--ui-on-surface), 0.87);
 }
 
 .native-chip:not(.native-chip--static):active {
@@ -1154,7 +1142,7 @@ const submitReport = async () => {
 }
 
 .native-chip:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
+  outline: 2px solid rgb(var(--ui-primary));
   outline-offset: 1px;
 }
 </style>

@@ -1,57 +1,58 @@
 <template>
   <!-- 识别方式选择弹窗（桌面端） -->
-  <v-dialog
+  <UiDialog
     v-if="smAndUp"
     :model-value="isModePickerOpen"
+    :max-width="300"
     @update:model-value="handlePickerModelUpdate"
-    max-width="300"
   >
-    <v-card class="rounded-2lg pa-2">
-      <v-card-title class="text-subtitle-1 font-weight-bold">选择识别方式</v-card-title>
-      <v-list nav density="compact">
-        <v-list-item
+    <UiCard rounded="2lg" class="p-2">
+      <div class="px-3 pt-2 pb-1 text-subtitle-1 font-bold">选择识别方式</div>
+      <UiList nav density="compact">
+        <UiListItem
           v-for="option in modeOptions"
           :key="option.value"
+          link
           :prepend-icon="option.icon"
           :title="option.title"
           @click="mode = option.value"
-        ></v-list-item>
-      </v-list>
-    </v-card>
-  </v-dialog>
+        />
+      </UiList>
+    </UiCard>
+  </UiDialog>
 
   <!-- 识别方式选择抽屉（移动端） -->
-  <v-bottom-sheet
+  <UiBottomSheet
     v-else
     :model-value="isModePickerOpen"
     @update:model-value="handlePickerModelUpdate"
   >
-    <v-list rounded="t-xl">
-      <v-list-subheader>选择识别方式</v-list-subheader>
-      <v-list-item v-for="option in modeOptions" :key="option.value" @click="mode = option.value">
-        <template #prepend>
-          <v-icon :icon="option.icon" />
-        </template>
-        <v-list-item-title>{{ option.title }}</v-list-item-title>
-      </v-list-item>
-    </v-list>
-  </v-bottom-sheet>
+    <UiList class="rounded-t-xl pb-4">
+      <div class="px-4 pt-3 pb-1 text-caption text-medium-emphasis">选择识别方式</div>
+      <UiListItem
+        v-for="option in modeOptions"
+        :key="option.value"
+        link
+        :prepend-icon="option.icon"
+        :title="option.title"
+        @click="mode = option.value"
+      />
+    </UiList>
+  </UiBottomSheet>
 
   <!-- 扫卡识别主弹窗 -->
-  <v-dialog
+  <UiDialog
     :model-value="isScannerDialogOpen"
-    @update:model-value="handleClose"
     :fullscreen="!smAndUp"
-    max-width="560"
-    scrim="rgba(0, 0, 0, 0.65)"
+    :max-width="560"
+    @update:model-value="handleClose"
   >
-    <v-sheet
-      class="scanner-modal-sheet d-flex flex-column overflow-hidden"
-      :rounded="smAndUp ? 'xl' : false"
-      :height="smAndUp ? 'auto' : '100%'"
+    <div
+      class="scanner-modal-sheet flex flex-col overflow-hidden"
+      :class="smAndUp ? 'rounded-xl' : 'h-full'"
     >
       <!-- Header -->
-      <div class="d-flex align-center justify-space-between px-4 py-3 scanner-divider">
+      <div class="flex items-center justify-between px-4 py-3 scanner-divider">
         <div class="native-chip-group">
           <button
             type="button"
@@ -71,14 +72,14 @@
           </button>
         </div>
 
-        <v-btn icon="i-mdi:close" size="small" variant="text" @click="handleClose(false)" />
+        <UiBtn icon="i-mdi:close" size="small" variant="text" @click="handleClose(false)" />
       </div>
 
       <!-- Viewport -->
-      <div class="pa-4 d-flex flex-column ga-3 flex-grow-1 justify-center">
+      <div class="p-4 flex flex-col gap-3 flex-1 justify-center">
         <div
           ref="stageRef"
-          class="scanner-stage position-relative overflow-hidden rounded-lg"
+          class="scanner-stage relative overflow-hidden rounded-lg"
           :class="{ 'scanner-stage--camera': mode === 'camera', 'scanner-stage--mobile': !smAndUp }"
         >
           <video
@@ -96,7 +97,7 @@
           <!-- Static image dropzone -->
           <div
             v-if="mode === 'image'"
-            class="scanner-dropzone d-flex flex-column align-center justify-center text-center pa-6 position-relative"
+            class="scanner-dropzone flex flex-col items-center justify-center text-center p-6 relative"
             :class="{ 'scanner-dropzone--active': isDragging }"
             @dragover.prevent="isDragging = true"
             @dragleave.prevent="isDragging = false"
@@ -105,8 +106,8 @@
           >
             <img v-if="previewUrl" :src="previewUrl" alt="上传预览" class="scanner-preview-img" />
             <template v-else>
-              <v-icon icon="i-mdi:image-outline" size="36" class="mb-2 opacity-60" />
-              <div class="text-body-2 font-weight-medium">点击选择图片、拖拽或粘贴</div>
+              <UiIcon icon="i-mdi:image-outline" :size="36" class="mb-2 opacity-60" />
+              <div class="text-body-2 font-medium">点击选择图片、拖拽或粘贴</div>
               <div v-if="cameraError" class="text-caption text-medium-emphasis mt-1">
                 {{ cameraError }}
               </div>
@@ -115,7 +116,7 @@
               ref="fileInputRef"
               type="file"
               accept="image/*"
-              class="d-none"
+              class="hidden"
               @click.stop
               @change="handleFileChange"
             />
@@ -124,31 +125,31 @@
           <!-- Minimalist init / camera startup progress -->
           <div
             v-if="!scannerError && (isInitializing || (mode === 'camera' && isStartingCamera))"
-            class="scanner-loading d-flex flex-column align-center justify-center px-8"
+            class="scanner-loading flex flex-col items-center justify-center px-8"
           >
             <div class="text-caption text-medium-emphasis mb-2">
               <template v-if="isInitializing">正在准备识别引擎 {{ initProgress }}%</template>
               <template v-else>正在启动镜头...</template>
             </div>
-            <v-progress-linear
+            <UiProgressLinear
               :indeterminate="!isInitializing"
-              :model-value="isInitializing ? initProgress : undefined"
+              :model-value="isInitializing ? initProgress : 0"
               color="primary"
-              height="3"
+              :height="3"
               rounded
-              class="w-75"
+              class="w-3/4"
             />
           </div>
         </div>
 
-        <!-- Reserve fixed footer space to avoid modal height jitter while scanning/showing candidate chips -->
-        <div class="scanner-footer d-flex flex-column justify-center ga-2">
+        <!-- Reserve fixed footer space -->
+        <div class="scanner-footer flex flex-col justify-center gap-2">
           <div
             v-if="scannerError"
-            class="d-flex align-center justify-center flex-wrap ga-2 text-caption text-error text-center"
+            class="flex items-center justify-center flex-wrap gap-2 text-caption text-error text-center"
           >
             <span>{{ scannerError }}</span>
-            <v-btn
+            <UiBtn
               v-if="mode === 'camera' && !isInitializing && !isStartingCamera"
               size="x-small"
               variant="text"
@@ -156,7 +157,7 @@
               @click="startCamera(videoRef)"
             >
               重试
-            </v-btn>
+            </UiBtn>
           </div>
 
           <div
@@ -175,9 +176,9 @@
             未识别到匹配卡片，请点击图片重新选择
           </div>
 
-          <div v-else-if="candidates.length > 0 && !lockedCardId" class="d-flex flex-column ga-2">
+          <div v-else-if="candidates.length > 0 && !lockedCardId" class="flex flex-col gap-2">
             <div class="text-caption text-medium-emphasis">选择最接近的卡号</div>
-            <div class="d-flex flex-wrap ga-2">
+            <div class="flex flex-wrap gap-2">
               <button
                 v-for="item in candidates"
                 :key="item.cardId"
@@ -200,13 +201,13 @@
           </div>
         </div>
       </div>
-    </v-sheet>
-  </v-dialog>
+    </div>
+  </UiDialog>
 </template>
 
 <script setup>
 import { computed, ref, toRef, watch, onUnmounted } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useCardScanner } from '@/composables/useCardScanner'
 import { mapCoverCorners } from '@/utils/visionGeometry'
 
@@ -448,20 +449,20 @@ onUnmounted(() => {
 
 <style scoped>
 .scanner-modal-sheet {
-  background-color: rgb(var(--v-theme-surface));
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+  background-color: rgb(var(--ui-surface));
+  border: 1px solid rgba(var(--ui-on-surface), 0.12);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
 }
 
 .scanner-divider {
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+  border-bottom: 1px solid rgba(var(--ui-on-surface), 0.08);
 }
 
 .scanner-stage {
   aspect-ratio: 4 / 3;
   width: 100%;
-  background-color: rgb(var(--v-theme-surface));
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+  background-color: rgb(var(--ui-surface));
+  border: 1px solid rgba(var(--ui-on-surface), 0.12);
 }
 
 .scanner-stage--camera {
@@ -497,9 +498,9 @@ onUnmounted(() => {
 .scanner-dropzone {
   height: 100%;
   cursor: pointer;
-  background-color: rgba(var(--v-theme-on-surface), 0.03);
-  color: rgb(var(--v-theme-on-surface));
-  border: 1px dashed rgba(var(--v-theme-on-surface), 0.2);
+  background-color: rgba(var(--ui-on-surface), 0.03);
+  color: rgb(var(--ui-on-surface));
+  border: 1px dashed rgba(var(--ui-on-surface), 0.2);
   border-radius: 8px;
   transition:
     border-color 0.2s ease,
@@ -514,15 +515,15 @@ onUnmounted(() => {
 }
 
 .scanner-dropzone--active {
-  border-color: rgb(var(--v-theme-primary));
-  background-color: rgba(var(--v-theme-primary), 0.06);
+  border-color: rgb(var(--ui-primary));
+  background-color: rgba(var(--ui-primary), 0.06);
 }
 
 .scanner-loading {
   position: absolute;
   inset: 0;
-  background: rgba(var(--v-theme-surface), 0.94);
-  color: rgb(var(--v-theme-on-surface));
+  background: rgba(var(--ui-surface), 0.94);
+  color: rgb(var(--ui-on-surface));
 }
 
 .scanner-footer {

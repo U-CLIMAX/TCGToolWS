@@ -1,13 +1,13 @@
 <template>
-  <v-container
+  <div
     v-if="cards.length === 0"
-    class="d-flex align-center justify-center text-grey h-100 w-100"
+    class="flex items-center justify-center text-grey h-full w-full p-4"
     :="$attrs"
   >
     <div class="rwd-text-wapper" :class="{ glass_wapper: hasBackgroundImage }">
       <h1 class="rwd-text">{{ emptyText }}</h1>
     </div>
-  </v-container>
+  </div>
 
   <VirtualGrid
     v-else
@@ -17,7 +17,7 @@
     :resolve-grid="resolveGrid"
     :estimate-row-height="estimateRowHeight"
     :top-offset="headerOffsetHeight + 1"
-    item-class="d-flex justify-center"
+    item-class="flex justify-center"
     class="py-4"
     :class="{
       'gallery-content--hidden': isTauri && !smAndUp && (isModalVisible || isExternalModalVisible),
@@ -44,20 +44,18 @@
     </template>
   </VirtualGrid>
 
-  <v-dialog
+  <UiDialog
     v-model="isModalVisible"
-    :transition="isTauri && !smAndUp ? false : 'fade-transition'"
-    eager
     :fullscreen="!smAndUp"
     :max-width="!smAndUp ? undefined : smAndDown ? '85%' : '1050px'"
-    :max-height="!smAndUp ? undefined : '95%'"
-    :close-on-back="!smAndUp ? true : false"
+    :close-on-back="!smAndUp"
   >
     <CardDetailModal
+      :open="isModalVisible"
       :card="selectedCardData?.card || {}"
       :price="selectedCardData?.price || null"
       :price-update-times="selectedCardData?.priceUpdateTimes || null"
-      :showActions="!isGlobalSearch"
+      :show-actions="!isGlobalSearch"
       :card-index="selectedCardIndex"
       :total-cards="cards.length"
       @close="isModalVisible = false"
@@ -65,7 +63,7 @@
       @prev-card="onPrevCard"
       @next-card="onNextCard"
     />
-  </v-dialog>
+  </UiDialog>
 
   <BackToTopButton :scroll-container="scrollContainer" />
 </template>
@@ -73,7 +71,7 @@
 <script setup>
 import { ref, computed, toRef, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { storeToRefs } from 'pinia'
 import { getCardSeriesId } from '@/utils/card'
 import { useCardNavigation } from '@/composables/useCardNavigation.js'

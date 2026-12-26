@@ -2,19 +2,18 @@
   <div
     v-bind="$attrs"
     ref="draggableContainer"
-    class="floating-toggle-container d-flex align-center elevation-4 opacity-90 rounded-pill bg-surface"
+    class="floating-toggle-container flex items-center elevation-4 opacity-90 rounded-pill bg-surface"
     :style="containerStyle"
   >
     <div
-      class="drag-handle d-flex align-center justify-center cursor-grab"
+      class="drag-handle flex items-center justify-center cursor-grab"
       @touchstart.stop="startDrag"
       @mousedown.stop="startDrag"
     >
-      <v-icon icon="i-mdi:drag-vertical" size="small" class="text-medium-emphasis mx-1" />
+      <UiIcon icon="i-mdi:drag-vertical" size="small" class="text-medium-emphasis mx-1" />
     </div>
-    <v-btn-toggle
+    <UiBtnToggle
       v-model="uiStore.cardClickMode"
-      density="compact"
       color="primary"
       variant="flat"
       rounded="pill"
@@ -22,20 +21,22 @@
       mandatory
       class="toggle-wrapper"
     >
-      <v-btn value="remove" style="min-width: 0; padding: 0 16px">
-        <v-icon icon="i-mdi:minus" style="transform: rotate(-90deg)" />
-      </v-btn>
-      <v-btn value="none" style="min-width: 0; padding: 0 16px">
-        <v-icon icon="i-mdi:cursor-default-click-outline" style="transform: rotate(-90deg)" />
-      </v-btn>
-      <v-btn
+      <UiBtn variant="text" value="remove" rounded="0" class="px-4 min-w-0">
+        <UiIcon icon="i-mdi:minus" style="transform: rotate(-90deg)" />
+      </UiBtn>
+      <UiBtn variant="text" value="none" rounded="0" class="px-4 min-w-0">
+        <UiIcon icon="i-mdi:cursor-default-click-outline" style="transform: rotate(-90deg)" />
+      </UiBtn>
+      <UiBtn
+        variant="text"
         value="add"
-        style="min-width: 0; padding: 0 16px"
+        rounded="0"
+        class="px-4 min-w-0"
         :disabled="deckStore.totalCardCount >= 50 && userRole === 0"
       >
-        <v-icon icon="i-mdi:plus" />
-      </v-btn>
-    </v-btn-toggle>
+        <UiIcon icon="i-mdi:plus" />
+      </UiBtn>
+    </UiBtnToggle>
   </div>
 </template>
 

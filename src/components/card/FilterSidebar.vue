@@ -1,111 +1,104 @@
 <template>
   <aside
     v-bind="$attrs"
-    class="d-flex flex-column flex-shrink-0"
+    class="flex flex-col shrink-0"
     :style="{ paddingTop: `${smAndUp ? headerOffsetHeight + 18 : 0}px` }"
   >
-    <v-sheet
-      :rounded="smAndUp ? '3md' : false"
-      class="d-flex flex-column"
-      :class="{
-        'glass-sheet': uiStore.backgroundImage && !transparent,
-        'fill-height': !containerHeight,
-      }"
-      :color="transparent ? 'transparent' : undefined"
+    <div
+      class="flex flex-col overflow-hidden"
+      :class="[
+        smAndUp ? 'rounded-3md' : '',
+        uiStore.backgroundImage && !transparent
+          ? 'glass-sheet'
+          : transparent
+            ? 'bg-transparent'
+            : 'bg-surface',
+        !containerHeight ? 'h-full' : '',
+      ]"
       :style="containerHeight ? { height: `${containerHeight}px` } : undefined"
     >
       <div
-        class="pa-4 ga-4 d-flex flex-column overflow-y-auto overflow-x-hidden themed-scrollbar fill-height"
+        class="p-4 gap-4 flex flex-col overflow-y-auto overflow-x-hidden themed-scrollbar h-full"
       >
-        <div class="d-flex justify-end">
-          <v-btn
+        <div class="flex justify-end">
+          <UiBtn
             size="small"
             variant="text"
             color="primary"
-            density="compact"
             prepend-icon="i-mdi:filter-remove"
             text="清空筛选"
-            @click="filterStore.resetFilters()"
             :disabled="props.disabled"
-          ></v-btn>
+            @click="filterStore.resetFilters()"
+          />
         </div>
-        <div class="d-flex ga-2 align-center">
-          <v-combobox
-            class="flex-grow-1 font-weight-light"
+        <div class="flex gap-1.5 items-end">
+          <UiCombobox
+            v-model="filterStore.keyword"
+            class="flex-1 font-light"
             :label="`关键字 (${filterStore.searchMode === 'fuzzy' ? '模糊搜索' : '精准搜索'})`"
             placeholder="卡号、卡名、效果"
             :items="allKeywords"
-            hide-details="auto"
-            v-model="filterStore.keyword"
-            variant="underlined"
+            creatable
             density="compact"
             :rules="KEYWORD_RULES"
             :disabled="props.disabled"
-            hide-no-data
-            :return-object="false"
-            :auto-select-first="false"
-            menu-icon=""
-            :menu-props="uiStore.menuProps"
+            :menu-class="uiStore.menuClass"
+            clearable
           >
-            <template v-slot:prepend-item>
-              <v-list-item :title="null" @click="openAddKeywordDialog">
-                <v-list-item-title class="text-green">
-                  新增关键字
-                  <v-icon icon="i-mdi:plus-circle" size="x-small" />
-                </v-list-item-title>
-              </v-list-item>
-              <v-divider></v-divider>
-            </template>
-
-            <template v-slot:item="{ props, item }">
-              <v-list-item v-bind="props" :title="null">
-                <v-list-item-title>{{ item.raw }}</v-list-item-title>
-                <template v-slot:append>
-                  <v-btn
-                    v-if="uiStore.customKeywords.includes(item.raw)"
-                    icon
-                    variant="text"
-                    size="x-small"
-                    color="error"
-                    @click.stop.prevent="removeKeyword(item.raw)"
-                  >
-                    <v-icon icon="i-mdi:delete" />
-                  </v-btn>
-                </template>
-              </v-list-item>
-            </template>
-
-            <template v-slot:append-inner>
-              <v-btn
-                icon
-                size="x-small"
-                variant="text"
-                class="mr-2"
-                @click="toggleSearchMode"
-                @mousedown.stop
-                @touchstart.stop
-                :color="
-                  filterStore.searchMode === 'fuzzy' ? 'orange-lighten-2' : 'light-blue-lighten-2'
-                "
-                :disabled="!filterStore.keyword || filterStore.keyword.length < 2"
-                v-tooltip:bottom="filterStore.searchMode === 'fuzzy' ? '模糊搜索' : '精准搜索'"
+            <template #prepend-item>
+              <button
+                type="button"
+                class="w-full flex items-center gap-1.5 px-3 py-2 text-sm text-green border-0 bg-transparent hover:bg-[rgba(var(--ui-on-surface),var(--ui-hover-opacity))] cursor-pointer"
+                @mousedown.prevent
+                @click="openAddKeywordDialog"
               >
-                <v-icon
-                  :icon="filterStore.searchMode === 'fuzzy' ? fuzzyIcon : preciseIcon"
-                  size="17"
-                />
-              </v-btn>
+                <span>新增关键字</span>
+                <UiIcon icon="i-mdi:plus-circle" size="x-small" />
+              </button>
+              <UiDivider />
             </template>
-          </v-combobox>
+
+            <template #item="{ item }">
+              <span class="truncate flex-1">{{ item.raw }}</span>
+              <UiBtn
+                v-if="uiStore.customKeywords.includes(item.raw)"
+                icon
+                variant="text"
+                size="x-small"
+                color="error"
+                @click.stop.prevent="removeKeyword(item.raw)"
+              >
+                <UiIcon icon="i-mdi:delete" :size="16" />
+              </UiBtn>
+            </template>
+          </UiCombobox>
+
+          <UiBtn
+            icon
+            size="small"
+            variant="text"
+            class="mb-0.5 shrink-0"
+            :color="
+              filterStore.searchMode === 'fuzzy' ? 'orange-lighten-2' : 'light-blue-lighten-2'
+            "
+            :disabled="!filterStore.keyword || filterStore.keyword.length < 2"
+            v-ui-tooltip:bottom="filterStore.searchMode === 'fuzzy' ? '模糊搜索' : '精准搜索'"
+            @click="toggleSearchMode"
+          >
+            <UiIcon
+              :icon="filterStore.searchMode === 'fuzzy' ? fuzzyIcon : preciseIcon"
+              :size="17"
+            />
+          </UiBtn>
         </div>
 
-        <div class="mt-n3 d-flex align-center">
+        <div class="-mt-2 flex items-center">
           <div class="native-chip-group">
             <button
               v-for="target in SEARCH_TARGET_OPTIONS"
               :key="target.value"
               type="button"
-              class="native-chip native-chip--small font-weight-regular"
+              class="native-chip native-chip--small font-normal"
               :class="{
                 'native-chip--selected text-primary': isSelected('searchTargets', target.value),
               }"
@@ -118,11 +111,11 @@
           </div>
         </div>
 
-        <div class="d-flex flex-column ga-2">
+        <div class="flex flex-col gap-2">
           <label class="native-switch" :class="{ 'native-switch--disabled': isSwitchDisabled }">
             <input
-              type="checkbox"
               v-model="filterStore.showUniqueCards"
+              type="checkbox"
               :disabled="isSwitchDisabled"
               class="native-switch__input"
             />
@@ -134,22 +127,22 @@
 
           <label class="native-switch" :class="{ 'native-switch--disabled': isSwitchDisabled }">
             <input
-              type="checkbox"
               v-model="filterStore.showTriggerSoul"
+              type="checkbox"
               :disabled="isSwitchDisabled"
               class="native-switch__input"
             />
             <span class="native-switch__track">
               <span class="native-switch__thumb" />
             </span>
-            <span class="native-switch__label d-flex align-center">
+            <span class="native-switch__label flex items-center">
               <span class="mr-1.5">魂标筛选</span>
               <img
                 :src="WsIcon"
                 width="15"
                 height="15"
                 :style="{
-                  filter: theme.global.name.value === 'dark' ? 'none' : 'invert(1)',
+                  filter: isDark ? 'none' : 'invert(1)',
                   opacity: 0.7,
                 }"
               />
@@ -157,17 +150,17 @@
           </label>
         </div>
 
-        <v-divider></v-divider>
+        <UiDivider />
 
         <!-- 种类 -->
         <div>
-          <div class="text-caption font-weight-light text-disabled mb-1">种类</div>
+          <div class="text-caption font-light text-disabled mb-1">种类</div>
           <div class="native-chip-group">
             <button
               v-for="type in CARD_TYPE_OPTIONS"
               :key="type.value"
               type="button"
-              class="native-chip font-weight-medium"
+              class="native-chip font-medium"
               :class="{
                 'native-chip--selected text-primary': isSelected('selectedCardTypes', type.value),
               }"
@@ -182,13 +175,13 @@
 
         <!-- 等级 -->
         <div>
-          <div class="text-caption font-weight-light text-disabled mb-1">等级</div>
+          <div class="text-caption font-light text-disabled mb-1">等级</div>
           <div class="native-chip-group">
             <button
               v-for="lvl in filterStore.levels"
               :key="lvl"
               type="button"
-              class="native-chip font-weight-medium"
+              class="native-chip font-medium"
               :class="{
                 'native-chip--selected text-primary': isSelected('selectedLevels', lvl),
               }"
@@ -203,13 +196,13 @@
 
         <!-- 费用 -->
         <div v-if="filterStore.costs?.length">
-          <div class="text-caption font-weight-light text-disabled mb-1">费用</div>
+          <div class="text-caption font-light text-disabled mb-1">费用</div>
           <div class="native-chip-group">
             <button
               v-for="c in filterStore.costs"
               :key="c"
               type="button"
-              class="native-chip font-weight-medium"
+              class="native-chip font-medium"
               :class="{
                 'native-chip--selected text-primary': isSelected('selectedCosts', c),
               }"
@@ -224,13 +217,13 @@
 
         <!-- 魂伤 -->
         <div v-if="filterStore.souls?.length">
-          <div class="text-caption font-weight-light text-disabled mb-1">魂伤</div>
+          <div class="text-caption font-light text-disabled mb-1">魂伤</div>
           <div class="native-chip-group">
             <button
               v-for="s in filterStore.souls"
               :key="s"
               type="button"
-              class="native-chip font-weight-medium"
+              class="native-chip font-medium"
               :class="{
                 'native-chip--selected text-primary': isSelected('selectedSoul', s),
               }"
@@ -245,7 +238,7 @@
 
         <!-- 颜色 -->
         <div>
-          <div class="text-caption font-weight-light text-disabled mb-1">颜色</div>
+          <div class="text-caption font-light text-disabled mb-1">颜色</div>
           <div class="native-chip-group">
             <button
               v-for="color in COLOR_OPTIONS"
@@ -264,9 +257,9 @@
 
         <!-- 战斗力 -->
         <div v-if="filterStore.powers?.length">
-          <div class="d-flex justify-space-between align-center mb-1">
-            <div class="d-flex align-center ga-1">
-              <span class="text-caption font-weight-light text-disabled">战斗力</span>
+          <div class="flex justify-between items-center mb-1">
+            <div class="flex items-center gap-1">
+              <span class="text-caption font-light text-disabled">战斗力</span>
               <button
                 type="button"
                 class="power-toggle-btn i-mdi:swap-horizontal"
@@ -278,13 +271,13 @@
             <button
               v-if="!isPowerRangeMode && filterStore.powers.length > 8"
               type="button"
-              class="toggle-expand-btn text-caption text-primary font-weight-medium"
+              class="toggle-expand-btn text-caption text-primary font-medium"
               @click="isPowerExpanded = !isPowerExpanded"
             >
               {{ isPowerExpanded ? '收起 ▴' : '展开全部▾' }}
             </button>
           </div>
-          <div v-if="isPowerRangeMode" class="d-flex align-center ga-2">
+          <div v-if="isPowerRangeMode" class="flex items-center gap-2">
             <template v-for="(limit, i) in powerLimits" :key="i">
               <span v-if="i" class="text-disabled">~</span>
               <input
@@ -303,7 +296,7 @@
               v-for="p in visiblePowers"
               :key="p"
               type="button"
-              class="native-chip native-chip--power font-weight-medium"
+              class="native-chip native-chip--power font-medium"
               :class="{
                 'native-chip--selected text-primary': isSelected('selectedPowers', p),
               }"
@@ -318,104 +311,98 @@
 
         <!-- 产品 -->
         <div>
-          <div class="text-caption font-weight-light text-disabled mb-1">产品</div>
-          <v-select
-            label="产品"
+          <div class="text-caption font-light text-disabled mb-1">产品</div>
+          <UiSelect
+            v-model="filterStore.selectedProductName"
+            placeholder="产品"
             :items="filterStore.productNames"
             item-title="title"
             item-value="value"
             hide-details
             clearable
-            v-model="filterStore.selectedProductName"
-            variant="outlined"
+            density="compact"
             rounded="pill"
-            :menu-props="uiStore.menuProps"
+            :menu-class="uiStore.menuClass"
             :disabled="props.disabled"
           >
-            <template v-slot:item="{ props, item }">
-              <v-list-item v-bind="props" :title="null">
-                <div class="d-flex align-center justify-space-between ga-2">
-                  <v-list-item-title style="white-space: normal">
-                    {{ item.raw.title }}
-                  </v-list-item-title>
-                  <span
-                    v-if="item.raw.category && PRODUCT_CATEGORIES[item.raw.category]"
-                    class="product-category-badge flex-shrink-0"
-                  >
-                    {{ PRODUCT_CATEGORIES[item.raw.category] }}
-                  </span>
-                </div>
-              </v-list-item>
+            <template #item="{ item }">
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="whitespace-normal">{{ item.raw.title }}</span>
+                <span
+                  v-if="item.raw.category && PRODUCT_CATEGORIES[item.raw.category]"
+                  class="product-category-badge shrink-0"
+                >
+                  {{ PRODUCT_CATEGORIES[item.raw.category] }}
+                </span>
+              </div>
             </template>
-          </v-select>
+          </UiSelect>
         </div>
 
         <!-- 稀有度 -->
         <div>
-          <div class="text-caption font-weight-light text-disabled mb-1">稀有度</div>
-          <v-select
-            label="稀有度"
+          <div class="text-caption font-light text-disabled mb-1">稀有度</div>
+          <UiSelect
+            v-model="filterStore.selectedRarities"
+            placeholder="稀有度"
             :items="filterStore.rarities"
             hide-details
             multiple
             chips
             clearable
-            v-model="filterStore.selectedRarities"
-            variant="outlined"
+            density="compact"
             rounded="pill"
-            :menu-props="uiStore.menuProps"
+            :menu-class="uiStore.menuClass"
             :disabled="props.disabled"
-          ></v-select>
+          />
         </div>
 
         <!-- 特征 -->
         <div>
-          <div class="text-caption font-weight-light text-disabled mb-1">特征</div>
-          <v-select
-            label="特征"
+          <div class="text-caption font-light text-disabled mb-1">特征</div>
+          <UiSelect
+            v-model="filterStore.selectedTraits"
+            placeholder="特征"
             :items="filterStore.traits"
             hide-details
             multiple
             chips
             clearable
-            v-model="filterStore.selectedTraits"
-            variant="outlined"
+            density="compact"
             rounded="pill"
-            :menu-props="uiStore.menuProps"
+            :menu-class="uiStore.menuClass"
             :disabled="props.disabled"
-          ></v-select>
+          />
         </div>
       </div>
-    </v-sheet>
+    </div>
 
-    <v-dialog v-model="addKeywordDialog" max-width="320">
-      <v-card class="rounded-2lg pa-2">
-        <v-card-title>新增关键字</v-card-title>
-        <v-card-text>
-          <v-text-field
+    <UiDialog v-model="addKeywordDialog" :max-width="320">
+      <UiCard rounded="2lg" class="p-2">
+        <div class="px-4 pt-3 pb-2 text-h6 font-semibold">新增关键字</div>
+        <div class="px-4 py-2">
+          <UiInput
             v-model="newKeyword"
             label="关键字"
             :counter="10"
             :rules="NEW_KEYWORD_RULES"
-            @keydown.enter="saveNewKeyword"
             autofocus
-            variant="underlined"
-          ></v-text-field>
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn color="grey" variant="text" @click="addKeywordDialog = false">取消</v-btn>
-          <v-btn color="primary" variant="tonal" @click="saveNewKeyword">保存</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+            @keydown.enter="saveNewKeyword"
+          />
+        </div>
+        <div class="flex justify-end gap-2 px-4 py-2">
+          <UiBtn color="grey" variant="text" @click="addKeywordDialog = false">取消</UiBtn>
+          <UiBtn color="primary" variant="tonal" @click="saveNewKeyword">保存</UiBtn>
+        </div>
+      </UiCard>
+    </UiDialog>
   </aside>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
-import { useDisplay } from 'vuetify'
-import { useTheme } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
+import { useTheme } from '@/composables/useTheme'
 import { useUIStore } from '@/stores/ui'
 import { useFilterStore } from '@/stores/filter'
 import { useGlobalSearchStore } from '@/stores/globalSearch'
@@ -450,7 +437,7 @@ const props = defineProps({
 
 const { smAndUp } = useDisplay()
 const uiStore = useUIStore()
-const theme = useTheme()
+const { isDark } = useTheme()
 
 const KEYWORD_RULES = Object.freeze([(v) => !v || v.length >= 2 || '关键字至少输入2个字符'])
 const NEW_KEYWORD_RULES = Object.freeze([
@@ -607,10 +594,10 @@ const toggleSearchMode = () => {
   width: 58px;
   height: 28px;
   padding: 0 8px 0 6px;
-  border: 1.5px solid rgba(var(--v-theme-on-surface), 0.2);
+  border: 1.5px solid rgba(var(--ui-on-surface), 0.2);
   border-radius: 9999px;
   background: transparent;
-  color: rgba(var(--v-theme-on-surface), 0.7);
+  color: rgba(var(--ui-on-surface), 0.7);
   font-size: 13px;
   line-height: 1;
   user-select: none;
@@ -635,7 +622,7 @@ const toggleSearchMode = () => {
 }
 
 .color-pill:hover:not([aria-pressed='true']) {
-  border-color: rgba(var(--v-theme-on-surface), 0.45);
+  border-color: rgba(var(--ui-on-surface), 0.45);
 }
 
 .color-pill:hover:not([aria-pressed='true']):not(:active)::before {
@@ -652,7 +639,7 @@ const toggleSearchMode = () => {
 
 .color-pill[aria-pressed='true'] {
   border-color: var(--pill-border);
-  color: rgb(var(--v-theme-on-surface));
+  color: rgb(var(--ui-on-surface));
   font-weight: 500;
 }
 
@@ -672,13 +659,13 @@ const toggleSearchMode = () => {
 
 .power-toggle-btn {
   font-size: 14px;
-  color: rgba(var(--v-theme-on-surface), 0.5);
+  color: rgba(var(--ui-on-surface), 0.5);
   cursor: pointer;
   transition: color 0.2s ease;
 }
 
 .power-toggle-btn:hover:not(:disabled) {
-  color: rgb(var(--v-theme-primary));
+  color: rgb(var(--ui-primary));
 }
 
 .power-toggle-btn:disabled,
@@ -692,7 +679,7 @@ const toggleSearchMode = () => {
   min-width: 0;
   height: 28px;
   padding: 0 10px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.2);
+  border: 1px solid rgba(var(--ui-on-surface), 0.2);
   border-radius: 9999px;
   color: inherit;
   font-size: 13px;
@@ -701,7 +688,7 @@ const toggleSearchMode = () => {
 }
 
 .power-range-input::placeholder {
-  color: rgba(var(--v-theme-on-surface), 0.38);
+  color: rgba(var(--ui-on-surface), 0.38);
 }
 
 .power-grid {
@@ -765,7 +752,7 @@ const toggleSearchMode = () => {
   width: 36px;
   height: 20px;
   border-radius: 9999px;
-  background-color: rgba(var(--v-theme-on-surface), 0.24);
+  background-color: rgba(var(--ui-on-surface), 0.24);
   transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
 }
@@ -776,7 +763,7 @@ const toggleSearchMode = () => {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background-color: rgb(var(--v-theme-surface));
+  background-color: rgb(var(--ui-surface));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transition:
     transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
@@ -784,7 +771,7 @@ const toggleSearchMode = () => {
 }
 
 .native-switch__input:checked + .native-switch__track {
-  background-color: rgb(var(--v-theme-primary));
+  background-color: rgb(var(--ui-primary));
 }
 
 .native-switch__input:checked + .native-switch__track .native-switch__thumb {
@@ -793,12 +780,12 @@ const toggleSearchMode = () => {
 }
 
 .native-switch__input:focus-visible + .native-switch__track {
-  outline: 2px solid rgb(var(--v-theme-primary));
+  outline: 2px solid rgb(var(--ui-primary));
   outline-offset: 2px;
 }
 
 .native-switch__label {
-  color: rgba(var(--v-theme-on-surface), 0.87);
+  color: rgba(var(--ui-on-surface), 0.87);
   line-height: 1;
 }
 
@@ -811,7 +798,7 @@ const toggleSearchMode = () => {
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
-  background-color: rgb(var(--v-theme-primary));
+  background-color: rgb(var(--ui-primary));
   color: rgb(var(--v-theme-on-primary));
 }
 </style>

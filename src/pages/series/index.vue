@@ -1,5 +1,5 @@
 <template>
-  <v-container fluid class="h-100 pa-0">
+  <div class="h-full p-0">
     <FloatingSearchBar />
     <VirtualGrid
       ref="virtualGridRef"
@@ -7,40 +7,37 @@
       item-key="id"
       :resolve-grid="resolveSeriesGrid"
       :estimate-row-height="estimateSeriesRowHeight"
-      :content-class="['v-container pt-0', !smAndUp && 'px-10']"
-      item-class="d-flex justify-center w-100"
-      class="h-100 themed-scrollbar py-4"
+      :content-class="['mx-auto max-w-[1280px] px-4 pt-0', !smAndUp && 'px-10']"
+      item-class="flex justify-center w-full"
+      class="h-full themed-scrollbar py-4"
       :style="{ '--sb-margin-top': '27px' }"
     >
       <template #before>
-        <v-container class="py-0" :class="{ 'mt-3': smAndUp }">
-          <v-sheet
+        <div class="mx-auto max-w-[1280px] px-4 py-0" :class="{ 'mt-3': smAndUp }">
+          <div
             v-if="recentlyViewed.length > 0"
-            :color="!hasBackgroundImage ? undefined : 'transparent'"
-            rounded="xl"
-            elevation="2"
-            :class="{
-              'glass-card': hasBackgroundImage,
-              'pt-2 mb-2': !smAndDown,
-              'py-1.5 pr-2 pl-2 mx-1': smAndDown,
-            }"
+            class="rounded-xl elevation-2"
+            :class="[
+              hasBackgroundImage ? 'glass-card bg-transparent' : 'bg-surface',
+              !smAndDown ? 'pt-2 mb-2' : 'py-1.5 pr-2 pl-2 mx-1',
+            ]"
           >
-            <div :class="smAndDown ? 'd-flex align-center overflow-hidden' : ''">
+            <div :class="smAndDown ? 'flex items-center overflow-hidden' : ''">
               <div
                 :class="[
                   smAndDown
-                    ? 'd-flex flex-column align-center justify-center pr-1 pl-0.5 py-1'
-                    : 'd-flex align-center pl-2',
+                    ? 'flex flex-col items-center justify-center pr-1 pl-0.5 py-1'
+                    : 'flex items-center pl-2',
                 ]"
               >
-                <v-icon
+                <UiIcon
                   class="text-medium-emphasis"
                   :class="smAndDown ? 'mb-1' : 'mr-2'"
                   icon="i-mdi:history"
                   :size="smAndDown ? 'x-small' : 'small'"
                 />
                 <div
-                  class="text-medium-emphasis font-weight-bold"
+                  class="text-medium-emphasis font-bold"
                   :class="smAndDown ? 'text-caption' : 'text-subtitle-2'"
                   :style="
                     smAndDown
@@ -57,47 +54,47 @@
                 </div>
               </div>
 
-              <v-slide-group
-                class="pa-2 flex-grow-1"
-                :class="{ 'py-0 pl-1': smAndDown }"
-                :show-arrows="!smAndDown"
+              <div
+                class="flex items-center flex-1 min-w-0 overflow-x-auto scroll-smooth snap-x themed-scrollbar"
+                :class="smAndDown ? 'py-0 pl-1 gap-2' : 'p-2 gap-3'"
               >
-                <v-slide-group-item v-for="item in recentlyViewed" :key="item.id">
-                  <div
-                    :class="smAndDown ? 'my-1 mx-2' : 'ma-2'"
-                    :style="{ width: smAndDown ? '95px' : '150px' }"
-                  >
-                    <SeriesCard :series-name="item.name" :series-data="item" :is-compact="true" />
-                  </div>
-                </v-slide-group-item>
-              </v-slide-group>
+                <div
+                  v-for="item in recentlyViewed"
+                  :key="item.id"
+                  class="shrink-0 snap-start"
+                  :class="smAndDown ? 'my-1' : 'my-1'"
+                  :style="{ width: smAndDown ? '95px' : '150px' }"
+                >
+                  <SeriesCard :series-name="item.name" :series-data="item" :is-compact="true" />
+                </div>
+              </div>
             </div>
-          </v-sheet>
-        </v-container>
+          </div>
+        </div>
 
-        <v-container class="py-0" :class="{ 'px-10': !smAndUp }">
-          <div class="d-flex flex-column flex-sm-row align-center mt-4 mb-4">
+        <div class="mx-auto max-w-[1280px] px-4 py-0" :class="{ 'px-10': !smAndUp }">
+          <div class="flex flex-col sm:flex-row items-center mt-4 mb-4">
             <InsetTabs
               v-model="selectedGameType"
               :options="GAME_TYPE_OPTIONS"
               :color="selectedGameColor"
-              class="mb-4 mb-sm-0"
+              class="mb-4 sm:mb-0"
             >
               <template #tab-item="{ option }">
-                <span class="font-weight-bold">{{ option.title }}</span>
+                <span class="font-bold">{{ option.title }}</span>
               </template>
             </InsetTabs>
 
-            <div class="flex-grow-1 d-flex justify-end w-100 w-sm-auto">
-              <v-btn
+            <div class="flex-1 flex justify-end w-full sm:w-auto">
+              <UiBtn
                 v-for="field in SORT_FIELDS"
                 :key="field.value"
-                density="compact"
-                class="rounded-pill px-4 mx-1"
-                :ripple="false"
+                size="small"
+                rounded="pill"
+                class="px-4 mx-1"
                 @click="toggleSort(field.value)"
               >
-                <v-icon
+                <UiIcon
                   v-if="seriesSortBy === field.value"
                   size="large"
                   :icon="
@@ -105,10 +102,10 @@
                   "
                 />
                 {{ field.label }}
-              </v-btn>
+              </UiBtn>
             </div>
           </div>
-        </v-container>
+        </div>
       </template>
 
       <template #default="{ item }">
@@ -117,12 +114,12 @@
     </VirtualGrid>
 
     <BackToTopButton :scroll-container="scrollContainer" />
-  </v-container>
+  </div>
 </template>
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
 import { storeToRefs } from 'pinia'

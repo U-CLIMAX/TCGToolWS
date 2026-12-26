@@ -1,9 +1,9 @@
 <template>
-  <v-container fluid class="h-100 pa-0 overflow-hidden" style="position: relative">
+  <div class="h-full p-0 overflow-hidden relative">
     <FloatingCardClickModeToggle v-if="!smAndUp" />
 
-    <div v-if="!filterStore.isLoading" class="d-flex flex-column h-100">
-      <div ref="headerRef" class="overlay-header px-4 pa-1" :class="smAndUp ? 'mt-4' : 'mt-0'">
+    <div v-if="!filterStore.isLoading" class="flex flex-col h-full">
+      <div ref="headerRef" class="overlay-header px-4 p-1" :class="smAndUp ? 'mt-4' : 'mt-0'">
         <div class="overlay-header-content">
           <div
             :class="{
@@ -12,55 +12,55 @@
               'header-left': smAndUp,
             }"
           >
-            <v-btn
+            <UiBtn
               v-if="smAndUp"
               :icon="filterIcon"
               variant="text"
-              density="compact"
+              size="small"
+              v-ui-tooltip:bottom="{
+                text: isFilterOpen ? '关闭筛选' : '开启筛选',
+                disabled: isTouch,
+              }"
               @click="isFilterOpen = !isFilterOpen"
-              v-tooltip:bottom="{ text: isFilterOpen ? '关闭筛选' : '开启筛选', disabled: isTouch }"
-            ></v-btn>
+            />
           </div>
 
-          <div class="header-center d-flex align-center">
-            <v-btn
+          <div class="header-center flex items-center">
+            <UiBtn
               icon="i-mdi:arrow-left"
               variant="text"
-              density="compact"
+              size="small"
               :to="{ name: 'SeriesCardTable' }"
-              class="flex-shrink-0"
-            ></v-btn>
-            <h1
-              class="text-h6 text-sm-h5 text-truncate text-center px-2 flex-grow-1"
-              style="min-width: 0"
-            >
+              class="shrink-0"
+            />
+            <h1 class="text-h6 sm:text-h5 truncate text-center px-2 flex-1 min-w-0">
               {{ seriesName.replace('[cn]', '') }}
             </h1>
-            <v-chip
+            <UiChip
               :size="smAndUp ? 'default' : 'x-small'"
               prepend-icon="i-mdi:cards-diamond-outline"
-              class="counter-chip font-weight-bold flex-shrink-0"
+              class="counter-chip font-bold shrink-0"
             >
               {{ filterStore.filteredCards.length }}
-            </v-chip>
+            </UiChip>
             <OfflineDownloadButton
               v-if="IS_TAURI_BUILD"
               :series-id="seriesId"
               :cards="filterStore.allCards"
             />
-            <v-fade-transition>
-              <div v-if="priceStore.isLoading" class="ml-2 d-flex align-center flex-shrink-0">
-                <v-progress-circular
+            <Transition name="ui-fade">
+              <div v-if="priceStore.isLoading" class="ml-2 flex items-center shrink-0">
+                <UiProgressCircular
                   indeterminate
                   :size="smAndUp ? 18 : 14"
                   :width="2"
                   color="primary"
-                ></v-progress-circular>
+                />
                 <span v-if="smAndUp" class="text-caption ml-1 text-medium-emphasis">
                   价格加载中
                 </span>
               </div>
-            </v-fade-transition>
+            </Transition>
           </div>
 
           <div
@@ -70,50 +70,47 @@
               'header-right': smAndUp,
             }"
           >
-            <v-btn
+            <UiBtn
               v-if="smAndUp"
               :icon="isTableModeActive ? 'i-mdi:grid' : 'i-mdi:grid-large'"
               variant="text"
-              density="compact"
-              @click="isTableModeActive = !isTableModeActive"
-              v-tooltip:bottom="{
+              size="small"
+              v-ui-tooltip:bottom="{
                 text: isTableModeActive ? '切换预设模式' : '切换紧凑模式',
                 disabled: isTouch,
               }"
-            ></v-btn>
-            <v-badge
+              @click="isTableModeActive = !isTableModeActive"
+            />
+            <UiBadge
               v-if="smAndUp"
               :content="deckStore.totalCardCount"
               :model-value="deckStore.totalCardCount > 0"
               color="primary"
-              offset-x="3"
-              offset-y="3"
+              :offset-x="3"
+              :offset-y="3"
             >
-              <v-btn
+              <UiBtn
                 :icon="isCardDeckOpen ? 'i-mdi:cards' : 'i-mdi:cards-outline'"
                 variant="text"
-                density="compact"
-                @click="isCardDeckOpen = !isCardDeckOpen"
-                v-tooltip:bottom="{
+                size="small"
+                v-ui-tooltip:bottom="{
                   text: isCardDeckOpen ? '隐藏卡组' : '检视卡组',
                   disabled: isTouch,
                 }"
-              ></v-btn>
-            </v-badge>
+                @click="isCardDeckOpen = !isCardDeckOpen"
+              />
+            </UiBadge>
           </div>
         </div>
       </div>
 
-      <div class="d-flex flex-row overflow-hidden fill-height" style="position: relative">
+      <div class="flex flex-row overflow-hidden flex-1 min-h-0 relative">
         <template v-if="smAndUp">
           <div
             class="sidebar-container left-sidebar"
             :class="{ 'left-sidebar-open': isFilterOpen }"
           >
-            <FilterSidebar
-              class="fill-height pl-4 pb-4"
-              :header-offset-height="headerOffsetHeight"
-            />
+            <FilterSidebar class="h-full pl-4 pb-4" :header-offset-height="headerOffsetHeight" />
           </div>
         </template>
 
@@ -123,7 +120,7 @@
           :header-offset-height="headerOffsetHeight"
           :is-table-mode-active="isTableModeActive"
           :is-external-modal-visible="isDeckModalVisible"
-          class="flex-grow-1 themed-scrollbar px-4"
+          class="flex-1 themed-scrollbar px-4"
           :style="{ '--sb-margin-top': `${headerOffsetHeight + 20}px` }"
         />
         <template v-if="smAndUp">
@@ -133,7 +130,7 @@
           >
             <DeckSidebar
               v-model:is-modal-visible="isDeckModalVisible"
-              class="fill-height pr-4 pb-4"
+              class="h-full pr-4 pb-4"
               :header-offset-height="headerOffsetHeight"
             />
           </div>
@@ -141,36 +138,36 @@
       </div>
 
       <!-- Mobile FABs for Bottom Sheet -->
-      <div v-if="!smAndUp" style="height: 0px; overflow-y: hidden">
-        <div class="fab-bottom-left-container d-flex ga-3">
-          <v-btn
+      <div v-if="!smAndUp" class="h-0 overflow-hidden">
+        <div class="fab-bottom-left-container flex gap-3">
+          <UiBtn
             icon="i-mdi:filter"
             size="default"
             color="primary"
-            class="opacity-90"
+            class="opacity-90 elevation-4"
             @click="sheetContent = 'filter'"
-          ></v-btn>
+          />
 
-          <v-badge
+          <UiBadge
             :content="deckStore.totalCardCount"
             :model-value="deckStore.totalCardCount > 0"
-            color="on-background"
-            offset-x="8"
-            offset-y="8"
+            color="on-surface"
+            :offset-x="4"
+            :offset-y="4"
             class="opacity-90"
           >
-            <v-btn
+            <UiBtn
               icon="i-mdi:cards"
               size="default"
               color="primary"
-              class="opacity-90"
+              class="opacity-90 elevation-4"
               @click="sheetContent = 'deck'"
-            ></v-btn>
-          </v-badge>
+            />
+          </UiBadge>
         </div>
       </div>
 
-      <!-- Bottom Sheet for Mobile  -->
+      <!-- Bottom Sheet for Mobile -->
       <DraggableBottomSheet v-model:content="sheetContent">
         <template #header="{ content }">
           <span class="text-h6">{{ content === 'filter' ? '筛选' : '卡组' }}</span>
@@ -192,7 +189,7 @@
         </template>
       </DraggableBottomSheet>
     </div>
-  </v-container>
+  </div>
 </template>
 
 <script setup>
@@ -206,7 +203,7 @@ import {
   defineAsyncComponent,
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
 import { storeToRefs } from 'pinia'

@@ -59,23 +59,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 
-const DEFAULT_SWATCHES = [
-  '#000000',
-  '#1C1D25',
-  '#212121',
-  '#424242',
-  '#FFFFFF',
-  '#F5F5F5',
-  '#E85A6A',
-  '#2196F3',
-  '#4CAF50',
-  '#FFC107',
-  '#9C27B0',
-  '#000000CC',
-  '#FFFFFFCC',
-  '#00000000',
-]
-
 const props = defineProps({
   modelValue: {
     type: String,
@@ -87,7 +70,22 @@ const props = defineProps({
   },
   swatches: {
     type: Array,
-    default: () => DEFAULT_SWATCHES,
+    default: () => [
+      '#000000',
+      '#1C1D25',
+      '#212121',
+      '#424242',
+      '#FFFFFF',
+      '#F5F5F5',
+      '#E85A6A',
+      '#2196F3',
+      '#4CAF50',
+      '#FFC107',
+      '#9C27B0',
+      '#000000CC',
+      '#FFFFFFCC',
+      '#00000000',
+    ],
   },
 })
 

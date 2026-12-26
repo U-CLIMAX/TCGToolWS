@@ -1,13 +1,13 @@
 <template>
   <div
     class="linked-card rounded-lg"
-    @click="handleCardClick"
-    v-tooltip:top-center="{
+    v-ui-tooltip:top-center="{
       text: card.name,
       disabled: isTouch,
     }"
+    @click="handleCardClick"
   >
-    <div style="position: relative">
+    <div class="relative">
       <div
         v-if="card.rarity"
         :class="['rarity-label', { 'rarity-label--high': !card.isLowestRarity }]"
@@ -16,9 +16,9 @@
       </div>
       <CardImage :card="card" rounded="lg" class="preload-img" />
     </div>
-    <div class="py-1 px-2" style="width: 100%">
-      <div class="text-caption text-grey text-truncate">{{ card.id }}</div>
-      <div class="text-subtitle-2 font-weight-bold text-truncate" style="height: 24px">
+    <div class="py-1 px-2 w-full">
+      <div class="text-caption text-grey truncate">{{ card.id }}</div>
+      <div class="text-subtitle-2 font-bold truncate h-6">
         <span>{{ card.name }}</span>
       </div>
     </div>
@@ -47,7 +47,7 @@ const handleCardClick = () => {
 <style scoped>
 .linked-card {
   cursor: pointer;
-  background-color: rgba(var(--v-theme-on-surface), var(--v-activated-opacity, 0.12));
+  background-color: rgba(var(--ui-on-surface), var(--ui-activated-opacity, 0.12));
   overflow: hidden;
   transition:
     transform 0.2s ease-in-out,
@@ -56,7 +56,7 @@ const handleCardClick = () => {
 
 .linked-card:hover {
   transform: translateY(-4px);
-  background-color: rgba(var(--v-theme-on-surface), 0.18);
+  background-color: rgba(var(--ui-on-surface), 0.18);
 }
 
 .rarity-label {
@@ -69,7 +69,7 @@ const handleCardClick = () => {
   font-weight: bold;
   z-index: 2;
   color: white;
-  background-color: rgba(var(--v-theme-primary), 0.85);
+  background-color: rgba(var(--ui-primary), 0.85);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }

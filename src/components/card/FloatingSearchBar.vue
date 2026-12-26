@@ -1,7 +1,7 @@
 <template>
-  <v-fade-transition>
-    <div v-if="isExpanded" class="overlay" @click="collapse"></div>
-  </v-fade-transition>
+  <Transition name="ui-fade">
+    <div v-if="isExpanded" class="overlay" @click="collapse" />
+  </Transition>
   <div
     v-bind="$attrs"
     ref="draggableContainer"
@@ -9,33 +9,32 @@
     :style="containerStyle"
     @touchstart="startDrag"
   >
-    <div :class="['search-wrapper', { 'is-expanded': isExpanded }]" v-click-outside="collapse">
-      <v-text-field
+    <div ref="searchWrapperRef" :class="['search-wrapper', { 'is-expanded': isExpanded }]">
+      <input
         ref="inputRef"
         v-model="uiStore.seriesSearchTerm"
-        class="search-input"
+        type="text"
+        class="search-input bg-transparent border-0 outline-none text-sm text-high-emphasis placeholder:text-disabled"
         placeholder="系列名称、番号"
-        variant="plain"
-        density="compact"
-        hide-details
-        single-line
         @keydown.enter="collapse"
+        @keydown.escape="collapse"
       />
-      <v-btn class="search-button" icon variant="text" @mousedown="startDrag" @click="handleTap">
-        <v-icon icon="i-mdi:magnify" />
-      </v-btn>
+      <UiBtn class="search-button" icon variant="text" @mousedown="startDrag" @click="handleTap">
+        <UiIcon icon="i-mdi:magnify" />
+      </UiBtn>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, nextTick, computed, onMounted, onUnmounted } from 'vue'
+import { ref, nextTick, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useUIStore } from '@/stores/ui'
 
 const uiStore = useUIStore()
 
 const isExpanded = ref(false)
 const inputRef = ref(null)
+const searchWrapperRef = ref(null)
 
 const draggableContainer = ref(null)
 const position = ref({ x: 10, y: window.innerHeight * 0.13 })
@@ -56,7 +55,23 @@ onMounted(() => {
   }
 })
 
+const onPointerDownOutside = (event) => {
+  if (isExpanded.value && !searchWrapperRef.value?.contains(event.target)) {
+    collapse()
+  }
+}
+
+// Bind outside-click listener only while search bar is expanded
+watch(isExpanded, (open) => {
+  if (open) {
+    document.addEventListener('pointerdown', onPointerDownOutside, true)
+  } else {
+    document.removeEventListener('pointerdown', onPointerDownOutside, true)
+  }
+})
+
 onUnmounted(() => {
+  document.removeEventListener('pointerdown', onPointerDownOutside, true)
   window.removeEventListener('mousemove', drag)
   window.removeEventListener('mouseup', stopDrag)
   window.removeEventListener('touchmove', drag)
@@ -243,9 +258,5 @@ const handleTap = () => {
 
 .search-wrapper.is-expanded .search-button {
   color: var(--search-btn-icon-expanded) !important;
-}
-
-.search-input :deep(.v-field__input) {
-  padding-top: 0 !important;
 }
 </style>

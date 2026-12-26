@@ -1,13 +1,10 @@
 <template>
   <RouterLink
     :to="{ name: 'SeriesDetail', params: { seriesId: seriesData.id } }"
-    class="series-card d-flex flex-column flex-grow-1 overflow-visible"
+    class="series-card flex flex-col flex-1 overflow-visible"
     :class="[{ compact: isCompact }]"
   >
-    <div
-      class="image-wrapper position-relative"
-      :class="isCompact ? 'mb-1 rounded-2lg' : 'mb-2 rounded-xl'"
-    >
+    <div class="image-wrapper relative" :class="isCompact ? 'mb-1 rounded-2lg' : 'mb-2 rounded-xl'">
       <CardImage
         :src="seriesIconUrl"
         :blur="IS_TAURI_BUILD ? '' : `/series-icons/blur/${encodeURIComponent(seriesData.id)}.webp`"
@@ -17,10 +14,10 @@
       />
 
       <!-- Compact 模式下 Hover 時顯示的資訊覆蓋層 -->
-      <div v-if="isCompact" class="hover-overlay rounded-2lg d-flex align-end">
-        <div class="pa-2 w-100">
-          <div class="text-caption text-white text-truncate mb-1">
-            <v-icon size="x-small" class="mr-1" icon="i-mdi:layers-outline" />
+      <div v-if="isCompact" class="hover-overlay rounded-2lg flex items-end">
+        <div class="p-2 w-full">
+          <div class="text-caption text-white truncate mb-1">
+            <UiIcon size="x-small" class="mr-1" icon="i-mdi:layers-outline" />
             {{ seriesData.prefixes.map((p) => p.replace('[cn]', '')).join(', ') }}
           </div>
           <div class="text-caption text-white">
@@ -33,30 +30,27 @@
     <!-- pill-content -->
     <div
       v-if="!isCompact"
-      class="pill-content d-flex flex-column px-6 py-1 mt-auto rounded-pill border"
+      class="pill-content flex flex-col px-6 py-1 mt-auto rounded-pill ui-border"
       :class="{ 'glass-card': hasBackgroundImage, 'bg-surface': !hasBackgroundImage }"
     >
-      <div class="pill-sub-content d-flex align-center mb-1">
-        <div
-          class="d-flex align-center flex-grow-1 text-medium-emphasis overflow-hidden"
-          style="min-width: 0"
-        >
-          <v-icon size="x-small" class="mr-1 flex-shrink-0" icon="i-mdi:layers-outline" />
-          <div class="text-truncate pr-px font-DINCond font-weight-regular">
+      <div class="pill-sub-content flex items-center mb-1">
+        <div class="flex items-center flex-1 text-medium-emphasis overflow-hidden min-w-0">
+          <UiIcon size="x-small" class="mr-1 shrink-0" icon="i-mdi:layers-outline" />
+          <div class="truncate pr-px font-DINCond font-normal">
             {{ seriesData.prefixes.map((p) => p.replace('[cn]', '')).join(', ') }}
           </div>
         </div>
-        <div class="text-medium-emphasis ml-2 flex-shrink-0 font-DINCond font-weight-regular">
+        <div class="text-medium-emphasis ml-2 shrink-0 font-DINCond font-normal">
           {{ seriesData.latestReleaseDate }}
         </div>
       </div>
-      <div class="text-truncate font-weight-medium text-subtitle-2">
+      <div class="truncate font-medium text-subtitle-2">
         {{ seriesName }}
       </div>
     </div>
 
     <!-- Compact 模式下的簡易名稱 -->
-    <div v-else class="text-truncate font-weight-medium text-caption text-center px-0.5">
+    <div v-else class="truncate font-medium text-caption text-center px-0.5">
       {{ seriesName }}
     </div>
   </RouterLink>

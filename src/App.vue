@@ -1,7 +1,7 @@
 <template>
   <div
     id="app"
-    class="app-background min-h-dvh flex flex-col text-high-emphasis"
+    class="app-background h-dvh overflow-hidden flex flex-col text-high-emphasis"
     :style="[
       appStyle,
       {
@@ -958,7 +958,7 @@ watch(
 }
 
 .app-main {
-  height: 100dvh;
+  height: 100%;
   box-sizing: border-box;
   overflow-y: auto;
 }

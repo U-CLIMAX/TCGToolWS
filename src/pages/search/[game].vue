@@ -1,7 +1,7 @@
 <template>
-  <v-container fluid class="h-100 pa-0 overflow-hidden">
-    <div class="d-flex flex-column h-100">
-      <div ref="headerRef" class="overlay-header pl-4 pr-4 pa-1" :class="smAndUp ? 'mt-4' : 'mt-0'">
+  <div class="h-full p-0 overflow-hidden relative">
+    <div class="flex flex-col h-full">
+      <div ref="headerRef" class="overlay-header px-4 p-1" :class="smAndUp ? 'mt-4' : 'mt-0'">
         <div class="overlay-header-content">
           <div
             :class="{
@@ -10,49 +10,50 @@
               'header-left': smAndUp,
             }"
           >
-            <v-btn
+            <UiBtn
               v-if="smAndUp"
               :icon="searchIcon"
-              density="compact"
+              size="small"
               variant="text"
-              @click="isFilterOpen = !isFilterOpen"
               :disabled="globalSearchStore.isLoading"
-              v-tooltip:bottom="{ text: isFilterOpen ? '关闭搜索' : '开启搜索', disabled: isTouch }"
-            ></v-btn>
-            <v-btn
+              v-ui-tooltip:bottom="{
+                text: isFilterOpen ? '关闭搜索' : '开启搜索',
+                disabled: isTouch,
+              }"
+              @click="isFilterOpen = !isFilterOpen"
+            />
+            <UiBtn
               v-if="smAndUp"
               icon="i-mdi:camera-outline"
-              density="compact"
+              size="small"
               variant="text"
-              @click="isScannerOpen = true"
               :disabled="globalSearchStore.isLoading"
-              v-tooltip:bottom="{ text: '扫卡识别', disabled: isTouch }"
-            ></v-btn>
+              v-ui-tooltip:bottom="{ text: '扫卡识别', disabled: isTouch }"
+              @click="isScannerOpen = true"
+            />
           </div>
 
-          <div class="header-center d-flex align-center">
+          <div class="header-center flex items-center">
             <h1
-              class="text-h6 text-sm-h5 text-truncate text-center px-2 flex-grow-1 font-weight-bold"
+              class="text-h6 sm:text-h5 truncate text-center px-2 flex-1 font-bold min-w-0"
               :class="gameColorClass"
-              style="min-width: 0"
             >
               {{ game.toUpperCase() }} 搜索结果
             </h1>
-            <v-chip
+            <UiChip
               prepend-icon="i-mdi:cards-diamond-outline"
-              class="counter-chip font-weight-bold flex-shrink-0"
+              class="counter-chip font-bold shrink-0"
               :color="isChipShowWarning ? 'warning' : undefined"
               :style="{ cursor: isChipShowWarning ? 'help' : undefined }"
               :disabled="globalSearchStore.isLoading"
               :size="smAndUp ? 'default' : 'x-small'"
+              v-ui-tooltip:bottom="{
+                text: '结果超过阈值，请尝试增加条件',
+                disabled: !isChipShowWarning,
+              }"
             >
-              <template v-if="isChipShowWarning">
-                <v-tooltip activator="parent" location="bottom">
-                  结果超过阈值，请尝试增加条件
-                </v-tooltip>
-              </template>
               {{ chipContent }}
-            </v-chip>
+            </UiChip>
           </div>
 
           <div
@@ -62,30 +63,30 @@
               'header-right': smAndUp,
             }"
           >
-            <v-btn
+            <UiBtn
               v-if="smAndUp"
               :icon="isTableModeActive ? 'i-mdi:grid' : 'i-mdi:grid-large'"
-              density="compact"
+              size="small"
               variant="text"
-              @click="isTableModeActive = !isTableModeActive"
               :disabled="globalSearchStore.isLoading"
-              v-tooltip:bottom="{
+              v-ui-tooltip:bottom="{
                 text: isTableModeActive ? '切换预设模式' : '切换紧凑模式',
                 disabled: isTouch,
               }"
-            ></v-btn>
+              @click="isTableModeActive = !isTableModeActive"
+            />
           </div>
         </div>
       </div>
 
-      <div class="d-flex flex-row overflow-hidden fill-height" style="position: relative">
+      <div class="flex flex-row overflow-hidden flex-1 min-h-0 relative">
         <template v-if="smAndUp">
           <div
             class="sidebar-container left-sidebar"
             :class="{ 'left-sidebar-open': isFilterOpen }"
           >
             <FilterSidebar
-              class="fill-height pl-4 pb-4"
+              class="h-full pl-4 pb-4"
               :header-offset-height="headerOffsetHeight"
               :global-filter="true"
               :disabled="globalSearchStore.isLoading"
@@ -93,14 +94,14 @@
           </div>
         </template>
 
-        <v-container
+        <div
           v-if="displayEmptySearchMessage"
-          class="d-flex align-center justify-center text-grey h-100 w-100"
+          class="flex items-center justify-center text-grey h-full w-full p-4"
         >
           <div class="rwd-text-wapper" :class="{ glass_wapper: hasBackgroundImage }">
             <h1 class="rwd-text">{{ currentEmptyText }}</h1>
           </div>
-        </v-container>
+        </div>
 
         <CardInfiniteScrollList
           v-else-if="!globalSearchStore.isLoading"
@@ -110,30 +111,30 @@
           :is-table-mode-active="isTableModeActive"
           :empty-text="currentEmptyText"
           key="global-search-list"
-          class="flex-grow-1 themed-scrollbar pl-4 pr-4"
+          class="flex-1 themed-scrollbar px-4"
           :style="{ '--sb-margin-top': `${headerOffsetHeight + 20}px` }"
         />
       </div>
 
       <!-- Mobile FABs for Bottom Sheet -->
-      <div v-if="!smAndUp" style="height: 0px; overflow-y: hidden">
-        <div class="fab-bottom-left-container d-flex ga-3">
-          <v-btn
+      <div v-if="!smAndUp" class="h-0 overflow-hidden">
+        <div class="fab-bottom-left-container flex gap-3">
+          <UiBtn
             icon="i-mdi:layers-search"
             size="default"
             color="primary"
-            class="opacity-90"
-            @click="sheetContent = 'filter'"
+            class="opacity-90 elevation-4"
             :disabled="globalSearchStore.isLoading"
-          ></v-btn>
-          <v-btn
+            @click="sheetContent = 'filter'"
+          />
+          <UiBtn
             icon="i-mdi:camera-outline"
             size="default"
             color="primary"
-            class="opacity-90"
-            @click="isScannerOpen = true"
+            class="opacity-90 elevation-4"
             :disabled="globalSearchStore.isLoading"
-          ></v-btn>
+            @click="isScannerOpen = true"
+          />
         </div>
       </div>
 
@@ -156,13 +157,13 @@
 
       <CardScannerDialog v-model="isScannerOpen" :game="game" @select="handleScanSelect" />
     </div>
-  </v-container>
+  </div>
 </template>
 
 <script setup>
 import { onMounted, ref, watch, computed, watchEffect, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { useDisplay } from 'vuetify'
+import { useDisplay } from '@/composables/useDisplay'
 import { useSeoMeta, useHead } from '@unhead/vue'
 import { getWebsiteUrl } from '@/utils/api'
 import { storeToRefs } from 'pinia'
