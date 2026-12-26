@@ -1,0 +1,92 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Core surfaces (RGB triplets for alpha compositing) */
+  --ui-background: 255, 255, 255;
+  --ui-surface: 255, 255, 255;
+  --ui-on-surface: 0, 0, 0;
+  --ui-surface-bright: 255, 255, 255;
+  --ui-surface-light: 238, 238, 238;
+  --ui-surface-variant: 66, 66, 66;
+  --ui-on-surface-variant: 238, 238, 238;
+
+  /* Semantic palette */
+  --ui-primary: 24, 103, 192;
+  --ui-on-primary: 255, 255, 255;
+  --ui-primary-darken-1: 31, 85, 146;
+  --ui-secondary: 72, 169, 166;
+  --ui-on-secondary: 255, 255, 255;
+  --ui-secondary-darken-1: 1, 135, 134;
+  --ui-error: 176, 0, 32;
+  --ui-on-error: 255, 255, 255;
+  --ui-info: 33, 150, 243;
+  --ui-on-info: 255, 255, 255;
+  --ui-success: 76, 175, 80;
+  --ui-on-success: 255, 255, 255;
+  --ui-warning: 251, 140, 0;
+  --ui-on-warning: 255, 255, 255;
+
+  /* App custom colors */
+  --ui-default: 238, 238, 238;
+  --ui-ws-rose: 232, 90, 106;
+  --ui-ws-cn: 82, 207, 207;
+  --ui-grey-btn: 69, 90, 100;
+  --ui-currency: 246, 196, 0;
+
+  /* Opacity & border tokens */
+  --ui-border-color: 0, 0, 0;
+  --ui-border-opacity: 0.12;
+  --ui-high-emphasis-opacity: 0.87;
+  --ui-medium-emphasis-opacity: 0.6;
+  --ui-disabled-opacity: 0.38;
+  --ui-hover-opacity: 0.06;
+  --ui-selected-opacity: 0.1;
+  --ui-activated-opacity: 0.12;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --ui-background: 18, 18, 18;
+  --ui-surface: 33, 33, 33;
+  --ui-on-surface: 255, 255, 255;
+  --ui-surface-bright: 204, 191, 214;
+  --ui-surface-light: 66, 66, 66;
+  --ui-surface-variant: 200, 200, 200;
+  --ui-on-surface-variant: 0, 0, 0;
+
+  /* Semantic palette */
+  --ui-primary: 33, 150, 243;
+  --ui-on-primary: 255, 255, 255;
+  --ui-primary-darken-1: 39, 124, 193;
+  --ui-secondary: 84, 182, 178;
+  --ui-on-secondary: 0, 0, 0;
+  --ui-secondary-darken-1: 72, 169, 166;
+  --ui-error: 207, 102, 121;
+  --ui-on-error: 0, 0, 0;
+  --ui-info: 33, 150, 243;
+  --ui-on-info: 255, 255, 255;
+  --ui-success: 76, 175, 80;
+  --ui-on-success: 255, 255, 255;
+  --ui-warning: 251, 140, 0;
+  --ui-on-warning: 255, 255, 255;
+
+  /* App custom colors */
+  --ui-default: 66, 66, 66;
+  --ui-ws-rose: 255, 131, 145;
+  --ui-ws-cn: 122, 227, 210;
+  --ui-grey-btn: 236, 239, 241;
+  --ui-currency: 255, 213, 79;
+
+  /* Opacity & border tokens */
+  --ui-border-color: 255, 255, 255;
+  --ui-border-opacity: 0.12;
+  --ui-high-emphasis-opacity: 1;
+  --ui-medium-emphasis-opacity: 0.7;
+  --ui-disabled-opacity: 0.5;
+  --ui-hover-opacity: 0.08;
+  --ui-selected-opacity: 0.14;
+  --ui-activated-opacity: 0.16;
+}

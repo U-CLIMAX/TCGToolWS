@@ -1,0 +1,120 @@
+/* Lightweight CSS transitions replacing v-fade-transition, v-fab-transition, v-expand-transition */
+.ui-fade-enter-active,
+.ui-fade-leave-active {
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ui-fade-enter-from,
+.ui-fade-leave-to {
+  opacity: 0;
+}
+
+.ui-fab-enter-active,
+.ui-fab-leave-active {
+  transition:
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ui-fab-enter-from,
+.ui-fab-leave-to {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.ui-dialog-enter-active,
+.ui-dialog-leave-active {
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ui-dialog-enter-active .ui-dialog-panel,
+.ui-dialog-leave-active .ui-dialog-panel {
+  transition:
+    transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ui-dialog-enter-from,
+.ui-dialog-leave-to {
+  opacity: 0;
+}
+
+.ui-dialog-enter-from .ui-dialog-panel,
+.ui-dialog-leave-to .ui-dialog-panel {
+  opacity: 0;
+  transform: scale(0.95) translateY(8px);
+}
+
+.ui-sheet-enter-active,
+.ui-sheet-leave-active {
+  transition: opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ui-sheet-enter-active .ui-sheet-panel,
+.ui-sheet-leave-active .ui-sheet-panel {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-sheet-enter-from,
+.ui-sheet-leave-to {
+  opacity: 0;
+}
+
+.ui-sheet-enter-from .ui-sheet-panel,
+.ui-sheet-leave-to .ui-sheet-panel {
+  transform: translateY(100%);
+}
+
+.ui-drawer-enter-active,
+.ui-drawer-leave-active {
+  transition: opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ui-drawer-enter-active .ui-drawer-panel,
+.ui-drawer-leave-active .ui-drawer-panel {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-drawer-enter-from,
+.ui-drawer-leave-to {
+  opacity: 0;
+}
+
+.ui-drawer-enter-from .ui-drawer-panel--left,
+.ui-drawer-leave-to .ui-drawer-panel--left {
+  transform: translateX(-100%);
+}
+
+.ui-drawer-enter-from .ui-drawer-panel--right,
+.ui-drawer-leave-to .ui-drawer-panel--right {
+  transform: translateX(100%);
+}
+
+/* Smooth accordion expand using CSS grid rows */
+.ui-expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ui-expand--open {
+  grid-template-rows: 1fr;
+}
+
+.ui-expand > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* GPU promotion for our overlay layers */
+.ui-overlay-scrim {
+  will-change: opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.ui-overlay-panel {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}

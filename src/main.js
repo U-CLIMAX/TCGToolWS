@@ -14,6 +14,8 @@ import { isTauri } from '@/utils/isTauri'
 import { IS_TAURI_BUILD } from '@/utils/assetUrl'
 import { initLocalRemoteData } from '@/utils/remoteData'
 import { initPwaInstallListener } from '@/composables/usePwaInstall'
+import { initAppTheme, registerVuetifyThemeBridge } from '@/composables/useTheme'
+import { tooltipDirective } from '@/directives/tooltip'
 
 import 'virtual:uno.css'
 import '@/assets/styles/main.css'
@@ -96,14 +98,19 @@ const bootstrap = async () => {
     },
   })
 
-  // 4. 註冊所有全域外掛
+  // 4. 註冊所有全域外掛與指令
   app.use(head)
   app.use(pinia)
   app.use(router)
   app.use(vuetify)
+  app.directive('ui-tooltip', tooltipDirective)
 
-  // 5. 初始化 UI Store 狀態
+  // 5. 初始化 UI Store 與主題同步（階段 1-6 與 Vuetify 並存）
   const uiStore = useUIStore()
+  registerVuetifyThemeBridge((themeName) => {
+    vuetify.theme.change(themeName)
+  })
+  initAppTheme(uiStore.theme)
   uiStore.setLoading(false)
   uiStore.restoreBackgroundImage()
 

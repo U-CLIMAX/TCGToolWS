@@ -13,14 +13,14 @@
 
   mask-image: linear-gradient(
     to bottom,
-    rgba(var(--v-theme-surface), 1) 0px,
-    rgba(var(--v-theme-surface), 0.95) 77%,
+    rgba(var(--ui-surface), 1) 0px,
+    rgba(var(--ui-surface), 0.95) 77%,
     transparent 100%
   );
   -webkit-mask-image: linear-gradient(
     to bottom,
-    rgba(var(--v-theme-surface), 1) 0px,
-    rgba(var(--v-theme-surface), 0.95) 77%,
+    rgba(var(--ui-surface), 1) 0px,
+    rgba(var(--ui-surface), 0.95) 77%,
     transparent 100%
   );
 }
@@ -79,11 +79,11 @@
   padding: 4px 20px;
 
   /* Pill 毛玻璃 */
-  background: rgba(var(--v-theme-surface), 0.6);
+  background: rgba(var(--ui-surface), 0.6);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 999px;
-  border: 1px solid rgba(var(--v-theme-surface), 0.15);
+  border: 1px solid rgba(var(--ui-surface), 0.15);
 }
 
 .header-right {

@@ -1,8 +1,8 @@
 .glass-menu {
   background: linear-gradient(
     135deg,
-    rgba(var(--v-theme-surface), 0.5),
-    rgba(var(--v-theme-surface), 0.3)
+    rgba(var(--ui-surface), 0.5),
+    rgba(var(--ui-surface), 0.3)
   ) !important;
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
@@ -15,7 +15,9 @@
 
 .glass-menu .v-sheet,
 .glass-menu .v-list,
-.glass-menu .v-card {
+.glass-menu .v-card,
+.glass-menu .ui-list,
+.glass-menu .ui-card {
   background: transparent !important;
 }
 
@@ -27,4 +29,12 @@
 .glass-menu .v-list-item--active > .v-list-item__overlay {
   background-color: currentColor;
   opacity: 0.25;
+}
+
+.glass-menu .ui-list-item:hover {
+  background-color: rgba(var(--ui-on-surface), 0.12);
+}
+
+.glass-menu .ui-list-item--active {
+  background-color: rgba(var(--ui-on-surface), 0.18);
 }

@@ -45,6 +45,7 @@
     "version": "node scripts/sync-version.js"
   },
   "dependencies": {
+    "@floating-ui/dom": "^1.8.1",
     "@tauri-apps/api": "^2.11.1",
     "@unhead/vue": "^3.4.3",
     "brotli-wasm": "^3.0.1",

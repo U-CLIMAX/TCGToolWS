@@ -1,7 +1,11 @@
 /* 基礎樣式，全域生效 */
 @import './_base.css';
 
+/* 設計系統 Tokens（早於工具類與主題載入） */
+@import './themes/_tokens.css';
+
 /* 可選用的工具類 */
+@import './utilities/_transitions.css';
 @import './utilities/_scrollbar.css';
 @import './utilities/_app-background.css';
 @import './utilities/_chip.css';
