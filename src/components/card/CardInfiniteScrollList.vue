@@ -92,6 +92,7 @@ const props = defineProps({
 
 const route = useRoute()
 const isGlobalSearch = computed(() => route?.name === 'GlobalSearch')
+const showCardPrice = computed(() => Boolean(route?.meta?.showCardPrice))
 const { smAndUp, smAndDown } = useDisplay()
 const uiStore = useUIStore()
 const priceStore = usePriceStore()
@@ -128,6 +129,7 @@ const selectedCardData = ref(null)
 const selectedCard = computed(() => selectedCardData.value?.card)
 
 const getPrice = (card) => {
+  if (!showCardPrice.value) return null
   const infos = getCardSeriesId(card.cardIdPrefix)
   if (!infos || infos.length === 0) return null
   for (let i = 0; i < infos.length; i++) {
@@ -138,6 +140,7 @@ const getPrice = (card) => {
 }
 
 const getPriceUpdateTimes = (card) => {
+  if (!showCardPrice.value) return null
   const infos = getCardSeriesId(card.cardIdPrefix)
   if (!infos || infos.length === 0) return null
   for (let i = 0; i < infos.length; i++) {
