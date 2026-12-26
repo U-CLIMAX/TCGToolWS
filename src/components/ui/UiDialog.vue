@@ -7,14 +7,14 @@
         role="dialog"
         aria-modal="true"
         class="fixed inset-0 flex items-center justify-center"
-        :class="fullscreen ? 'p-0' : 'p-4'"
+        :class="{ 'p-4': !fullscreen }"
         :style="{ zIndex }"
       >
         <div class="fixed inset-0 bg-black/55" :class="scrimClass" @click="onScrimClick" />
         <div
-          class="ui-dialog-panel relative z-1 flex flex-col max-w-full"
+          class="ui-dialog-panel relative z-1 flex flex-col w-full max-w-full"
           :class="[
-            fullscreen ? 'w-screen h-dvh max-h-dvh rounded-none' : 'w-full max-h-[90dvh]',
+            fullscreen ? 'ui-dialog-panel--fullscreen h-full' : 'max-h-[90dvh]',
             scrollable ? 'overflow-hidden' : '',
             contentClass,
           ]"
@@ -130,3 +130,9 @@ const panelStyle = computed(() => {
   return style
 })
 </script>
+
+<style>
+.ui-dialog-panel.ui-dialog-panel--fullscreen > * {
+  border-radius: 0;
+}
+</style>
