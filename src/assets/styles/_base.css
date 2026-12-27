@@ -34,3 +34,9 @@ textarea,
 [contenteditable='plaintext-only'] {
   caret-color: auto;
 }
+
+/* 卡片效果文內嵌小圖標 (供 v-html 使用) */
+.inline-icon {
+  height: 1rem;
+  vertical-align: -0.15rem;
+}

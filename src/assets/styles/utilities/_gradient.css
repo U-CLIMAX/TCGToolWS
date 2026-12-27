@@ -33,3 +33,26 @@
     background-position: 200% 50%;
   }
 }
+
+.role-gradient-premium,
+.role-gradient-developer {
+  background-repeat: repeat;
+  background-size: 200% 100%;
+  animation: gradient-loop 3s linear infinite;
+}
+
+.role-gradient-premium {
+  background-image: var(--golden-gradirnt-light);
+}
+
+[data-theme='dark'] .role-gradient-premium {
+  background-image: var(--golden-gradirnt-dark);
+}
+
+.role-gradient-developer {
+  background-image: var(--rainbow-gradirnt-light);
+}
+
+[data-theme='dark'] .role-gradient-developer {
+  background-image: var(--rainbow-gradirnt-dark);
+}

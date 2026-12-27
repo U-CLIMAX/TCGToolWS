@@ -413,7 +413,7 @@ const onClick = (event) => {
   .ui-btn--text.ui-btn--active:not(:disabled):hover > .ui-btn__overlay,
   .ui-btn--outlined.ui-btn--active:not(:disabled):hover > .ui-btn__overlay,
   .ui-btn--text.ui-btn--icon.router-link-active:not(:disabled):hover > .ui-btn__overlay {
-    opacity: calc(var(--ui-activated-opacity, 0.12) + 0.04);
+    opacity: max(var(--ui-hover-opacity, 0.06), calc(var(--ui-activated-opacity, 0.12) + 0.04));
   }
 }
 

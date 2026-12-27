@@ -104,3 +104,38 @@
   overflow: hidden;
   min-height: 0;
 }
+
+/* Route transitions */
+.slide-y-in-enter-active .series-card .card-img-box {
+  transition:
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
+    opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1) 0.1s !important;
+}
+
+.slide-y-in-enter-from .series-card .card-img-box {
+  transform: scale(0.95);
+  opacity: 0;
+}
+
+.slide-y-in-enter-active {
+  transition:
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.slide-y-in-enter-from {
+  transform: translateY(-20px);
+}
+
+.slide-y-in-leave-active,
+.slide-y-out-only-leave-active {
+  transition:
+    transform 0.2s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.2s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.slide-y-in-leave-to,
+.slide-y-out-only-leave-to {
+  transform: translateY(-20px);
+  opacity: 0;
+}

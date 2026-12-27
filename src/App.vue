@@ -15,7 +15,7 @@
     <!-- Desktop Main Floating Bar -->
     <header
       v-if="smAndUp"
-      class="floating-bar main-bar fixed top-0 z-1004 h-[50px] flex items-center rounded-pill px-3"
+      class="desktop-main-bar fixed top-0 left-0 z-1004 my-3 mx-4 h-[50px] w-[calc(100%-112px)] flex items-center rounded-pill overflow-hidden px-3 transition-all duration-300"
       :class="[
         !isHomeRoute && hasBackgroundImage ? 'glass-header' : '',
         isHomeRoute ? 'bg-transparent elevation-0' : 'bg-surface elevation-3',
@@ -41,14 +41,14 @@
             :text="item.text"
             rounded="3md"
             class="nav-btn-compact mr-1"
-            :class="{ 'home-route-btn': isHomeRoute }"
+            :class="{ '[--ui-activated-opacity:0] [--ui-hover-opacity:0.12]': isHomeRoute }"
             :active="item.group ? $route.meta.group === item.group : $route.name === item.name"
             :active-color="isHomeRoute ? 'cyan-accent-2' : undefined"
             :color="isHomeRoute ? 'white' : undefined"
             :disabled="isNavItemDisabled(item)"
           >
             <template #prepend>
-              <UiIcon :icon="item.icon" :size="24" class="nav-btn-icon" />
+              <UiIcon :icon="item.icon" size="var(--nav-icon-size, 24px)" />
             </template>
           </UiBtn>
         </template>
@@ -72,7 +72,7 @@
               :color="isHomeRoute ? 'white' : undefined"
             >
               <template #prepend>
-                <UiIcon :icon="toolboxIcon" :size="24" class="nav-btn-icon" />
+                <UiIcon :icon="toolboxIcon" size="var(--nav-icon-size, 24px)" />
               </template>
               工具箱
             </UiBtn>
@@ -128,7 +128,7 @@
     <!-- Desktop Account Floating Sub-Bar -->
     <div
       v-if="smAndUp"
-      class="floating-bar sub-bar fixed top-0 z-1004 h-[50px] flex items-center justify-center rounded-pill"
+      class="fixed top-0 right-0 z-1004 my-3 mx-4 h-[50px] w-[60px] flex items-center justify-center rounded-pill overflow-hidden transition-all duration-300"
       :class="[
         !isHomeRoute && hasBackgroundImage ? 'glass-header' : '',
         isHomeRoute ? 'bg-transparent elevation-0' : 'bg-surface elevation-3',
@@ -141,7 +141,6 @@
         <template v-else>
           <UiBtn
             variant="text"
-            :class="authStore.isAuthenticated ? accountIconClass : undefined"
             :color="authStore.isAuthenticated ? undefined : 'green-lighten-2'"
             size="x-small"
             icon
@@ -154,7 +153,11 @@
               :offset-x="0"
               :offset-y="2"
             >
-              <UiIcon icon="i-mdi:account-circle" :size="24" class="account-icon" />
+              <UiIcon
+                icon="i-mdi:account-circle"
+                :size="24"
+                :class="authStore.isAuthenticated ? accountIconClass : undefined"
+              />
             </UiBadge>
           </UiBtn>
         </template>
@@ -173,7 +176,11 @@
       <div v-else-if="isHomeRoute && smAndUp" class="home-header-progressive-blur" />
     </Transition>
 
-    <main ref="mainRef" class="app-main flex-1 min-h-0 flex flex-col" :style="mainStyle">
+    <main
+      ref="mainRef"
+      class="h-full overflow-y-auto flex-1 min-h-0 flex flex-col"
+      :style="mainStyle"
+    >
       <router-view v-slot="{ Component }">
         <transition :name="transitionName" mode="out-in">
           <component :is="Component" />
@@ -184,18 +191,18 @@
     <!-- Mobile Floating Bottom Dock -->
     <nav
       v-if="!smAndUp"
-      class="floating-bottom-dock"
-      :class="{
-        'floating-bottom-dock--hidden': isBottomNavHidden,
-        'floating-bottom-dock--home': isHomeRoute,
-      }"
+      class="fixed inset-x-0 bottom-5 z-1002 flex items-center justify-center gap-3 px-4 pointer-events-none transition-[transform,opacity] duration-300"
+      :class="{ 'translate-y-[calc(100%+28px)] opacity-0': isBottomNavHidden }"
       aria-label="底部导航"
     >
       <div
-        class="floating-bottom-pill rounded-pill flex items-center h-[50px] ui-border"
+        class="p-1 overflow-hidden gap-1 min-w-0 rounded-pill flex items-center h-[50px]"
         :class="[
+          isBottomNavHidden ? 'pointer-events-none' : 'pointer-events-auto',
           !isHomeRoute && hasBackgroundImage ? 'glass-header' : '',
-          isHomeRoute ? 'elevation-0 bg-[#212121]' : 'bg-surface elevation-3',
+          isHomeRoute
+            ? 'elevation-0 bg-[#212121] border border-solid border-white/12'
+            : 'bg-surface elevation-3 ui-border',
         ]"
       >
         <UiBtn
@@ -207,7 +214,7 @@
           :color="isHomeRoute ? 'white' : undefined"
           variant="text"
           rounded="pill"
-          class="floating-bottom-nav-btn h-full"
+          class="w-[clamp(48px,15.5vw,64px)] min-w-0 p-0 h-full"
           :disabled="isNavItemDisabled(item)"
           :aria-label="item.text"
         >
@@ -216,10 +223,13 @@
       </div>
 
       <div
-        class="floating-bottom-action rounded-circle flex items-center justify-center shrink-0 w-[50px] h-[50px] ui-border"
+        class="p-1 overflow-hidden rounded-circle flex items-center justify-center shrink-0 w-[50px] h-[50px]"
         :class="[
+          isBottomNavHidden ? 'pointer-events-none' : 'pointer-events-auto',
           !isHomeRoute && hasBackgroundImage ? 'glass-header' : '',
-          isHomeRoute ? 'elevation-0 bg-[#212121]' : 'bg-surface elevation-3',
+          isHomeRoute
+            ? 'elevation-0 bg-[#212121] border border-solid border-white/12'
+            : 'bg-surface elevation-3 ui-border',
         ]"
       >
         <UiMenu
@@ -328,15 +338,8 @@
                 >
                   <UiIcon icon="i-mdi:account-circle" :size="22" />
                 </UiBtn>
-                <UiBtn
-                  v-else
-                  :class="accountIconClass"
-                  variant="text"
-                  size="x-small"
-                  icon
-                  @click="openUserProfile"
-                >
-                  <UiIcon icon="i-mdi:account-circle" :size="22" class="account-icon" />
+                <UiBtn v-else variant="text" size="x-small" icon @click="openUserProfile">
+                  <UiIcon icon="i-mdi:account-circle" :size="22" :class="accountIconClass" />
                 </UiBtn>
               </template>
             </div>
@@ -437,10 +440,7 @@
         data-ui-overlay="loading"
         class="fixed inset-0 z-900 flex items-center justify-center bg-black/45"
       >
-        <div
-          class="flex flex-col items-center justify-center px-4"
-          style="max-width: min(400px, 85vw)"
-        >
+        <div class="flex flex-col items-center justify-center px-4 max-w-[min(400px,85vw)]">
           <DualULoader
             variant="trace"
             :size="120"
@@ -449,7 +449,7 @@
           />
           <div
             v-if="uiStore.loadingMessage"
-            class="text-subtitle-1 sm:text-h6 text-white text-center mt-4 global-loading-message"
+            class="text-subtitle-1 sm:text-h6 text-white text-center mt-4 [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]"
           >
             {{ uiStore.loadingMessage }}
           </div>
@@ -617,12 +617,8 @@ const titleImgStyle = computed(() => ({
 
 const accountIconClass = computed(() => {
   const role = userRole.value
-  if (role === 1) {
-    return isDark.value ? 'premium-user-icon-dark' : 'premium-user-icon-light'
-  }
-  if (role === 2 || role === 4) {
-    return isDark.value ? 'developer-user-icon-dark' : 'developer-user-icon-light'
-  }
+  if (role === 1) return 'role-gradient-premium'
+  if (role === 2 || role === 4) return 'role-gradient-developer'
   return 'text-blue-grey-lighten-2'
 })
 
@@ -934,10 +930,7 @@ watch(
 #app::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   z-index: -1;
   background-image: linear-gradient(var(--bg-mask-color), var(--bg-mask-color)), var(--bg-image);
   background-size: var(--bg-size);
@@ -947,84 +940,14 @@ watch(
   filter: blur(var(--bg-blur));
   transition: filter 0.3s ease;
 }
-
-.app-main {
-  height: 100%;
-  box-sizing: border-box;
-  overflow-y: auto;
-}
-
-/* Image fade-in animation on route enter */
-.slide-y-in-enter-active .series-card .card-img-box {
-  transition:
-    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1) 0.1s,
-    opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1) 0.1s !important;
-}
-.slide-y-in-enter-from .series-card .card-img-box {
-  transform: scale(0.95);
-  opacity: 0;
-}
-
-.slide-y-in-enter-active {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.slide-y-in-enter-from {
-  transform: translateY(-20px);
-}
-
-.slide-y-in-leave-active {
-  transition: all 0.2s cubic-bezier(0.4, 0, 1, 1);
-}
-
-.slide-y-in-leave-to {
-  transform: translateY(-20px);
-  opacity: 0;
-}
-
-.slide-y-out-only-leave-active {
-  transition: all 0.2s cubic-bezier(0.4, 0, 1, 1);
-}
-
-.slide-y-out-only-leave-to {
-  transform: translateY(-20px);
-  opacity: 0;
-}
-
-/* 設定給效果小圖標用的樣式 */
-.inline-icon {
-  height: 1rem;
-  vertical-align: -0.15rem;
-}
-
-.global-loading-message {
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
-}
 </style>
 
 <style scoped>
-/* Floating App Bar Styles */
-.floating-bar {
-  margin: 12px 16px;
-  border-radius: 9999px;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.floating-bar.main-bar {
-  left: 0;
-  width: calc(100% - 32px - 60px - 20px);
-}
-
-.floating-bar.sub-bar {
-  right: 0;
-  width: 60px;
-}
-
 /* Responsive compact layout for narrow screens (600px - 719px) */
 @media (min-width: 600px) and (max-width: 719.98px) {
-  .floating-bar.main-bar {
+  .desktop-main-bar {
     padding-left: 8px;
+    --nav-icon-size: 18px;
   }
 
   .floating-bar-title {
@@ -1032,27 +955,22 @@ watch(
     max-width: 90px;
   }
 
-  .floating-bar.main-bar .nav-btn-compact {
+  .nav-btn-compact {
     padding: 0 6px;
     font-size: 0.75rem;
     margin-right: 2px;
   }
 
-  .floating-bar.main-bar .nav-btn-compact:last-child {
+  .nav-btn-compact:last-child {
     margin-right: 0;
-  }
-
-  .floating-bar.main-bar .nav-btn-icon {
-    width: 18px !important;
-    height: 18px !important;
-    font-size: 18px !important;
   }
 }
 
 /* Tablet / iPad portrait screens (720px - 959px) */
 @media (min-width: 720px) and (max-width: 959.98px) {
-  .floating-bar.main-bar {
+  .desktop-main-bar {
     padding-left: 16px;
+    --nav-icon-size: 22px;
   }
 
   .floating-bar-title {
@@ -1060,113 +978,14 @@ watch(
     max-width: 110px;
   }
 
-  .floating-bar.main-bar .nav-btn-compact {
+  .nav-btn-compact {
     padding: 0 12px;
     font-size: 0.875rem;
     margin-right: 6px;
   }
 
-  .floating-bar.main-bar .nav-btn-compact:last-child {
+  .nav-btn-compact:last-child {
     margin-right: 0;
   }
-
-  .floating-bar.main-bar .nav-btn-icon {
-    width: 22px !important;
-    height: 22px !important;
-    font-size: 22px !important;
-  }
-}
-
-/* Mobile Floating Bottom Dock */
-.floating-bottom-dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 20px;
-  z-index: 1002;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 0 16px;
-  pointer-events: none;
-  transition:
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.floating-bottom-dock--hidden {
-  transform: translateY(calc(100% + 28px));
-  opacity: 0;
-}
-
-.floating-bottom-pill,
-.floating-bottom-action {
-  padding: 4px;
-  pointer-events: auto;
-  overflow: hidden;
-}
-
-.floating-bottom-dock--home .floating-bottom-pill,
-.floating-bottom-dock--home .floating-bottom-action {
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.floating-bottom-dock--hidden .floating-bottom-pill,
-.floating-bottom-dock--hidden .floating-bottom-action {
-  pointer-events: none;
-}
-
-.floating-bottom-pill {
-  gap: 4px;
-  min-width: 0;
-}
-
-.floating-bottom-pill .floating-bottom-nav-btn {
-  width: clamp(48px, 15.5vw, 64px);
-  min-width: 0;
-  padding: 0;
-}
-
-.home-route-btn {
-  background-color: transparent !important;
-}
-
-.home-route-btn :deep(.ui-btn__overlay) {
-  opacity: 0 !important;
-}
-
-@media (hover: hover) {
-  .home-route-btn:hover :deep(.ui-btn__overlay) {
-    opacity: 0.12 !important;
-  }
-}
-
-/* Premium User (Role 1) - Light Theme */
-.premium-user-icon-light :deep(.account-icon) {
-  background: var(--golden-gradirnt-light);
-  background-size: 200% 100%;
-  animation: gradient-loop 3s linear infinite;
-}
-
-/* Premium User (Role 1) - Dark Theme */
-.premium-user-icon-dark :deep(.account-icon) {
-  background: var(--golden-gradirnt-dark);
-  background-size: 200% 100%;
-  animation: gradient-loop 3s linear infinite;
-}
-
-/* Developer User (Role 2) - Light Theme */
-.developer-user-icon-light :deep(.account-icon) {
-  background: var(--rainbow-gradirnt-light);
-  background-size: 200% 100%;
-  animation: gradient-loop 3s linear infinite;
-}
-
-/* Developer User (Role 2) - Dark Theme */
-.developer-user-icon-dark :deep(.account-icon) {
-  background: var(--rainbow-gradirnt-dark);
-  background-size: 200% 100%;
-  animation: gradient-loop 3s linear infinite;
 }
 </style>
