@@ -80,19 +80,22 @@
       </div>
 
       <div class="flex flex-row overflow-hidden flex-1 min-h-0 relative">
-        <template v-if="smAndUp">
-          <div
-            class="sidebar-container left-sidebar"
-            :class="{ 'left-sidebar-open': isFilterOpen }"
-          >
-            <FilterSidebar
-              class="h-full pl-4 pb-4"
-              :header-offset-height="headerOffsetHeight"
-              :global-filter="true"
-              :disabled="globalSearchStore.isLoading"
-            />
-          </div>
-        </template>
+        <ResizableSidebar
+          v-if="smAndUp"
+          v-model:width="filterSidebarWidth"
+          :open="isFilterOpen"
+          side="left"
+          :min-width="LEFT_MIN_WIDTH"
+          :max-width="leftMaxWidth"
+          :top-offset="headerOffsetHeight + 18"
+        >
+          <FilterSidebar
+            class="h-full w-full pl-4 pb-4"
+            :header-offset-height="headerOffsetHeight"
+            :global-filter="true"
+            :disabled="globalSearchStore.isLoading"
+          />
+        </ResizableSidebar>
 
         <div
           v-if="displayEmptySearchMessage"
@@ -111,7 +114,8 @@
           :is-table-mode-active="isTableModeActive"
           :empty-text="currentEmptyText"
           key="global-search-list"
-          class="flex-1 themed-scrollbar px-4"
+          class="flex-1 themed-scrollbar pr-4"
+          :class="smAndUp && isFilterOpen ? 'pl-1' : 'pl-4'"
           :style="{ '--sb-margin-top': `${headerOffsetHeight + 20}px` }"
         />
       </div>
@@ -217,18 +221,30 @@ const gameColorClass = computed(() => {
   return GAME_COLOR_CLASS_MAP[color] || ''
 })
 
+const LEFT_MIN_WIDTH = 250
+const LEFT_MAX_WIDTH = 480
+const CENTER_MIN_WIDTH = 420
+const HANDLE_GUTTER = 12
+
 const globalSearchStore = useGlobalSearchStore()
 const uiStore = useUIStore()
 const cardListRef = ref(null)
 const headerRef = ref(null)
-const { isFilterOpen, isTableModeActive } = storeToRefs(uiStore)
+const { isFilterOpen, isTableModeActive, filterSidebarWidth } = storeToRefs(uiStore)
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
 const { searchCountDetails, hasActiveFilters, searchResults } = storeToRefs(globalSearchStore)
 const rawHeaderHeight = ref(0)
 
 const sheetContent = ref(null)
 const isScannerOpen = ref(false)
-const { smAndUp } = useDisplay()
+const { smAndUp, width: viewportWidth } = useDisplay()
+
+const leftMaxWidth = computed(() =>
+  Math.max(
+    LEFT_MIN_WIDTH,
+    Math.min(LEFT_MAX_WIDTH, viewportWidth.value - CENTER_MIN_WIDTH - HANDLE_GUTTER)
+  )
+)
 
 const handleScanSelect = ({ cardId }) => {
   globalSearchStore.searchMode = 'precise'
@@ -313,26 +329,3 @@ onUnmounted(() => {
   uiStore.setLoading(false, { mode: 'page' })
 })
 </script>
-
-<style scoped>
-.sidebar-container {
-  width: 0;
-  transition: width 0.4s ease-in-out;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.left-sidebar {
-  --sidebar-width: 250px;
-}
-
-.left-sidebar.left-sidebar-open {
-  width: var(--sidebar-width);
-}
-
-.left-sidebar > :deep(*) {
-  width: var(--sidebar-width);
-  min-width: var(--sidebar-width);
-  max-width: var(--sidebar-width);
-}
-</style>

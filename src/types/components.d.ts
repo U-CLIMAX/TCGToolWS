@@ -45,6 +45,7 @@ declare module 'vue' {
     OfflineDownloadBtn: typeof import('./../components/app/OfflineDownloadBtn.vue')['default']
     PwaInstallGuideDialog: typeof import('./../components/download/PwaInstallGuideDialog.vue')['default']
     QrCode: typeof import('./../components/common/QrCode.js')['default']
+    ResizableSidebar: typeof import('./../components/common/ResizableSidebar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SeriesCard: typeof import('./../components/card/SeriesCard.vue')['default']

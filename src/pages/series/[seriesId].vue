@@ -105,14 +105,22 @@
       </div>
 
       <div class="flex flex-row overflow-hidden flex-1 min-h-0 relative">
-        <template v-if="smAndUp">
-          <div
-            class="sidebar-container left-sidebar"
-            :class="{ 'left-sidebar-open': isFilterOpen }"
-          >
-            <FilterSidebar class="h-full pl-4 pb-4" :header-offset-height="headerOffsetHeight" />
-          </div>
-        </template>
+        <ResizableSidebar
+          v-if="smAndUp"
+          :open="isFilterOpen"
+          side="left"
+          :width="filterSidebarWidth"
+          :display-width="sidebarLayout.leftDisplay"
+          :min-width="LEFT_MIN_WIDTH"
+          :max-width="sidebarLayout.leftMax"
+          :top-offset="headerOffsetHeight + 18"
+          @update:width="onLeftSidebarWidthUpdate"
+        >
+          <FilterSidebar
+            class="h-full w-full pl-4 pb-4"
+            :header-offset-height="headerOffsetHeight"
+          />
+        </ResizableSidebar>
 
         <CardInfiniteScrollList
           ref="listRef"
@@ -120,21 +128,31 @@
           :header-offset-height="headerOffsetHeight"
           :is-table-mode-active="isTableModeActive"
           :is-external-modal-visible="isDeckModalVisible"
-          class="flex-1 themed-scrollbar px-4"
+          class="flex-1 themed-scrollbar"
+          :class="[
+            smAndUp && isFilterOpen ? 'pl-1' : 'pl-4',
+            smAndUp && isCardDeckOpen ? 'pr-3' : 'pr-4',
+          ]"
           :style="{ '--sb-margin-top': `${headerOffsetHeight + 20}px` }"
         />
-        <template v-if="smAndUp">
-          <div
-            class="sidebar-container right-sidebar"
-            :class="{ 'right-sidebar-open': isCardDeckOpen }"
-          >
-            <DeckSidebar
-              v-model:is-modal-visible="isDeckModalVisible"
-              class="h-full pr-4 pb-4"
-              :header-offset-height="headerOffsetHeight"
-            />
-          </div>
-        </template>
+
+        <ResizableSidebar
+          v-if="smAndUp"
+          :open="isCardDeckOpen"
+          side="right"
+          :width="deckSidebarWidth"
+          :display-width="sidebarLayout.rightDisplay"
+          :min-width="RIGHT_MIN_WIDTH"
+          :max-width="sidebarLayout.rightMax"
+          :top-offset="headerOffsetHeight + 18"
+          @update:width="onRightSidebarWidthUpdate"
+        >
+          <DeckSidebar
+            v-model:is-modal-visible="isDeckModalVisible"
+            class="h-full w-full pr-4 pb-4"
+            :header-offset-height="headerOffsetHeight"
+          />
+        </ResizableSidebar>
       </div>
 
       <!-- Mobile FABs for Bottom Sheet -->
@@ -243,7 +261,14 @@ const props = defineProps({
 
 const route = useRoute()
 const router = useRouter()
-const { smAndUp, lgAndUp } = useDisplay()
+const { smAndUp, lgAndUp, width: viewportWidth } = useDisplay()
+
+const LEFT_MIN_WIDTH = 250
+const LEFT_MAX_WIDTH = 480
+const RIGHT_MIN_WIDTH = 360
+const RIGHT_MAX_WIDTH = 680
+const CENTER_MIN_WIDTH = 420
+const HANDLE_GUTTER = 12
 
 const deckStore = useDeckStore()
 const filterStore = useFilterStore()
@@ -253,7 +278,78 @@ const priceStore = usePriceStore()
 const { isTouch } = useDevice()
 const { triggerSnackbar } = useSnackbar()
 const headerRef = ref(null)
-const { isCardDeckOpen, isFilterOpen, isTableModeActive } = storeToRefs(uiStore)
+const { isCardDeckOpen, isFilterOpen, isTableModeActive, filterSidebarWidth, deckSidebarWidth } =
+  storeToRefs(uiStore)
+const lastResizedSide = ref(null)
+
+const clamp = (val, min, max) => Math.min(max, Math.max(min, val))
+
+const sidebarLayout = computed(() => {
+  const leftOpen = isFilterOpen.value
+  const rightOpen = isCardDeckOpen.value
+  const gutters = ((leftOpen ? 1 : 0) + (rightOpen ? 1 : 0)) * HANDLE_GUTTER
+  const budget = Math.max(0, viewportWidth.value - CENTER_MIN_WIDTH - gutters)
+  const rawLeft = clamp(filterSidebarWidth.value, LEFT_MIN_WIDTH, LEFT_MAX_WIDTH)
+  const rawRight = clamp(deckSidebarWidth.value, RIGHT_MIN_WIDTH, RIGHT_MAX_WIDTH)
+
+  if (!leftOpen || !rightOpen) {
+    const leftMax = clamp(budget, LEFT_MIN_WIDTH, LEFT_MAX_WIDTH)
+    const rightMax = clamp(budget, RIGHT_MIN_WIDTH, RIGHT_MAX_WIDTH)
+    return {
+      leftDisplay: Math.min(rawLeft, leftMax),
+      rightDisplay: Math.min(rawRight, rightMax),
+      leftMax,
+      rightMax,
+    }
+  }
+
+  const isCramped = rawLeft + rawRight > budget
+  let leftDisplay = rawLeft
+  let rightDisplay = rawRight
+
+  if (isCramped) {
+    if (lastResizedSide.value === 'left') {
+      leftDisplay = Math.min(rawLeft, Math.max(LEFT_MIN_WIDTH, budget - RIGHT_MIN_WIDTH))
+      rightDisplay = Math.min(rawRight, Math.max(RIGHT_MIN_WIDTH, budget - leftDisplay))
+    } else if (lastResizedSide.value === 'right') {
+      rightDisplay = Math.min(rawRight, Math.max(RIGHT_MIN_WIDTH, budget - LEFT_MIN_WIDTH))
+      leftDisplay = Math.min(rawLeft, Math.max(LEFT_MIN_WIDTH, budget - rightDisplay))
+    } else {
+      const extraBudget = Math.max(0, budget - LEFT_MIN_WIDTH - RIGHT_MIN_WIDTH)
+      const leftExtra = rawLeft - LEFT_MIN_WIDTH
+      const rightExtra = rawRight - RIGHT_MIN_WIDTH
+      const totalExtra = leftExtra + rightExtra
+      const scale = totalExtra > 0 ? extraBudget / totalExtra : 0
+      leftDisplay = Math.round(LEFT_MIN_WIDTH + leftExtra * scale)
+      rightDisplay = Math.round(RIGHT_MIN_WIDTH + rightExtra * scale)
+    }
+  }
+
+  return {
+    leftDisplay,
+    rightDisplay,
+    leftMax: clamp(
+      budget - (isCramped ? RIGHT_MIN_WIDTH : rightDisplay),
+      LEFT_MIN_WIDTH,
+      LEFT_MAX_WIDTH
+    ),
+    rightMax: clamp(
+      budget - (isCramped ? LEFT_MIN_WIDTH : leftDisplay),
+      RIGHT_MIN_WIDTH,
+      RIGHT_MAX_WIDTH
+    ),
+  }
+})
+
+const onLeftSidebarWidthUpdate = (val) => {
+  lastResizedSide.value = 'left'
+  filterSidebarWidth.value = val
+}
+
+const onRightSidebarWidthUpdate = (val) => {
+  lastResizedSide.value = 'right'
+  deckSidebarWidth.value = val
+}
 const rawHeaderHeight = ref(0)
 const filterIcon = computed(() => (isFilterOpen.value ? 'i-mdi:filter-off' : 'i-mdi:filter'))
 const headerOffsetHeight = computed(() => rawHeaderHeight.value)
@@ -446,42 +542,3 @@ onUnmounted(() => {
   uiStore.setLoading(false, { mode: 'page' })
 })
 </script>
-
-<style scoped>
-.sidebar-container {
-  overflow: hidden;
-  flex-shrink: 0;
-  width: 0;
-  transition: width 0.4s ease-in-out;
-}
-
-.left-sidebar {
-  --sidebar-width: 250px;
-}
-
-.left-sidebar.left-sidebar-open {
-  width: var(--sidebar-width);
-}
-
-.left-sidebar > :deep(*) {
-  width: var(--sidebar-width);
-  min-width: var(--sidebar-width);
-  max-width: var(--sidebar-width);
-}
-
-.right-sidebar {
-  --sidebar-width: 360px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.right-sidebar.right-sidebar-open {
-  width: var(--sidebar-width);
-}
-
-.right-sidebar > :deep(*) {
-  width: var(--sidebar-width);
-  min-width: var(--sidebar-width);
-  max-width: var(--sidebar-width);
-}
-</style>

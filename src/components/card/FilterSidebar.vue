@@ -293,7 +293,7 @@
               />
             </template>
           </div>
-          <div v-else class="power-grid">
+          <div v-else class="grid grid-cols-[repeat(auto-fill,minmax(46px,1fr))] gap-1.5">
             <button
               v-for="p in visiblePowers"
               :key="p"
@@ -687,12 +687,6 @@ const toggleSearchMode = () => {
 
 .power-range-input::placeholder {
   color: rgba(var(--ui-on-surface), 0.38);
-}
-
-.power-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
 }
 
 .native-chip--power {

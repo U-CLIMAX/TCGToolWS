@@ -16,6 +16,8 @@ export const useUIStore = defineStore(
     const country = ref(null)
     const isFilterOpen = ref(false)
     const isCardDeckOpen = ref(false)
+    const filterSidebarWidth = ref(250)
+    const deckSidebarWidth = ref(360)
     const cardClickMode = ref('none')
     const isLoading = ref(false)
     const isLoadingFinishing = ref(false)
@@ -254,6 +256,8 @@ export const useUIStore = defineStore(
       country,
       isFilterOpen,
       isCardDeckOpen,
+      filterSidebarWidth,
+      deckSidebarWidth,
       cardClickMode,
       isLoading,
       isLoadingFinishing,

@@ -5,7 +5,7 @@
     :class="{ 'gallery-content--hidden': isTauri && !smAndUp && isModalVisible }"
     :style="{
       paddingTop: `${smAndUp ? headerOffsetHeight + 18 : 0}px`,
-      height: containerHeight ? `${containerHeight}px` : 'auto',
+      height: containerHeight ? `${containerHeight}px` : undefined,
     }"
   >
     <div
@@ -117,7 +117,9 @@
 
       <UiDivider />
 
-      <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden themed-scrollbar sm:pr-2">
+      <div
+        class="@container flex-1 min-h-0 overflow-y-auto overflow-x-hidden themed-scrollbar sm:pr-2"
+      >
         <div
           v-if="Object.keys(deckStore.cardsInDeck).length === 0"
           class="text-center text-disabled mt-8"
@@ -146,7 +148,9 @@
                 {{ group.reduce((sum, item) => sum + item.quantity, 0) }}
               </UiChip>
             </div>
-            <div class="grid grid-cols-3 lg:grid-cols-4 gap-2">
+            <div
+              class="grid grid-cols-3 @[280px]:grid-cols-4 @[440px]:grid-cols-5 @[540px]:grid-cols-6 gap-2"
+            >
               <div v-for="item in group" :key="item.id">
                 <div class="card-container" @click="handleCardClick(item)">
                   <CardImage :card="item" rounded="3sm" class="preload-img">
@@ -952,13 +956,6 @@ const handleCardClick = (item) => {
 .card-container {
   position: relative;
   cursor: pointer;
-}
-
-.image-container {
-  position: relative;
-  border: 2px solid transparent;
-  border-radius: 6px;
-  transition: border-color 0.2s ease-in-out;
 }
 
 .quantity-badge {
