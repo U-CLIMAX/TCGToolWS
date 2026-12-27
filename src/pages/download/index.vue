@@ -140,7 +140,7 @@
                 <UiBtn
                   variant="flat"
                   rounded="pill"
-                  class="gitcode-btn flex-1 h-[46px] font-bold px-5"
+                  class="gitcode-btn sm:flex-1 h-[46px] font-bold px-5"
                   @click="openUrl('https://gitcode.com/zhuang39/TCGToolWS/releases')"
                 >
                   <template #prepend>
