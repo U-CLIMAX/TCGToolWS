@@ -59,11 +59,13 @@
                     </div>
                   </div>
 
-                  <div class="flex gap-2 items-center sm:grow-0 grow w-full sm:w-auto">
+                  <div
+                    v-if="authStore.isAuthenticated"
+                    class="flex gap-2 items-center sm:grow-0 grow w-full sm:w-auto"
+                  >
                     <InsetTabs
                       v-model="localFilters.source"
-                      :options="sourceOptions"
-                      class="gallery-source-tabs"
+                      :options="SOURCE_OPTIONS"
                       @update:model-value="handleSearch"
                     >
                       <template #tab-item="{ option }">
@@ -316,6 +318,11 @@ useHead({
   link: [{ rel: 'canonical', href: `${siteUrl}/gallery` }],
 })
 
+const SOURCE_OPTIONS = Object.freeze([
+  { title: '全部卡组', value: 'all' },
+  { title: '我的分享', value: 'mine' },
+])
+
 const SORT_OPTIONS = Object.freeze([
   { title: '时间从新到旧', value: 'newest' },
   { title: '时间从旧到新', value: 'oldest' },
@@ -379,14 +386,6 @@ const drawerWidth = computed(() => {
 const maxDecks = computed(() => (authStore.userRole === 0 ? 20 : Infinity))
 const isMineSource = computed(() => galleryStore.filters.source === 'mine')
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
-
-const sourceOptions = computed(() => {
-  const options = [{ title: '全部卡组', value: 'all' }]
-  if (authStore.isAuthenticated) {
-    options.push({ title: '我的分享', value: 'mine' })
-  }
-  return options
-})
 
 const localFilters = ref({
   source: 'all',

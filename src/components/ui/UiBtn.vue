@@ -2,7 +2,7 @@
   <component
     :is="rootTag"
     v-bind="linkAttrs"
-    class="ui-btn inline-flex items-center justify-center select-none border-solid overflow-hidden ui-focus-ring active:scale-[0.97] disabled:pointer-events-none"
+    class="ui-btn inline-flex items-center justify-center select-none border-solid ui-focus-ring active:scale-[0.97] disabled:pointer-events-none"
     :class="[
       sizeClass,
       shapeClass,
