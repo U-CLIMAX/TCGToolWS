@@ -164,11 +164,8 @@
   <!-- Card Detail Modal -->
   <UiDialog
     v-model="isModalVisible"
-    :transition="isTauri && !smAndUp ? '' : 'ui-fade'"
-    eager
     :fullscreen="!smAndUp"
     :max-width="!smAndUp ? undefined : smAndDown ? '85%' : '1050px'"
-    :max-height="!smAndUp ? undefined : '95%'"
     :close-on-back="!smAndUp"
   >
     <CardDetailDialog
