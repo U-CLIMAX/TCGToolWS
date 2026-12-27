@@ -150,8 +150,8 @@
               :model-value="noticeStore.hasNew"
               color="error"
               dot
-              :offset-x="0"
-              :offset-y="2"
+              :offset-x="2"
+              :offset-y="4"
             >
               <UiIcon
                 icon="i-mdi:account-circle"
