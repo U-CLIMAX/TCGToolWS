@@ -27,7 +27,7 @@
       item-key="key"
       :resolve-grid="resolveGalleryGrid"
       :estimate-row-height="estimateGalleryRowHeight"
-      content-class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] pt-4 px-3"
+      content-class="page-container pt-4 px-3"
       :has-more="galleryStore.pagination.hasMore"
       :loading="galleryStore.isLoading"
       class="h-full themed-scrollbar py-4"
@@ -36,10 +36,7 @@
       @load-more="loadMore"
     >
       <template #before>
-        <div
-          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px]"
-          :class="{ 'mt-3': smAndUp }"
-        >
+        <div class="page-container" :class="{ 'mt-3': smAndUp }">
           <div class="flex justify-center px-3">
             <div class="w-full max-w-[1280px]">
               <div
@@ -218,10 +215,7 @@
           </div>
         </div>
 
-        <div
-          v-if="isMineSource"
-          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] pt-4 pb-0 px-3"
-        >
+        <div v-if="isMineSource" class="page-container pt-4 pb-0 px-3">
           <div class="group-header">
             <div class="flex items-center gap-2">
               <UiIcon :icon="DeckGalleryIcon" :size="24" />

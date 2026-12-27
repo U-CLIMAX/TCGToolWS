@@ -7,13 +7,13 @@
       item-key="id"
       :resolve-grid="resolveSeriesGrid"
       :estimate-row-height="estimateSeriesRowHeight"
-      :content-class="['mx-auto max-w-[1280px] px-4 pt-0', !smAndUp && 'px-10']"
+      content-class="page-container px-10 sm:px-4 pt-0"
       item-class="flex justify-center w-full"
       class="h-full themed-scrollbar py-4"
       :style="{ '--sb-margin-top': '27px' }"
     >
       <template #before>
-        <div class="mx-auto max-w-[1280px] px-4 py-0" :class="{ 'mt-3': smAndUp }">
+        <div class="page-container px-4 py-0 sm:mt-3">
           <div
             v-if="recentlyViewed.length > 0"
             class="rounded-xl elevation-2"
@@ -77,7 +77,7 @@
           </div>
         </div>
 
-        <div class="mx-auto max-w-[1280px] px-4 py-0" :class="{ 'px-10': !smAndUp }">
+        <div class="page-container px-10 sm:px-4 py-0">
           <div class="flex flex-col sm:flex-row items-center mt-4 mb-4">
             <InsetTabs
               v-model="selectedGameType"
@@ -159,14 +159,20 @@ const SORT_FIELDS = Object.freeze([
   { label: 'Name', value: 'name' },
 ])
 
-// Pre-compute lowercase search keys and release timestamps once to keep filtering/sorting allocation-free
-const allSeries = Object.values(seriesMap).map((item) => ({
-  ...item,
-  displayName: item.name.replace('[cn]', ''),
-  _nameLower: item.name.toLowerCase(),
-  _prefixesLower: item.prefixes.map((p) => p.toLowerCase()),
-  _releaseTime: item.latestReleaseDate === '-' ? 0 : Date.parse(item.latestReleaseDate) || 0,
-}))
+// Pre-compute lowercase search keys, display strings, and release timestamps once to keep filtering/sorting/rendering allocation-free
+const seriesById = Object.create(null)
+const allSeries = Object.values(seriesMap).map((item) => {
+  const enriched = {
+    ...item,
+    displayName: item.name.replace('[cn]', ''),
+    displayPrefixes: item.prefixes.map((p) => p.replace('[cn]', '')).join(', '),
+    _nameLower: item.name.toLowerCase(),
+    _prefixesLower: item.prefixes.map((p) => p.toLowerCase()),
+    _releaseTime: item.latestReleaseDate === '-' ? 0 : Date.parse(item.latestReleaseDate) || 0,
+  }
+  seriesById[item.id] = enriched
+  return enriched
+})
 
 const virtualGridRef = ref(null)
 const scrollContainer = computed(() => virtualGridRef.value?.scrollEl || null)
@@ -237,9 +243,9 @@ const toggleSort = (field) => {
 const recentStore = useRecentStore()
 const { seriesIds } = storeToRefs(recentStore)
 
-const recentlyViewed = computed(() => seriesIds.value.map((id) => seriesMap[id]).filter(Boolean))
+const recentlyViewed = computed(() => seriesIds.value.map((id) => seriesById[id]).filter(Boolean))
 
-const { smAndDown, smAndUp } = useDisplay()
+const { smAndDown } = useDisplay()
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
 const selectedGameColor = computed(
   () => GAME_TYPE_OPTIONS.find((o) => o.value === selectedGameType.value)?.color

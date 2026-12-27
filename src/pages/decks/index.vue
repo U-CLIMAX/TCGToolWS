@@ -6,7 +6,7 @@
       item-key="key"
       :resolve-grid="resolveDeckGrid"
       :estimate-row-height="estimateDeckRowHeight"
-      content-class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] deck-grid-wrap"
+      content-class="page-container deck-grid-wrap"
       :has-more="!isLocalMode && initialLoadingComplete && deckStore.pagination.hasMore"
       :loading="!isLocalMode && deckStore.isLoading"
       class="h-full themed-scrollbar py-4"
@@ -15,10 +15,7 @@
     >
       <template #before>
         <!-- Header Area (Search & Filters) -->
-        <div
-          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px]"
-          :class="{ 'mt-3': smAndUp }"
-        >
+        <div class="page-container" :class="{ 'mt-3': smAndUp }">
           <div class="flex justify-center px-3">
             <div
               class="search-container w-full p-4 sm:p-5 rounded-xl elevation-2"
@@ -151,10 +148,7 @@
         </div>
 
         <!-- Group Header -->
-        <div
-          v-if="initialLoadingComplete || isLocalMode"
-          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px]"
-        >
+        <div v-if="initialLoadingComplete || isLocalMode" class="page-container">
           <div class="group-header">
             <div class="flex items-center gap-4 flex-wrap">
               <div class="flex items-center gap-2">
@@ -537,15 +531,11 @@ const displayedDecks = computed(() => {
   return items
 })
 
-const resolveDeckGrid = (_containerWidth, viewportWidth) => {
-  if (viewportWidth >= 2000) return { cols: 10, gap: 16 }
-  if (viewportWidth >= 1680) return { cols: 8, gap: 14 }
-  if (viewportWidth >= 1360) return { cols: 7, gap: 14 }
-  if (viewportWidth >= 1080) return { cols: 6, gap: 12 }
-  if (viewportWidth >= 800) return { cols: 5, gap: 12 }
-  if (viewportWidth >= 600) return { cols: 4, gap: 10 }
-  if (viewportWidth >= 480) return { cols: 3, gap: 10 }
-  return { cols: 3, gap: 8 }
+const resolveDeckGrid = (containerWidth, viewportWidth) => {
+  if (viewportWidth < 480) return { cols: 3, gap: 8 }
+  if (viewportWidth < 600) return { cols: 3, gap: 10 }
+  const gap = containerWidth >= 1600 ? 16 : containerWidth >= 1200 ? 14 : 12
+  return { cols: Math.max(4, Math.floor((containerWidth + gap) / (168 + gap))), gap }
 }
 
 const estimateDeckRowHeight = (colWidth) => Math.round(colWidth)

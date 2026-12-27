@@ -18,7 +18,7 @@
         <div class="p-2 w-full">
           <div class="text-caption text-white truncate mb-1">
             <UiIcon size="x-small" class="mr-1" icon="i-mdi:layers-outline" />
-            {{ seriesData.prefixes.map((p) => p.replace('[cn]', '')).join(', ') }}
+            {{ displayPrefixes }}
           </div>
           <div class="text-caption text-white">
             {{ seriesData.latestReleaseDate }}
@@ -37,7 +37,7 @@
         <div class="flex items-center flex-1 text-medium-emphasis overflow-hidden min-w-0">
           <UiIcon size="x-small" class="mr-1 shrink-0" icon="i-mdi:layers-outline" />
           <div class="truncate pr-px font-DINCond font-normal">
-            {{ seriesData.prefixes.map((p) => p.replace('[cn]', '')).join(', ') }}
+            {{ displayPrefixes }}
           </div>
         </div>
         <div class="text-medium-emphasis ml-2 shrink-0 font-DINCond font-normal">
@@ -79,6 +79,12 @@ const props = defineProps({
 
 const uiStore = useUIStore()
 const hasBackgroundImage = computed(() => !!uiStore.backgroundImage)
+
+const displayPrefixes = computed(
+  () =>
+    props.seriesData.displayPrefixes ??
+    props.seriesData.prefixes.map((p) => p.replace('[cn]', '')).join(', ')
+)
 
 const seriesIconUrl = computed(() => {
   const encoded = encodeURIComponent(props.seriesData.id)

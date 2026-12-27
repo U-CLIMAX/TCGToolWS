@@ -5,10 +5,7 @@
       class="h-full overflow-y-auto themed-scrollbar"
       :style="{ '--sb-margin-top': '27px' }"
     >
-      <div
-        class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px]"
-        :class="smAndUp ? 'mt-8 px-4 pb-12' : 'p-4 pb-10'"
-      >
+      <div class="page-container" :class="smAndUp ? 'mt-8 px-4 pb-12' : 'p-4 pb-10'">
         <div class="px-3">
           <div class="flex items-center" :class="smAndUp ? 'gap-4 mb-8' : 'gap-3 mb-4'">
             <UiAvatar
@@ -301,6 +298,12 @@ const filteredBanlistData = computed(() => {
 @media (min-width: 600px) {
   .banlist-masonry {
     column-count: 2;
+  }
+}
+
+@media (min-width: 1920px) {
+  .banlist-masonry {
+    column-count: 3;
   }
 }
 

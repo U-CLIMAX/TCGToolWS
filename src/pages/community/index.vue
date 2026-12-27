@@ -6,17 +6,14 @@
       item-key="id"
       :resolve-grid="resolveCommunityGrid"
       :estimate-row-height="estimateCommunityRowHeight"
-      content-class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] pt-4 px-3"
+      content-class="page-container pt-4 px-3"
       :grid-class="{ 'filtering-fade': isFiltering }"
       class="h-full themed-scrollbar py-4"
       :style="{ '--sb-margin-top': '27px' }"
     >
       <template #before>
         <!-- Header Area -->
-        <div
-          class="mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1800px] shrink-0 px-3"
-          :class="{ 'mt-4': smAndUp }"
-        >
+        <div class="page-container shrink-0 px-3" :class="{ 'mt-4': smAndUp }">
           <div
             class="header-section flex items-center"
             :class="smAndUp ? 'gap-4 mb-8' : 'gap-3 mb-4'"
@@ -365,12 +362,10 @@ const filteredAllItems = computed(() => {
 
 const gridItems = computed(() => [SURVEY_ITEM, ...filteredAllItems.value])
 
-const resolveCommunityGrid = (_containerWidth, viewportWidth) => {
-  if (viewportWidth >= 1920) return { cols: 6, gap: 24 }
-  if (viewportWidth >= 1280) return { cols: 4, gap: 24 }
-  if (viewportWidth >= 960) return { cols: 3, gap: 24 }
-  if (viewportWidth >= 600) return { cols: 2, gap: 8 }
-  return { cols: 1, gap: 8 }
+const resolveCommunityGrid = (containerWidth, viewportWidth) => {
+  if (viewportWidth < 600) return { cols: 1, gap: 8 }
+  if (viewportWidth < 960) return { cols: 2, gap: 8 }
+  return { cols: Math.max(3, Math.floor((containerWidth + 24) / 288)), gap: 24 }
 }
 
 const estimateCommunityRowHeight = () => 160

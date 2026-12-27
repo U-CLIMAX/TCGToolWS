@@ -124,6 +124,8 @@ export default defineConfig({
     'text-disabled': 'text-[rgba(var(--ui-on-surface),var(--ui-disabled-opacity))]',
 
     // Shared UI chrome
+    'page-container':
+      'mx-auto w-full md:max-w-[900px] lg:max-w-[1200px] xl:max-w-[1600px] xxl:max-w-[2000px]',
     'ui-surface': 'bg-surface text-high-emphasis',
     'ui-border':
       'border border-solid border-[rgba(var(--ui-border-color),var(--ui-border-opacity))]',
