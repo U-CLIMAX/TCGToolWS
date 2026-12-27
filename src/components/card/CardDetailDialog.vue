@@ -192,20 +192,16 @@
                   :key="r"
                   :type="isFilterable ? 'button' : undefined"
                   class="native-chip font-wenkai"
-                  :class="{
-                    'native-chip--static': !isFilterable,
-                    'native-chip--selected':
-                      isFilterable && activeFilterStore.selectedTraits.includes(r),
-                    [isLightMode ? 'text-indigo-darken-1' : 'text-indigo-lighten-2']:
-                      isFilterable && activeFilterStore.selectedTraits.includes(r),
-                  }"
-                  :aria-pressed="
-                    isFilterable ? activeFilterStore.selectedTraits.includes(r) : undefined
-                  "
+                  :class="[
+                    isFilterable ? 'native-chip--dot' : 'native-chip--static',
+                    isTraitSelected(r) && [
+                      'native-chip--selected',
+                      isLightMode ? 'text-indigo-darken-1' : 'text-indigo-lighten-2',
+                    ],
+                  ]"
+                  :aria-pressed="isFilterable ? isTraitSelected(r) : undefined"
                   v-tooltip:top="{
-                    text: activeFilterStore.selectedTraits.includes(r)
-                      ? '移除此特征筛选'
-                      : '添加此特征筛选',
+                    text: isTraitSelected(r) ? '移除此特征筛选' : '添加此特征筛选',
                     disabled: !isFilterable || isTouch,
                   }"
                   @click="isFilterable ? handleTraitClick(r) : undefined"
@@ -416,6 +412,8 @@ const isFilterable = computed(() => ['SeriesDetail', 'GlobalSearch'].includes(ro
 const activeFilterStore = computed(() =>
   route.name === 'GlobalSearch' ? globalSearchStore : filterStore
 )
+const selectedTraitSet = computed(() => new Set(activeFilterStore.value.selectedTraits))
+const isTraitSelected = (trait) => isFilterable.value && selectedTraitSet.value.has(trait)
 
 const isDownloadTextDialogOpen = ref(false)
 const isDownloadCardDialogOpen = ref(false)
@@ -1068,77 +1066,5 @@ const submitReport = async () => {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
-}
-
-.native-chip-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.native-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  box-sizing: border-box;
-  height: 28px;
-  padding: 0 12px 0 10px;
-  border: 1px solid rgba(var(--ui-on-surface), 0.2);
-  border-radius: 9999px;
-  font-size: 14px;
-  line-height: 1;
-  user-select: none;
-  cursor: pointer;
-  background-color: transparent;
-  color: rgba(var(--ui-on-surface), 0.7);
-  contain: layout paint style;
-  transition:
-    border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.1s ease;
-  vertical-align: middle;
-}
-
-.native-chip:not(.native-chip--static):hover {
-  border-color: rgba(var(--ui-on-surface), 0.45);
-  color: rgba(var(--ui-on-surface), 0.87);
-}
-
-.native-chip:not(.native-chip--static):active {
-  transform: scale(0.96);
-}
-
-.native-chip--selected,
-.native-chip--selected:not(.native-chip--static):hover {
-  border-color: currentColor;
-}
-
-.native-chip::before {
-  content: '';
-  flex-shrink: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: currentColor;
-  opacity: 0.4;
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.native-chip--selected::before {
-  opacity: 1;
-  transform: scale(1.15);
-}
-
-.native-chip--static {
-  cursor: default;
-}
-
-.native-chip:focus-visible {
-  outline: 2px solid rgb(var(--ui-primary));
-  outline-offset: 1px;
 }
 </style>

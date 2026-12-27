@@ -11,7 +11,7 @@
   gap: 8px;
 }
 
-.native-chip {
+:where(.native-chip) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -40,17 +40,43 @@
   font-size: 12px;
 }
 
-.native-chip:hover:not(:disabled) {
+.native-chip--dot {
+  gap: 6px;
+  padding-left: 10px;
+}
+
+.native-chip--dot::before {
+  content: '';
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.4;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.native-chip--dot.native-chip--selected::before {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.native-chip--static {
+  cursor: default;
+}
+
+.native-chip:where(:not(.native-chip--static):not(.native-chip--selected):not(:disabled)):hover {
   border-color: rgba(var(--ui-on-surface), 0.45);
   color: rgba(var(--ui-on-surface), 0.87);
 }
 
-.native-chip:active:not(:disabled) {
+.native-chip:where(:not(.native-chip--static):not(:disabled)):active {
   transform: scale(0.96);
 }
 
-.native-chip--selected,
-.native-chip--selected:hover:not(:disabled) {
+.native-chip--selected {
   border-color: currentColor;
 }
 
