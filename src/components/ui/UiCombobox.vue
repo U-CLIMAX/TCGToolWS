@@ -83,7 +83,7 @@
       >
         <span
           class="text-[20px] transition-transform duration-150"
-          :class="[menuIcon, { 'rotate-180': isOpen }]"
+          :class="[menuIcon, { 'rotate-180': showMenu }]"
         />
       </button>
     </div>
@@ -99,7 +99,7 @@
     <Teleport to="body">
       <Transition name="ui-fade">
         <div
-          v-if="isOpen"
+          v-if="showMenu"
           ref="menuRef"
           role="listbox"
           data-ui-overlay="combobox"
@@ -274,6 +274,10 @@ const props = defineProps({
     type: String,
     default: '无匹配结果',
   },
+  hideNoData: {
+    type: Boolean,
+    default: false,
+  },
   hint: {
     type: String,
     default: '',
@@ -423,6 +427,10 @@ const filteredItems = computed(() => {
 
 const visibleItems = computed(() => filteredItems.value.slice(0, props.maxRenderItems))
 
+const showMenu = computed(
+  () => isOpen.value && !(props.hideNoData && filteredItems.value.length === 0)
+)
+
 const isUnderlined = computed(() => props.variant === 'underlined')
 const isBorderlessFill = computed(
   () => props.variant === 'solo' || props.variant === 'solo-filled' || props.variant === 'filled'
@@ -472,7 +480,7 @@ const fieldStyle = computed(() => {
     if (hasError.value) {
       style.borderBottomColor = 'rgb(var(--ui-error))'
       style.boxShadow = '0 1px 0 0 rgb(var(--ui-error))'
-    } else if (isFocused.value || isOpen.value) {
+    } else if (isFocused.value || showMenu.value) {
       style.borderBottomColor = activeColor
       style.boxShadow = `0 1px 0 0 ${activeColor}`
     } else {
@@ -483,7 +491,7 @@ const fieldStyle = computed(() => {
   if (isBorderlessFill.value) {
     if (hasError.value) {
       style.borderColor = 'rgb(var(--ui-error))'
-    } else if (isFocused.value || isOpen.value) {
+    } else if (isFocused.value || showMenu.value) {
       style.borderColor = 'transparent'
       style.boxShadow = `inset 0 0 0 1.5px ${activeColor}`
     }
@@ -491,7 +499,7 @@ const fieldStyle = computed(() => {
   }
   if (hasError.value) {
     style.borderColor = 'rgb(var(--ui-error))'
-  } else if (isFocused.value || isOpen.value) {
+  } else if (isFocused.value || showMenu.value) {
     style.borderColor = activeColor
     style.boxShadow = `inset 0 0 0 1px ${activeColor}`
   } else {
@@ -536,6 +544,7 @@ const commitCustomValue = (rawText) => {
 
 const onBlur = () => {
   isFocused.value = false
+  if (!showMenu.value) isOpen.value = false
   if (props.creatable && searchText.value.trim()) {
     commitCustomValue(searchText.value)
   } else if (!props.multiple) {
@@ -610,7 +619,11 @@ const onKeyDown = (e) => {
         (highlightedIndex.value - 1 + visibleItems.value.length) % visibleItems.value.length
     }
   } else if (e.key === 'Enter') {
-    if (isOpen.value && highlightedIndex.value >= 0 && visibleItems.value[highlightedIndex.value]) {
+    if (
+      showMenu.value &&
+      highlightedIndex.value >= 0 &&
+      visibleItems.value[highlightedIndex.value]
+    ) {
       e.preventDefault()
       selectItem(visibleItems.value[highlightedIndex.value])
     } else if (props.creatable && searchText.value.trim()) {
@@ -643,10 +656,12 @@ const teardown = () => {
   document.removeEventListener('pointerdown', onPointerDownOutside, true)
 }
 
-// Position floating dropdown list while open
-watch(isOpen, async (open) => {
-  if (open) {
+// Position floating dropdown list while menu is visible
+watch(showMenu, async (visible) => {
+  if (visible) {
     await nextTick()
+    if (!showMenu.value) return
+    teardown()
     if (triggerRef.value && menuRef.value) {
       stopFloating = attachFloating(triggerRef.value, menuRef.value, {
         placement: 'bottom-start',
