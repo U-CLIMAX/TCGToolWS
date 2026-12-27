@@ -17,7 +17,6 @@
       },
     ]"
     :style="itemStyle"
-    @click="onClick"
   >
     <slot name="prepend">
       <UiIcon v-if="prependIcon" :icon="prependIcon" :size="iconSize" class="shrink-0" />
@@ -40,7 +39,7 @@
 </template>
 
 <script setup>
-import { computed, inject } from 'vue'
+import { computed, inject, useAttrs } from 'vue'
 import { RouterLink } from 'vue-router'
 import { resolveColor } from '@/utils/colorPalette'
 import { getRoundedClass } from '@/utils/uiClasses'
@@ -106,15 +105,16 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['click'])
+const attrs = useAttrs()
 const listCtx = inject(LIST_KEY, null)
 
-const isInteractive = computed(() => Boolean(props.to || props.href || props.link))
+const isClickable = computed(() => Boolean(props.link || attrs.onClick))
+const isInteractive = computed(() => Boolean(props.to || props.href || isClickable.value))
 
 const rootTag = computed(() => {
   if (props.to) return RouterLink
   if (props.href) return 'a'
-  if (props.link) return 'button'
+  if (isClickable.value) return 'button'
   return 'div'
 })
 
@@ -127,7 +127,7 @@ const linkAttrs = computed(() => {
       rel: props.target === '_blank' ? 'noopener noreferrer' : undefined,
     }
   }
-  if (props.link) return { type: 'button' }
+  if (isClickable.value) return { type: 'button', disabled: props.disabled || undefined }
   return {}
 })
 
@@ -171,10 +171,6 @@ const itemStyle = computed(() => {
   }
   return undefined
 })
-
-const onClick = (event) => {
-  if (!props.disabled) emit('click', event)
-}
 </script>
 
 <style>
