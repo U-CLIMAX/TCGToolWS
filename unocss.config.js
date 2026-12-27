@@ -129,8 +129,16 @@ export default defineConfig({
       'border border-solid border-[rgba(var(--ui-border-color),var(--ui-border-opacity))]',
     'ui-focus-ring':
       'focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1',
+    'fab-bottom-left': 'fixed bottom-4 left-4 z-10 flex gap-3 fab-bottom-offset',
   },
   rules: [
+    [
+      'fab-bottom-offset',
+      {
+        transform: 'translateY(calc(-1 * var(--bottom-nav-offset, 0px)))',
+        transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    ],
     ['elevation-0', { 'box-shadow': 'none' }],
     [
       'elevation-1',

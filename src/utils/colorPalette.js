@@ -151,16 +151,24 @@ export const resolveColor = (color, alpha) => {
   return color
 }
 
+const ON_COLOR_MAP = {
+  'default': 'rgb(var(--ui-on-surface))',
+  'surface': 'rgb(var(--ui-on-surface))',
+  'surface-light': 'rgb(var(--ui-on-surface))',
+  'background': 'rgb(var(--ui-on-surface))',
+  'on-surface': 'rgb(var(--ui-surface))',
+  'surface-variant': 'rgb(var(--ui-on-surface-variant))',
+  'on-surface-variant': 'rgb(var(--ui-surface-variant))',
+  'grey-btn': 'rgb(var(--ui-surface))',
+}
+
 /**
  * Determine legible foreground text color for a filled background of the given color token.
  * @param {string | undefined | null} color
  */
 export const resolveOnColor = (color) => {
   if (!color) return 'rgb(var(--ui-on-surface))'
-  if (color === 'default' || color === 'surface' || color === 'surface-light') {
-    return 'rgb(var(--ui-on-surface))'
-  }
-  if (color === 'grey-btn') return 'rgb(var(--ui-surface))'
+  if (ON_COLOR_MAP[color]) return ON_COLOR_MAP[color]
   if (DARK_TEXT_COLORS.has(color)) return '#121212'
   return '#ffffff'
 }

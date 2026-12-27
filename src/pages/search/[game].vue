@@ -118,20 +118,18 @@
 
       <!-- Mobile FABs for Bottom Sheet -->
       <div v-if="!smAndUp" class="h-0 overflow-hidden">
-        <div class="fab-bottom-left-container flex gap-3">
+        <div class="fab-bottom-left">
           <UiBtn
             icon="i-mdi:layers-search"
-            size="default"
             color="primary"
-            class="opacity-90 elevation-4"
+            class="w-12 h-12 opacity-90 elevation-4"
             :disabled="globalSearchStore.isLoading"
             @click="sheetContent = 'filter'"
           />
           <UiBtn
             icon="i-mdi:camera-outline"
-            size="default"
             color="primary"
-            class="opacity-90 elevation-4"
+            class="w-12 h-12 opacity-90 elevation-4"
             :disabled="globalSearchStore.isLoading"
             @click="isScannerOpen = true"
           />
@@ -336,14 +334,5 @@ onUnmounted(() => {
   width: var(--sidebar-width);
   min-width: var(--sidebar-width);
   max-width: var(--sidebar-width);
-}
-
-.fab-bottom-left-container {
-  position: fixed;
-  bottom: 16px;
-  left: 16px;
-  z-index: 10;
-  transform: translateY(calc(-1 * var(--bottom-nav-offset, 0px)));
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 </style>

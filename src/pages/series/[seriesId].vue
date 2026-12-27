@@ -139,28 +139,26 @@
 
       <!-- Mobile FABs for Bottom Sheet -->
       <div v-if="!smAndUp" class="h-0 overflow-hidden">
-        <div class="fab-bottom-left-container flex gap-3">
+        <div class="fab-bottom-left">
           <UiBtn
             icon="i-mdi:filter"
-            size="default"
             color="primary"
-            class="opacity-90 elevation-4"
+            class="w-12 h-12 opacity-90 elevation-4"
             @click="sheetContent = 'filter'"
           />
 
           <UiBadge
             :content="deckStore.totalCardCount"
             :model-value="deckStore.totalCardCount > 0"
-            color="on-surface"
-            :offset-x="4"
-            :offset-y="4"
+            color="surface-variant"
+            :offset-x="8"
+            :offset-y="8"
             class="opacity-90"
           >
             <UiBtn
               icon="i-mdi:cards"
-              size="default"
               color="primary"
-              class="opacity-90 elevation-4"
+              class="w-12 h-12 elevation-4"
               @click="sheetContent = 'deck'"
             />
           </UiBadge>
@@ -485,14 +483,5 @@ onUnmounted(() => {
   width: var(--sidebar-width);
   min-width: var(--sidebar-width);
   max-width: var(--sidebar-width);
-}
-
-.fab-bottom-left-container {
-  position: fixed;
-  bottom: 16px;
-  left: 16px;
-  z-index: 10;
-  transform: translateY(calc(-1 * var(--bottom-nav-offset, 0px)));
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 </style>

@@ -4,7 +4,7 @@
       v-show="isFabVisible"
       icon
       :size="!smAndUp ? 'small' : 'large'"
-      class="fixed right-4 bottom-4 back-to-top-btn elevation-4"
+      class="fixed right-4 bottom-4 z-1000 opacity-85 elevation-4 fab-bottom-offset"
       @click="scrollToTop"
     >
       <img
@@ -86,12 +86,3 @@ watch(
   }
 )
 </script>
-
-<style scoped>
-.back-to-top-btn {
-  opacity: 0.85;
-  z-index: 1000;
-  transform: translateY(calc(-1 * var(--bottom-nav-offset, 0px)));
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-</style>

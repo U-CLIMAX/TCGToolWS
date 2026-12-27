@@ -56,6 +56,7 @@ import { resolveColor, resolveOnColor } from '@/utils/colorPalette'
 import { getRoundedClass } from '@/utils/uiClasses'
 
 const BTN_TOGGLE_KEY = Symbol.for('ui-btn-toggle')
+const VALID_SIZES = new Set(['x-small', 'small', 'default', 'large', 'x-large'])
 
 const props = defineProps({
   variant: {
@@ -184,44 +185,9 @@ const iconSize = computed(() => {
 })
 
 const sizeClass = computed(() => {
-  if (isIconOnly.value) {
-    if (props.density === 'compact') {
-      const compactMap = {
-        'x-small': 'w-6 h-6 p-0',
-        'small': 'w-7 h-7 p-0',
-        'default': 'w-7 h-7 p-0',
-        'large': 'w-9 h-9 p-0',
-        'x-large': 'w-11 h-11 p-0',
-      }
-      return compactMap[props.size] || compactMap.default
-    }
-    const map = {
-      'x-small': 'w-8 h-8 p-0',
-      'small': 'w-9 h-9 p-0',
-      'default': 'w-10 h-10 p-0',
-      'large': 'w-11 h-11 p-0',
-      'x-large': 'w-13 h-13 p-0',
-    }
-    return map[props.size] || map.default
-  }
-  if (props.density === 'compact') {
-    const compactMap = {
-      'x-small': 'h-5.5 px-2 text-xs',
-      'small': 'h-7 px-3 text-[13px]',
-      'default': 'h-7.5 px-3.5 text-sm',
-      'large': 'h-9 px-4 text-sm',
-      'x-large': 'h-11 px-5 text-base',
-    }
-    return compactMap[props.size] || compactMap.default
-  }
-  const map = {
-    'x-small': 'h-6 px-2 text-xs',
-    'small': 'h-7.5 px-3 text-[13px]',
-    'default': 'h-9 px-4 text-sm',
-    'large': 'h-11 px-5 text-base',
-    'x-large': 'h-13 px-6 text-base',
-  }
-  return map[props.size] || map.default
+  const size = VALID_SIZES.has(props.size) ? props.size : 'default'
+  const prefix = props.density === 'compact' ? 'ui-btn--compact-' : 'ui-btn--'
+  return isIconOnly.value ? `${prefix}icon-${size}` : `${prefix}${size}`
 })
 
 const shapeClass = computed(() => getRoundedClass(props.rounded, ''))
@@ -285,17 +251,123 @@ const onClick = (event) => {
 </script>
 
 <style>
-/* True zero-specificity defaults so caller UnoCSS utilities (absolute, font-bold, text-*, rounded-*) always win */
+/* True zero-specificity defaults so caller UnoCSS utilities (w-*, h-*, px-*, text-*, rounded-*) always win */
 :where(.ui-btn) {
   position: relative;
   border-width: 0;
+  padding: 0;
   font-weight: 500;
   border-radius: 4px;
   color: rgba(var(--ui-on-surface), var(--ui-high-emphasis-opacity));
+  transition:
+    color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :where(.ui-btn--icon) {
   border-radius: 50%;
+}
+
+:where(.ui-btn--x-small) {
+  height: 1.5rem;
+  padding-inline: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+:where(.ui-btn--small) {
+  height: 1.875rem;
+  padding-inline: 0.75rem;
+  font-size: 13px;
+}
+:where(.ui-btn--default) {
+  height: 2.25rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+:where(.ui-btn--large) {
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+:where(.ui-btn--x-large) {
+  height: 3.25rem;
+  padding-inline: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+:where(.ui-btn--compact-x-small) {
+  height: 1.375rem;
+  padding-inline: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+:where(.ui-btn--compact-small) {
+  height: 1.75rem;
+  padding-inline: 0.75rem;
+  font-size: 13px;
+}
+:where(.ui-btn--compact-default) {
+  height: 1.875rem;
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+:where(.ui-btn--compact-large) {
+  height: 2.25rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+:where(.ui-btn--compact-x-large) {
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+:where(.ui-btn--icon-x-small) {
+  width: 2rem;
+  height: 2rem;
+}
+:where(.ui-btn--icon-small) {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+:where(.ui-btn--icon-default) {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+:where(.ui-btn--icon-large) {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+:where(.ui-btn--icon-x-large) {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+:where(.ui-btn--compact-icon-x-small) {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+:where(.ui-btn--compact-icon-small),
+:where(.ui-btn--compact-icon-default) {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+:where(.ui-btn--compact-icon-large) {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+:where(.ui-btn--compact-icon-x-large) {
+  width: 2.75rem;
+  height: 2.75rem;
 }
 </style>
 
@@ -305,12 +377,6 @@ const onClick = (event) => {
   font-family: inherit;
   white-space: nowrap;
   letter-spacing: 0.04em;
-  transition:
-    color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ui-btn--icon {

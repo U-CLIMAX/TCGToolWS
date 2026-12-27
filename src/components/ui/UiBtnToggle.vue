@@ -1,7 +1,7 @@
 <template>
   <div
     role="group"
-    class="inline-flex items-stretch overflow-hidden"
+    class="ui-btn-toggle inline-flex items-stretch overflow-hidden"
     :class="[
       roundedClass,
       divided ? 'divide-x divide-[rgba(var(--ui-border-color),var(--ui-border-opacity))]' : '',
@@ -41,7 +41,7 @@ const props = defineProps({
   },
   rounded: {
     type: String,
-    default: 'lg',
+    default: '',
   },
   divided: {
     type: Boolean,
@@ -51,7 +51,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-const roundedClass = computed(() => getRoundedClass(props.rounded, 'rounded-lg'))
+const roundedClass = computed(() => getRoundedClass(props.rounded, ''))
 
 const isSelected = (val) => {
   if (props.multiple) {
@@ -88,3 +88,9 @@ provide(BTN_TOGGLE_KEY, {
   color: computed(() => props.color),
 })
 </script>
+
+<style>
+:where(.ui-btn-toggle) {
+  border-radius: 8px;
+}
+</style>

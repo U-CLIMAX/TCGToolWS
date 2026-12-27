@@ -2,44 +2,38 @@
   <div
     v-bind="$attrs"
     ref="draggableContainer"
-    class="floating-toggle-container flex items-center elevation-4 opacity-90 rounded-pill bg-surface"
+    class="absolute z-1000 touch-none flex items-center elevation-4 opacity-90 rounded-pill bg-surface"
     :style="containerStyle"
   >
     <div
-      class="drag-handle flex items-center justify-center cursor-grab"
+      class="h-full py-1 flex items-center justify-center cursor-grab active:cursor-grabbing"
       @touchstart.stop="startDrag"
       @mousedown.stop="startDrag"
     >
-      <UiIcon icon="i-mdi:drag-vertical" :size="16" class="text-medium-emphasis mx-1" />
+      <UiIcon icon="i-mdi:drag-vertical" :size="18" class="text-medium-emphasis mx-1.5" />
     </div>
     <UiBtnToggle
       v-model="uiStore.cardClickMode"
       color="primary"
       variant="flat"
-      rounded="pill"
       divided
       mandatory
-      class="toggle-wrapper"
+      class="pointer-events-auto rounded-l-none rounded-r-pill"
     >
-      <UiBtn variant="text" density="compact" value="remove" rounded="0" class="px-3.5 min-w-0">
-        <UiIcon icon="i-mdi:minus" :size="18" style="transform: rotate(-90deg)" />
+      <UiBtn variant="text" value="remove" rounded="0" class="h-10">
+        <UiIcon icon="i-mdi:minus" :size="20" class="-rotate-90" />
       </UiBtn>
-      <UiBtn variant="text" density="compact" value="none" rounded="0" class="px-3.5 min-w-0">
-        <UiIcon
-          icon="i-mdi:cursor-default-click-outline"
-          :size="18"
-          style="transform: rotate(-90deg)"
-        />
+      <UiBtn variant="text" value="none" rounded="0" class="h-10">
+        <UiIcon icon="i-mdi:cursor-default-click-outline" :size="20" class="-rotate-90" />
       </UiBtn>
       <UiBtn
         variant="text"
-        density="compact"
         value="add"
         rounded="0"
-        class="px-3.5 min-w-0"
+        class="h-10"
         :disabled="deckStore.totalCardCount >= 50 && userRole === 0"
       >
-        <UiIcon icon="i-mdi:plus" :size="18" />
+        <UiIcon icon="i-mdi:plus" :size="20" />
       </UiBtn>
     </UiBtnToggle>
   </div>
@@ -140,23 +134,3 @@ const stopDrag = () => {
   uiStore.floatingTogglePosition = { ...position.value }
 }
 </script>
-
-<style scoped>
-.floating-toggle-container {
-  position: absolute;
-  z-index: 1000;
-  touch-action: none;
-}
-.drag-handle {
-  height: 100%;
-  padding-top: 4px;
-  padding-bottom: 4px;
-}
-.drag-handle:active {
-  cursor: grabbing;
-}
-.toggle-wrapper {
-  pointer-events: auto;
-  border-radius: 0 24px 24px 0 !important;
-}
-</style>
