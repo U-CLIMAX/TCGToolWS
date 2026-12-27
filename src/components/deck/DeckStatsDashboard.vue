@@ -3,12 +3,13 @@
     <UiCard
       rounded="xxl"
       :elevation="2"
+      class="max-w-full"
       :class="{ 'glass-sheet': hasBackgroundImage, 'px-10': smAndUp, 'w-full': !smAndUp }"
     >
       <!-- 桌面版：左右佈局 -->
       <div v-if="smAndUp" class="flex items-center justify-center">
         <!-- 左側：圓餅圖和圖例 -->
-        <div class="flex-1 flex items-center justify-center p-6">
+        <div class="flex-1 min-w-0 flex items-center justify-center p-6">
           <UiDonutChart
             :items="pieChartItems"
             legend-position="right"
@@ -29,19 +30,19 @@
               </div>
             </template>
             <template #legend="{ items }">
-              <UiList class="bg-transparent" density="compact">
+              <UiList class="bg-transparent min-w-0 max-w-full" density="compact">
                 <UiListItem
                   v-for="item in items"
                   :key="item.key"
                   class="px-2 my-1 gap-6"
+                  :title="item.title"
                   rounded="lg"
                 >
                   <template #prepend>
                     <UiAvatar :color="item.color" :size="20" class="mr-3" rounded="circle" />
                   </template>
-                  <span>{{ item.title }}</span>
                   <template #append>
-                    <div class="font-DINCond font-bold">{{ item.value }}</div>
+                    <div class="font-DINCond font-bold shrink-0">{{ item.value }}</div>
                   </template>
                 </UiListItem>
               </UiList>
@@ -81,7 +82,7 @@
 
       <!-- 移動端：上下佈局 -->
       <div v-else>
-        <div class="flex flex-wrap items-center justify-center p-4">
+        <div class="flex flex-col items-center justify-center p-4 min-w-0">
           <UiDonutChart
             :items="pieChartItems"
             legend-position="bottom"
@@ -102,11 +103,11 @@
               </div>
             </template>
             <template #legend="{ items }">
-              <UiList class="bg-transparent" density="compact">
+              <UiList class="bg-transparent w-full max-w-full" density="compact">
                 <UiListItem
                   v-for="item in items"
                   :key="item.key"
-                  class="px-2 my-0.5 gap-6"
+                  class="px-2 my-0.5 gap-3"
                   :title="item.title"
                   rounded="lg"
                 >
@@ -114,7 +115,7 @@
                     <UiAvatar :color="item.color" :size="20" rounded="circle" />
                   </template>
                   <template #append>
-                    <div class="font-bold">{{ item.value }}</div>
+                    <div class="font-bold shrink-0">{{ item.value }}</div>
                   </template>
                 </UiListItem>
               </UiList>

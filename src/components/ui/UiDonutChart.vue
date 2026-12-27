@@ -1,7 +1,7 @@
 <template>
   <div
-    class="inline-flex items-center justify-center gap-5"
-    :class="legendPosition === 'bottom' ? 'flex-col' : 'flex-row flex-wrap'"
+    class="flex items-center justify-center gap-5 max-w-full min-w-0"
+    :class="legendPosition === 'bottom' ? 'flex-col w-full' : 'flex-row flex-wrap'"
   >
     <div
       class="relative inline-flex items-center justify-center shrink-0"
@@ -10,11 +10,10 @@
       <svg :width="size" :height="size" viewBox="0 0 100 100" class="overflow-visible">
         <path
           v-for="seg in segments"
-          :key="seg.key"
+          :key="seg.idx"
           :d="seg.d"
           :fill="seg.color"
           class="ui-donut-slice"
-          :class="{ 'ui-donut-slice--revealed': revealed }"
         />
       </svg>
 
@@ -28,7 +27,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, shallowRef, watch } from 'vue'
 import { resolveColor } from '@/utils/colorPalette'
 
 const props = defineProps({
@@ -64,22 +63,21 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
-})
-
-const revealed = ref(!props.reveal)
-
-onMounted(() => {
-  if (props.reveal) {
-    requestAnimationFrame(() => {
-      revealed.value = true
-    })
-  }
+  duration: {
+    type: Number,
+    default: 750,
+  },
 })
 
 const DEG2RAD = Math.PI / 180
 const CX = 50
 const CY = 50
 const OUTER_R = 48
+
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 const polar = (r, deg) => {
   const rad = (deg - 90) * DEG2RAD
@@ -92,7 +90,7 @@ const polar = (r, deg) => {
  */
 const buildSectorPath = (outerR, innerR, startDeg, endDeg, cornerR) => {
   const sweep = endDeg - startDeg
-  if (sweep <= 0.01) return ''
+  if (sweep <= 0.05) return ''
 
   if (sweep >= 359.99) {
     const [ox1, oy1] = polar(outerR, 0)
@@ -189,24 +187,133 @@ const legendItems = computed(() =>
   }))
 )
 
-const segments = computed(() => {
+const targetSlices = computed(() => {
   const active = legendItems.value.filter((i) => Number(i.value) > 0)
   const total = active.reduce((sum, i) => sum + Number(i.value), 0)
   if (total <= 0) return []
 
-  const gapDeg = active.length > 1 ? Math.max(0, Number(props.gap) || 0) : 0
-  const halfGap = gapDeg / 2
   let cursor = 0
-
   return active.map((item) => {
     const angle = (Number(item.value) / total) * 360
-    const start = cursor + halfGap
-    const end = cursor + angle - halfGap
-    cursor += angle
+    const start = cursor
+    const end = cursor + angle
+    cursor = end
     return {
-      key: item.key,
+      start,
+      end,
       color: resolveColor(item.color) || item.color || 'rgb(var(--ui-primary))',
-      d: buildSectorPath(OUTER_R, innerR.value, start, end, cornerRadius.value),
+    }
+  })
+})
+
+const renderedSlices = shallowRef(
+  props.reveal && !prefersReducedMotion()
+    ? targetSlices.value.map((s) => ({ start: 0, end: 0, color: s.color }))
+    : targetSlices.value
+)
+
+let rafId = null
+const cancelAnim = () => {
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
+}
+
+const animateTo = (nextTargets) => {
+  cancelAnim()
+  const from = renderedSlices.value
+
+  if (prefersReducedMotion() || props.duration <= 0) {
+    renderedSlices.value = nextTargets
+    return
+  }
+
+  // If geometry is unchanged (e.g., only adaptive colors loaded), update fill and let CSS transition morph it
+  const sameGeometry =
+    from.length === nextTargets.length &&
+    from.every(
+      (s, i) =>
+        Math.abs(s.start - nextTargets[i].start) < 0.01 &&
+        Math.abs(s.end - nextTargets[i].end) < 0.01
+    )
+  if (sameGeometry) {
+    renderedSlices.value = nextTargets
+    return
+  }
+
+  const count = Math.max(from.length, nextTargets.length)
+  if (count === 0) {
+    renderedSlices.value = []
+    return
+  }
+
+  const isFreshReveal = from.length === 0
+  const pairs = Array.from({ length: count }, (_, i) => {
+    const prev = from[i]
+    const next = nextTargets[i]
+    return {
+      fromStart: prev ? prev.start : isFreshReveal ? 0 : 360,
+      fromEnd: prev ? prev.end : isFreshReveal ? 0 : 360,
+      toStart: next ? next.start : 360,
+      toEnd: next ? next.end : 360,
+      color: next ? next.color : prev.color,
+    }
+  })
+
+  const startTime = performance.now()
+  const dur = Number(props.duration) || 750
+
+  const step = (now) => {
+    const t = Math.min(1, (now - startTime) / dur)
+    if (t >= 1) {
+      rafId = null
+      renderedSlices.value = nextTargets
+      return
+    }
+    const e = easeInOutCubic(t)
+    renderedSlices.value = pairs.map((p) => ({
+      start: p.fromStart + (p.toStart - p.fromStart) * e,
+      end: p.fromEnd + (p.toEnd - p.fromEnd) * e,
+      color: p.color,
+    }))
+    rafId = requestAnimationFrame(step)
+  }
+
+  rafId = requestAnimationFrame(step)
+}
+
+onMounted(() => {
+  if (props.reveal && targetSlices.value.length > 0) {
+    animateTo(targetSlices.value)
+  }
+})
+
+// Animate donut slices smoothly whenever classification or card counts change
+watch(targetSlices, (next) => {
+  animateTo(next)
+})
+
+onUnmounted(cancelAnim)
+
+const segments = computed(() => {
+  const slices = renderedSlices.value
+  const visibleCount = slices.filter((s) => s.end - s.start > 0.05).length
+  const halfGap = visibleCount > 1 ? Math.max(0, Number(props.gap) || 0) / 2 : 0
+
+  return slices.map((slice, idx) => {
+    const sweep = slice.end - slice.start
+    const pad = sweep >= 359.99 ? 0 : Math.min(halfGap, sweep * 0.25)
+    return {
+      idx,
+      color: slice.color,
+      d: buildSectorPath(
+        OUTER_R,
+        innerR.value,
+        slice.start + pad,
+        slice.end - pad,
+        cornerRadius.value
+      ),
     }
   })
 })
@@ -214,16 +321,6 @@ const segments = computed(() => {
 
 <style scoped>
 .ui-donut-slice {
-  transform-origin: 50px 50px;
-  transform: scale(0.92);
-  opacity: 0;
-  transition:
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.4s ease-out;
-}
-
-.ui-donut-slice--revealed {
-  transform: scale(1);
-  opacity: 1;
+  transition: fill 0.6s cubic-bezier(0.65, 0, 0.35, 1);
 }
 </style>

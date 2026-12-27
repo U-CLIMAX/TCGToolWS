@@ -3,7 +3,7 @@
     :is="rootTag"
     v-bind="linkAttrs"
     role="listitem"
-    class="ui-list-item flex items-center gap-2.5 w-full shrink-0 text-left border-0 bg-transparent transition-colors duration-150 select-none no-underline"
+    class="ui-list-item flex items-center w-full shrink-0 text-left border-0 bg-transparent transition-colors duration-150 select-none no-underline"
     :class="[
       densityClass,
       roundedClass,
@@ -174,6 +174,10 @@ const itemStyle = computed(() => {
 </script>
 
 <style>
+:where(.ui-list-item) {
+  gap: 0.625rem;
+}
+
 :where(.ui-list-item--nav) {
   border-radius: 8px;
 }
