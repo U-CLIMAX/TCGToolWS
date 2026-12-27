@@ -128,10 +128,11 @@ const chipStyle = computed(() => {
     }
   }
   // tonal
+  if (!c) return { borderWidth: '0' }
   return {
     borderWidth: '0',
-    backgroundColor: c ? resolveColor(c, 0.16) : 'rgba(var(--ui-on-surface), 0.1)',
-    color: resolved || 'rgb(var(--ui-on-surface))',
+    backgroundColor: resolveColor(c, 0.16),
+    color: resolved,
   }
 })
 
@@ -144,6 +145,8 @@ const onClick = (e) => {
 :where(.ui-chip) {
   font-weight: 500;
   border-radius: 9999px;
+  background-color: rgba(var(--ui-on-surface), 0.1);
+  color: rgb(var(--ui-on-surface));
 }
 </style>
 

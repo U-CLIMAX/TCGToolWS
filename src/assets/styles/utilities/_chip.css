@@ -1,6 +1,6 @@
 .counter-chip {
-  background-color: var(--counter-chip-bg) !important;
-  color: var(--counter-chip-text) !important;
+  background-color: var(--counter-chip-bg);
+  color: var(--counter-chip-text);
   transition: background-color 0.2s ease-in-out;
 }
 
