@@ -6,12 +6,12 @@
     :max-width="500"
     @update:model-value="closeDialog"
   >
-    <UiCard :rounded="smAndUp ? '2lg' : '0'" :class="!smAndUp ? 'h-full' : ''">
+    <UiCard :rounded="smAndUp ? '2lg' : '0'" :class="!smAndUp ? 'h-full' : 'min-h-0'">
       <div class="flex items-center px-5 py-4 text-h6 font-semibold">
         <span>下载效果文本</span>
       </div>
       <UiDivider />
-      <div class="px-5 py-4 flex-1 overflow-y-auto themed-scrollbar">
+      <div class="px-5 py-4 flex-1 min-h-0 overflow-y-auto themed-scrollbar">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <UiInput
             v-model.number="localWidth"
@@ -91,7 +91,8 @@ watch(
       localFontSize.value = downloadStore.textFontSize
       localLineHeight.value = downloadStore.textLineHeight
     }
-  }
+  },
+  { immediate: true }
 )
 
 const confirmDownload = () => {
