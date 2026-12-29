@@ -188,7 +188,6 @@
           :deckKey="item.key"
           :is-editing="item.isEditing"
           :is-touch="isTouch"
-          :sm-and-down="smAndDown"
           :all-existing-tags="allAvailableTags"
           :on-delete="handleDeleteDeck"
           :on-save-tags="handleSaveTags"
@@ -290,7 +289,7 @@ const deckStore = useDeckStore()
 const authStore = useAuthStore()
 const uiStore = useUIStore()
 const { triggerSnackbar } = useSnackbar()
-const { smAndUp, smAndDown } = useDisplay()
+const { smAndUp } = useDisplay()
 const { isTouch } = useDevice()
 
 const virtualGridRef = ref(null)

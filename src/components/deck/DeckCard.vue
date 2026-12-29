@@ -25,38 +25,54 @@
         aspect-ratio="1"
         position="top"
         rounded="3md"
-        class="items-end preload-img"
+        class="preload-img"
       >
         <div
           v-if="imageUrl"
-          class="action-background"
-          :class="{ 'action-background-visible': isHovering && !isTouch }"
+          class="action-background absolute inset-x-0 top-0 h-2/5 pointer-events-none z-1 transition-opacity duration-200 ease-in-out"
+          :class="isHovering && !isTouch ? 'opacity-100' : 'opacity-0'"
         />
-        <div :class="{ 'title-background': !isEditing, 'full-mask': isEditing }" />
-        <div v-if="isEditing" class="editing-text">编辑中</div>
-        <div class="deck-title">
+        <div
+          :class="
+            isEditing
+              ? 'absolute inset-0 bg-black/70 pointer-events-none z-1'
+              : 'title-background absolute inset-x-0 bottom-0 h-[55%] pointer-events-none z-1'
+          "
+        />
+        <div
+          v-if="isEditing"
+          class="editing-text absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-2 text-base sm:text-lg md:text-2xl font-bold whitespace-nowrap"
+        >
+          编辑中
+        </div>
+        <div
+          class="deck-title relative z-2 w-full flex-none mt-auto p-2 md:px-2.5 md:py-2 text-white"
+        >
           <div v-if="deck.tags && deck.tags.length > 0" class="flex flex-wrap gap-1 mb-1">
             <span
               v-for="tag in deck.tags"
               :key="tag"
-              class="deck-tag"
-              :class="{ 'deck-tag-xs': smAndDown }"
+              class="inline-flex items-center justify-center rounded-pill bg-primary text-[rgb(var(--ui-on-primary,255,255,255))] font-semibold leading-tight whitespace-nowrap shadow-[0_1px_3px_rgba(0,0,0,0.3)] px-1.5 py-px text-[10px] md:px-2 md:py-0.5 md:text-xs"
             >
               {{ tag }}
             </span>
           </div>
-          <span class="deck-name-text">{{ deck.name }}</span>
+          <span class="block truncate text-xs sm:text-sm md:text-base font-medium leading-snug">
+            {{ deck.name }}
+          </span>
         </div>
       </CardImage>
     </div>
 
     <Transition name="scale">
-      <div v-show="isHovering && !isTouch && imageUrl" class="action-btn-container">
+      <div
+        v-show="isHovering && !isTouch && imageUrl"
+        class="absolute top-1 right-1.5 z-2 flex items-center gap-2"
+      >
         <button
           v-if="deckKey !== 'local' && deck.isLocal && onUploadCloud"
           type="button"
-          class="deck-action-btn mr-2"
-          :class="{ 'deck-action-btn-xs': smAndDown }"
+          class="deck-action-btn inline-flex items-center justify-center rounded-circle border-none cursor-pointer outline-none w-6 h-6 text-[14px] md:w-[38px] md:h-[38px] md:text-[20px]"
           title="上传云端"
           aria-label="上传云端"
           @click.prevent="handleUploadCloud"
@@ -66,8 +82,7 @@
         <button
           v-if="deckKey !== 'local'"
           type="button"
-          class="deck-action-btn mr-2"
-          :class="{ 'deck-action-btn-xs': smAndDown }"
+          class="deck-action-btn inline-flex items-center justify-center rounded-circle border-none cursor-pointer outline-none w-6 h-6 text-[14px] md:w-[38px] md:h-[38px] md:text-[20px]"
           title="编辑标签"
           aria-label="编辑标签"
           @click.prevent="handleEditTags"
@@ -76,8 +91,7 @@
         </button>
         <button
           type="button"
-          class="deck-action-btn"
-          :class="{ 'deck-action-btn-xs': smAndDown }"
+          class="deck-action-btn inline-flex items-center justify-center rounded-circle border-none cursor-pointer outline-none w-6 h-6 text-[14px] md:w-[38px] md:h-[38px] md:text-[20px]"
           title="删除卡组"
           aria-label="删除卡组"
           @click.prevent="handleDeleteDeck"
@@ -222,10 +236,6 @@ const props = defineProps({
     default: false,
   },
   isTouch: {
-    type: Boolean,
-    default: false,
-  },
-  smAndDown: {
     type: Boolean,
     default: false,
   },
@@ -440,59 +450,13 @@ const handleActionMenuDelete = () => {
   transform: translateY(-6px);
 }
 
-.deck-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  background-color: rgb(var(--ui-primary));
-  color: rgb(var(--ui-on-primary, 255, 255, 255));
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.2;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  white-space: nowrap;
-}
-
-.deck-tag.deck-tag-xs {
-  padding: 1px 6px;
-  font-size: 0.65rem;
-}
-
-.deck-name-text {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.action-btn-container {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-}
-
 .deck-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: none;
   background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  cursor: pointer;
   transition:
     transform 0.15s ease-in-out,
     background-color 0.15s ease-in-out;
-  font-size: 20px;
-  outline: none;
 }
 
 .deck-action-btn:hover {
@@ -502,12 +466,6 @@ const handleActionMenuDelete = () => {
 
 .deck-action-btn:active {
   transform: scale(0.95);
-}
-
-.deck-action-btn.deck-action-btn-xs {
-  width: 24px;
-  height: 24px;
-  font-size: 14px;
 }
 
 .scale-enter-active,
@@ -524,101 +482,28 @@ const handleActionMenuDelete = () => {
 }
 
 .action-background {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.75) 0%, transparent 100%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease-in-out;
-  z-index: 1;
-}
-
-.action-background-visible {
-  opacity: 1;
 }
 
 .deck-title {
-  position: relative;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: clamp(0.6rem, 1vw, 1.1rem) !important;
-  line-height: 1.3;
-  color: white;
-  width: 100%;
-  flex: 0 0 auto;
-  margin-top: auto;
-  padding: 8px 10px !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-  z-index: 2;
 }
 
 .title-background {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 55%;
   background: linear-gradient(
     to top,
     rgba(0, 0, 0, 0.8) 0%,
     rgba(0, 0, 0, 0.5) 45%,
     transparent 100%
   );
-  pointer-events: none;
-  z-index: 1;
-}
-
-.full-mask {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.7);
-  pointer-events: none;
-  z-index: 1;
 }
 
 .editing-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  font-size: clamp(1rem, 3vw, 1.5rem);
-  font-weight: bold;
-  white-space: nowrap;
   background: var(--rainbow-gradirnt-dark);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: gradient-loop 3s linear infinite;
-}
-
-@media (max-width: 599.98px) {
-  .deck-title {
-    padding-left: clamp(8px, 2.5vw, 16px);
-    padding-bottom: clamp(8px, 2.5vw, 16px);
-  }
-}
-
-@media (min-width: 600px) and (max-width: 799.98px) {
-  .deck-title {
-    padding-left: clamp(8px, 1.5vw, 12px);
-    padding-bottom: clamp(8px, 1.5vw, 12px);
-  }
-}
-
-@media (min-width: 800px) and (max-width: 959.98px) {
-  .deck-title {
-    padding-left: clamp(12px, 2vw, 16px);
-    padding-bottom: clamp(12px, 2vw, 16px);
-  }
 }
 </style>
