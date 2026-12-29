@@ -14,6 +14,7 @@
       v-if="resolvedUrls.base"
       ref="imgRef"
       :src="resolvedUrls.base"
+      crossorigin="anonymous"
       class="card-img-main"
       :class="{ 'is-loaded': isLoaded }"
       :style="imgStyle"

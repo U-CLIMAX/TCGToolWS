@@ -87,6 +87,22 @@ const pruneTauriDist = () => {
   }
 }
 
+const IMMUTABLE_CACHE_PLUGIN = {
+  cacheWillUpdate: async ({ response }) => {
+    if (!response || response.status !== 200 || response.type === 'opaque') return null
+    const cc = (response.headers.get('cache-control') || '').toLowerCase()
+    if (
+      !cc.includes('immutable') ||
+      cc.includes('no-store') ||
+      cc.includes('no-cache') ||
+      cc.includes('private')
+    ) {
+      return null
+    }
+    return response
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const isTauriBuild = mode === 'tauri'
@@ -168,6 +184,55 @@ export default defineConfig(({ mode }) => {
           navigateFallback: null,
           skipWaiting: true,
           clientsClaim: true,
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/img\.uclimax\.(?:top|cn)\//,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'card-images-immutable',
+                fetchOptions: {
+                  mode: 'cors',
+                  credentials: 'omit',
+                },
+                matchOptions: {
+                  ignoreVary: true,
+                },
+                expiration: {
+                  maxEntries: 3500,
+                  maxAgeSeconds: 90 * 24 * 60 * 60,
+                  matchOptions: {
+                    ignoreVary: true,
+                  },
+                  purgeOnQuotaError: true,
+                },
+                plugins: [IMMUTABLE_CACHE_PLUGIN],
+              },
+            },
+            {
+              urlPattern: ({ sameOrigin, request, url }) => {
+                if (!sameOrigin || request.mode === 'navigate') return false
+                const { pathname } = url
+                if (pathname.startsWith('/api/')) return pathname.startsWith('/api/releases/image/')
+                return (
+                  !pathname.startsWith('/vision/') &&
+                  !pathname.startsWith('/series-icons/blur/') &&
+                  !pathname.includes('manifest') &&
+                  !pathname.endsWith('.onnx') &&
+                  !(pathname.startsWith('/assets/ort-wasm-') && pathname.endsWith('.gz'))
+                )
+              },
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'site-immutable-assets',
+                expiration: {
+                  maxEntries: 1500,
+                  maxAgeSeconds: 60 * 24 * 60 * 60,
+                  purgeOnQuotaError: true,
+                },
+                plugins: [IMMUTABLE_CACHE_PLUGIN],
+              },
+            },
+          ],
         },
         devOptions: {
           enabled: false,
