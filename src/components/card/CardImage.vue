@@ -163,11 +163,6 @@ onUnmounted(() => {
   isolation: isolate;
 }
 
-.card-img-box.align-end {
-  justify-content: flex-end;
-  align-items: stretch !important;
-}
-
 .card-img-box > :not(img) {
   z-index: 2;
 }

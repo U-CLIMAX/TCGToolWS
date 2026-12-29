@@ -198,7 +198,7 @@
 
             <div class="rounded-lg p-2 mt-auto flex items-center relative community-contact-bar">
               <div class="flex-1 overflow-hidden px-1">
-                <div class="text-caption text-medium-emphasis" style="font-size: 10px !important">
+                <div class="text-[10px] leading-snug text-medium-emphasis">
                   {{ item.contactLabel }}
                 </div>
                 <div class="text-h6 truncate text-medium-emphasis font-DINCond">

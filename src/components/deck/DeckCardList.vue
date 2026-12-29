@@ -370,7 +370,7 @@ const groupHasPriceMap = computed(() => {
   padding: 0 6px;
   font-size: 1rem;
   font-weight: bold;
-  border: 2px solid white !important;
+  border: 2px solid white;
   width: 28px;
   aspect-ratio: 1;
   display: flex;

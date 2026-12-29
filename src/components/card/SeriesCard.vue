@@ -30,10 +30,10 @@
     <!-- pill-content -->
     <div
       v-if="!isCompact"
-      class="pill-content flex flex-col px-6 py-1 mt-auto rounded-pill ui-border"
+      class="flex flex-col px-6 py-1 mt-auto rounded-pill ui-border"
       :class="{ 'glass-card': hasBackgroundImage, 'bg-surface': !hasBackgroundImage }"
     >
-      <div class="pill-sub-content flex items-center mb-1">
+      <div class="flex items-center mb-1 min-w-0 text-[0.5rem] sm:text-[0.6rem] md:text-[0.7rem]">
         <div class="flex items-center flex-1 text-medium-emphasis overflow-hidden min-w-0">
           <UiIcon size="x-small" class="mr-1 shrink-0" icon="i-mdi:layers-outline" />
           <div class="truncate pr-px font-DINCond font-normal">
@@ -105,7 +105,6 @@ const seriesIconUrl = computed(() => {
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   text-rendering: geometricPrecision;
   backface-visibility: hidden;
-  box-shadow: none !important;
 }
 
 .series-card:not(.compact) {
@@ -116,11 +115,6 @@ const seriesIconUrl = computed(() => {
   flex: 0 0 auto;
   aspect-ratio: 1;
   overflow: hidden;
-  box-shadow: none !important;
-}
-
-.pill-content {
-  box-shadow: none !important;
 }
 
 .series-image {
@@ -157,26 +151,5 @@ const seriesIconUrl = computed(() => {
   opacity: 0;
   transition: opacity 0.25s ease;
   z-index: 2;
-}
-
-.series-card.compact:hover .hover-overlay {
-  opacity: 1;
-}
-
-.pill-sub-content {
-  font-size: 0.7rem;
-  min-width: 0;
-}
-
-@media (max-width: 959.98px) {
-  .pill-sub-content {
-    font-size: 0.6rem;
-  }
-}
-
-@media (max-width: 599.98px) {
-  .pill-sub-content {
-    font-size: 0.5rem;
-  }
 }
 </style>
